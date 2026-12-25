@@ -21,9 +21,28 @@ test("reject invalid paths, broken credits and unsafe URLs", () => {
   }
 });
 test("both pages have local assets and all inline scripts parse", () => {
-  for (const page of ["index.html", "spotlight.html"]) {
+  for (const page of ["index.html", "builder/index.html"]) {
     const html = read(page);
     for (const [,file] of html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)) assert.ok(read(file.split("?")[0]));
     for (const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(code);
+  }
+});
+
+test("Spotlight is home and builder links work on both domain and project URLs", () => {
+  const home = read("index.html");
+  const builder = read("builder/index.html");
+  assert.match(home, /<title>SN Themes<\/title>/);
+  assert.match(home, /<h1>Theme Spotlight<\/h1>/);
+  assert.match(builder, /<base href="\.\.\/">/);
+  for (const page of [home, builder]) {
+    assert.match(page, /class="site-logo" href="\.\/".*SN Themes<\/a>/);
+    assert.doesNotMatch(page, /href="[^"]*\.html[?#"]?/);
+    assert.match(page, /href="builder\/"/);
+  }
+  assert.match(read("assets/spotlight.js"), /builder\/\?theme=/);
+  assert.match(read("spotlight.html"), /location\.replace/);
+  for (const root of ["https://example.org/", "https://example.org/project/"]) {
+    const base = new URL("../", new URL("builder/?theme=coffee", root));
+    assert.equal(new URL("themes/coffee.css", base).href, root + "themes/coffee.css");
   }
 });

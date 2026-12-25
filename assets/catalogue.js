@@ -10,7 +10,7 @@ function validEntry(item) {
 }
 
 async function catalogue() {
-  const response = await fetch("themes/catalogue.json");
+  const response = await fetch("themes/catalogue.json?v=3");
   if (!response.ok) throw Error("Catalogue unavailable");
   const entries = await response.json();
   if (!entries.every(validEntry)) throw Error("Invalid theme information");

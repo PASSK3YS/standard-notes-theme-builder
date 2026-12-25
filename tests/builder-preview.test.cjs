@@ -20,7 +20,7 @@ test("custom CSS is isolated, interactive and preserved on export", {
     network.push(route.request().url());
     return route.abort();
   });
-  await page.goto(pathToFileURL(require.resolve("../index.html")).href);
+  await page.goto(pathToFileURL(require.resolve("../builder/index.html")).href);
   const frame = page.frameLocator("iframe#snKC");
   const field = page.locator("#custom-css");
   const style = (selector, key) => frame.locator(selector).evaluate(

@@ -1,10 +1,10 @@
-# Standard Notes Theme Builder
+# SN Themes
 
 I originally made this for [my docs site](https://docs.colfer.net/). I wanted to see what a theme would look like on a few notes without having to package and install it every time I changed a colour.
 
 I’ve given the builder its own home so other people can share their themes and help improve it.
 
-[Open the builder](https://kieran.colfer.net/standard-notes-theme-builder/) · [Browse Theme Spotlight](https://kieran.colfer.net/standard-notes-theme-builder/spotlight.html)
+[Browse Theme Spotlight](https://snthemebuilder.colfer.net/) · [Open the builder](https://snthemebuilder.colfer.net/builder/)
 
 ## Making a theme
 

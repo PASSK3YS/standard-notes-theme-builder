@@ -18,7 +18,7 @@ The form opens a public issue. A maintainer checks the theme before adding it to
 
 ## Work on the site
 
-The builder is in `index.html` and `assets/builder.js`. The gallery is in `spotlight.html` and `assets/spotlight.js`. Both use the same header, typeface and colour scheme. Keep imported CSS inside the sandboxed previews.
+The builder is in `builder/index.html` and `assets/builder.js`. The gallery is in `index.html` and `assets/spotlight.js`. Both use the same header, typeface and colour scheme. Keep imported CSS inside the sandboxed previews.
 
 Run `node --test tests/*.test.cjs` with Node.js 24. The optional browser check needs Playwright Core and the path to a Chromium executable in `CHROME_BIN`. To try a change locally, run `python3 -m http.server 8080` from the repository folder.
 

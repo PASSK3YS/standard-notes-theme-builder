@@ -57,7 +57,7 @@ function link(text, url, className) {
 function card(item) {
   const article = element("article");
   article.dataset.kind = item.appearance;
-  const previewURL = "index.html?theme=" + item.id;
+  const previewURL = "builder/?theme=" + item.id;
   const preview = link("", previewURL, "thumbnail");
   preview.setAttribute("aria-label", "Preview " + item.name + " in the builder");
   const frame = element("iframe");

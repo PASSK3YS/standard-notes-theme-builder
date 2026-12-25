@@ -2,7 +2,7 @@
   {
     "id": "standard-blue",
     "name": "Standard Blue",
-    "creator": "Kieran Colfer",
+    "creator": "PASSK3YS",
     "github": "PASSK3YS",
     "appearance": "light",
     "description": "Pale blue panels, navy text and a bright blue selection on a light background.",
@@ -14,7 +14,7 @@
   {
     "id": "lights-out",
     "name": "Lights Out",
-    "creator": "Kieran Colfer",
+    "creator": "PASSK3YS",
     "github": "PASSK3YS",
     "appearance": "dark",
     "description": "A black editor with white text and subtle grey borders between panes.",
@@ -26,7 +26,7 @@
   {
     "id": "coffee",
     "name": "Coffee",
-    "creator": "Kieran Colfer",
+    "creator": "PASSK3YS",
     "github": "PASSK3YS",
     "appearance": "dark",
     "description": "Espresso brown panels with cream text and caramel highlights.",
@@ -38,7 +38,7 @@
   {
     "id": "standard-blue-dark",
     "name": "Standard Blue Dark",
-    "creator": "Kieran Colfer",
+    "creator": "PASSK3YS",
     "github": "PASSK3YS",
     "appearance": "dark",
     "description": "Deep navy backgrounds with cool blue accents and pale text.",
@@ -50,7 +50,7 @@
   {
     "id": "dark-mint-theme",
     "name": "Dark Mint",
-    "creator": "Kieran Colfer",
+    "creator": "PASSK3YS",
     "github": "PASSK3YS",
     "appearance": "dark",
     "description": "Mint green text and highlights against a blue-grey background.",
@@ -62,7 +62,7 @@
   {
     "id": "standard-notes-terminal",
     "name": "Terminal",
-    "creator": "Kieran Colfer",
+    "creator": "PASSK3YS",
     "github": "PASSK3YS",
     "appearance": "dark",
     "description": "Green highlights, faint scanlines and a monospace sidebar inspired by old CRT displays.",
@@ -74,7 +74,7 @@
   {
     "id": "standard-notes-obsidian-glass",
     "name": "Obsidian Glass",
-    "creator": "Kieran Colfer",
+    "creator": "PASSK3YS",
     "github": "PASSK3YS",
     "appearance": "dark",
     "description": "Charcoal panes, violet highlights and translucent menus with softly lit edges.",

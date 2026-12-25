@@ -1080,7 +1080,7 @@ async function initBuilder(app) {
       studio.inert = false;
     }
     const back = document.createElement("a");
-    back.href = "spotlight.html";
+    back.href = "./";
     back.textContent = "Back to Spotlight";
     banner.append(back);
   }
