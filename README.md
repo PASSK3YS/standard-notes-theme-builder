@@ -4,7 +4,7 @@ I originally made this for [my docs site](https://docs.colfer.net/). I wanted to
 
 I’ve given the builder its own home so other people can share their themes and help improve it.
 
-[Browse Theme Spotlight](https://snthemebuilder.colfer.net/) · [Open the builder](https://snthemebuilder.colfer.net/builder/)
+[Browse Theme Spotlight](https://snthemes.colfer.net/) · [Open the builder](https://snthemes.colfer.net/builder/)
 
 ## Making a theme
 
