@@ -23,7 +23,7 @@ test("reject invalid paths, broken credits and unsafe URLs", () => {
 test("both pages have local assets and all inline scripts parse", () => {
   for (const page of ["index.html", "spotlight.html"]) {
     const html = read(page);
-    for (const [,file] of html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)) assert.ok(read(file));
+    for (const [,file] of html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)) assert.ok(read(file.split("?")[0]));
     for (const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(code);
   }
 });

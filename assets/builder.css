@@ -463,29 +463,11 @@
   }
 }
 
-main {
-  --paper: #fff;
-  --band: #f6f6fa;
-  --ink: #201f30;
-  --sub: #615f74;
-  --line: #dfdfea;
-  --link: #6442da;
-  --tint: #f0ecff;
-}
-:root[data-theme="dark"] main {
-  --paper: #201e2a;
-  --band: #2b2838;
-  --ink: #f9f9ff;
-  --sub: #bbb7ce;
-  --line: #403c50;
-  --link: #b8a5ff;
-  --tint: #383052;
-}
 * {
   box-sizing: border-box;
 }
 body {
-  background: light-dark(#f7f7fb, #17151e);
+  background: var(--page);
 }
 main {
   font: 16px/1.45 var(--font);
@@ -670,7 +652,7 @@ h1 {
   border: 1px solid var(--line);
   background: var(--paper);
   border-radius: 17px;
-  box-shadow: 0 2px 6px #25204206;
+  box-shadow: 0 2px 6px #182d4908;
   overflow: hidden;
   padding: 0;
 }
@@ -843,7 +825,7 @@ h1 {
   border-color: var(--line);
   color: var(--link);
   background: var(--paper);
-  box-shadow: 0 1px 3px #1714240d;
+  box-shadow: 0 1px 3px #16202a0d;
 }
 .below {
   display: flex;
@@ -1140,11 +1122,11 @@ h1 {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 17px;
-  box-shadow: 0 18px 64px #15112438;
+  box-shadow: 0 18px 64px #121e3238;
   overscroll-behavior: contain;
 }
 #theme-import::backdrop {
-  background: #100d2080;
+  background: #0e1b2b80;
 }
 html:has(#theme-import[open]) { overflow: hidden; }
 #theme-import :is(header, .import-actions) {

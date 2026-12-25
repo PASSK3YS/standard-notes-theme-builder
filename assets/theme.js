@@ -10,9 +10,9 @@
       if (tab === "light" || tab === "dark") return tab;
     } catch {}
     try {
-      return localStorage.getItem(key) === "light" ? "light" : "dark";
+      return localStorage.getItem(key) === "dark" ? "dark" : "light";
     } catch {
-      return root.dataset.theme || "dark";
+      return root.dataset.theme || "light";
     }
   }
 

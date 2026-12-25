@@ -1,11 +1,13 @@
 :root {
-  color-scheme: dark;
-  --paper: light-dark(#fff, #16151d);
-  --band: light-dark(#f5f4fa, #201e29);
-  --ink: light-dark(#201c31, #faf9ff);
-  --sub: light-dark(#59546b, #b7b4c6);
-  --line: light-dark(#e4e1ef, #373440);
-  --link: light-dark(#5a38bd, #bcabff);
+  color-scheme: light;
+  --paper: light-dark(#fff, #1c222b);
+  --band: light-dark(#f3f6fa, #262f3a);
+  --ink: light-dark(#181818, #f3f6fb);
+  --sub: light-dark(#525e6c, #b6c2d2);
+  --line: light-dark(#dce2ea, #354253);
+  --link: light-dark(#086dd6, #86beff);
+  --tint: light-dark(#e8f2ff, #193859);
+  --page: light-dark(#f8fafc, #12171e);
   background: var(--paper);
   color: var(--ink);
   font:
@@ -60,9 +62,9 @@ button {
 }
 
 .site-header {
-  background: light-dark(#fff, #201e2a);
-  border-bottom: 1px solid light-dark(#dfdfea, #403c50);
-  color: light-dark(#615f74, #bbb7ce);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  color: light-dark(#63666b, #b6c2d2);
   font: 15px/1.45 var(--font);
 }
 .site-header nav,
@@ -92,33 +94,10 @@ button {
 }
 .site-header .site-logo {
   gap: 10px;
-  color: var(--ink);
+  color: var(--link);
   font-size: 19px;
   font-weight: 750;
   letter-spacing: -0.6px;
-}
-.site-logo span {
-  display: flex;
-  align-items: end;
-  gap: 3px;
-  transform: skew(-12deg);
-}
-.site-logo i {
-  width: 7px;
-  height: 23px;
-  background: light-dark(#6442da, #b8a5ff);
-  border-radius: 2px;
-}
-.site-logo i:nth-child(2) {
-  height: 18px;
-  background: #9380f9;
-}
-.site-logo i:last-child {
-  height: 13px;
-  background: #b6a8ff;
-}
-.site-section span {
-  color: #bdbccc;
 }
 .site-links {
   margin-left: auto;
@@ -252,4 +231,4 @@ footer div {display:flex;gap:18px;flex-wrap:wrap}
   .site-header .mobile-link {display:flex;font-weight:600;color:var(--link)}
   footer {padding-inline:16px}
 }
-@media(max-width:350px){.site-header .site-logo span{display:none}}
+@media(max-width:350px){.site-header .site-logo{font-size:15px;gap:6px}.site-header .site-logo img{width:24px;height:24px}}

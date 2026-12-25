@@ -52,17 +52,17 @@ function page(localStorage, sessionStorage = storage()) {
 test("new pages and Back/Forward use the latest saved mode", () => {
   const local = storage();
   const home = page(local);
-  home.check("dark");
-  home.click();
   home.check("light");
+  home.click();
+  home.check("dark");
   const guide = page(local);
-  assert.equal(guide.initial, "light");
+  assert.equal(guide.initial, "dark");
   guide.click();
   home.restore();
-  home.check("dark");
+  home.check("light");
   home.click();
   guide.restore();
-  guide.check("light");
+  guide.check("dark");
 });
 test("a tab follows another tab's changes and storage resets", () => {
   const local = storage(),
@@ -70,10 +70,10 @@ test("a tab follows another tab's changes and storage resets", () => {
     second = page(local);
   first.click();
   second.update("sn-builder-mode");
-  second.check("light");
+  second.check("dark");
   local.removeItem("sn-builder-mode");
   second.update(null);
-  second.check("dark");
+  second.check("light");
 });
 test("a tab can remember a theme when persistent writes fail", () => {
   const local = storage(),
@@ -82,5 +82,5 @@ test("a tab can remember a theme when persistent writes fail", () => {
     throw new Error("storage denied");
   };
   page(local, session).click();
-  page(local, session).check("light");
+  page(local, session).check("dark");
 });
