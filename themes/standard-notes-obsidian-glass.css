@@ -1,0 +1,117 @@
+:root {
+  --obsidian-violet: #c4adff;
+  --obsidian-edge: #60527c;
+  --obsidian-panel: #1b1827;
+  --obsidian-glass: rgb(28 24 43 / 89%);
+
+  --sn-stylekit-theme-type: dark;
+  --sn-stylekit-background-color: #12111a;
+  --sn-stylekit-foreground-color: #f1ecfb;
+  --sn-stylekit-border-color: #363043;
+  --sn-stylekit-shadow-color: #090810;
+  --sn-stylekit-editor-background-color: #14131d;
+  --sn-stylekit-editor-foreground-color: #f1ecfb;
+  --sn-stylekit-paragraph-text-color: #ede8f5;
+
+  --sn-stylekit-contrast-background-color: #211d30;
+  --sn-stylekit-contrast-foreground-color: #f1ecfb;
+  --sn-stylekit-contrast-border-color: #3c334e;
+  --sn-stylekit-secondary-background-color: var(--obsidian-panel);
+  --sn-stylekit-secondary-foreground-color: #ddd5ea;
+  --sn-stylekit-secondary-border-color: #504464;
+  --sn-stylekit-secondary-contrast-background-color: #2c243e;
+  --sn-stylekit-secondary-contrast-foreground-color: #f1ecfb;
+  --sn-stylekit-secondary-contrast-border-color: var(--obsidian-edge);
+
+  --sn-stylekit-neutral-color: #b7accb;
+  --sn-stylekit-neutral-contrast-color: #16101f;
+  --sn-stylekit-info-color: var(--obsidian-violet);
+  --sn-stylekit-info-color-darkened: #ab91f3;
+  --sn-stylekit-info-contrast-color: #180e2c;
+  --sn-stylekit-info-backdrop-color: #252036;
+  --sn-stylekit-success-color: #9bdfbd;
+  --sn-stylekit-success-contrast-color: #101d17;
+  --sn-stylekit-warning-color: #f3c489;
+  --sn-stylekit-warning-contrast-color: #271708;
+  --sn-stylekit-danger-color: #ff9eb7;
+  --sn-stylekit-danger-contrast-color: #2b1020;
+
+  --sn-stylekit-passive-color-0: #c7bdd7;
+  --sn-stylekit-passive-color-2: #b8a9d0;
+  --sn-stylekit-passive-color-3: #453b57;
+  --sn-stylekit-passive-color-4: #292338;
+  --sn-stylekit-passive-color-4-opacity-variant: #2e2741;
+  --sn-stylekit-passive-color-5: var(--obsidian-panel);
+
+  --sn-stylekit-input-border-color: #514662;
+  --sn-stylekit-scrollbar-thumb-color: #665a7d;
+  --sn-stylekit-scrollbar-track-border-color: var(--sn-stylekit-background-color);
+  --sn-stylekit-general-border-radius: 7px;
+
+  --navigation-item-selected-background-color: #302644;
+  --item-cell-selected-background-color: #262035;
+  --preferences-navigation-icon-color: var(--obsidian-violet);
+}
+
+/* Obsidian surfaces keep the editor free of overlays. */
+#navigation #navigation-content {
+  background-color: #181523;
+  background-image: radial-gradient(ellipse at 0 0, rgb(158 121 240 / 12%), transparent 64%);
+}
+
+#items-title-bar,
+#editor-column .content-title-bar {
+  background-image: linear-gradient(105deg, rgb(179 147 255 / 8%), transparent 75%);
+  border-bottom-color: #3e354e;
+}
+
+/* Match the plain-text editor and its side margins at every line width. */
+#editor-content:has(textarea#note-text-editor) {
+  --editor-pane-background-color: var(--sn-stylekit-editor-background-color);
+}
+
+#navigation .tag.selected {
+  box-shadow: inset 2px 0 0 var(--obsidian-violet);
+}
+
+#notes-scrollable .content-list-item.selected {
+  background-color: #2b223d;
+  background-image: linear-gradient(90deg, rgb(186 151 255 / 13%), transparent 70%);
+  border-inline-start-color: var(--obsidian-violet);
+  box-shadow: inset 0 1px rgb(211 190 255 / 14%);
+}
+
+/* Keep the glass edge steady while focus moves between controls. */
+#navigation .section-title-bar,
+#items-title-bar,
+#editor-column .content-title-bar {
+  box-shadow: inset 0 -1px rgb(192 162 255 / 15%);
+}
+
+:is(#navigation, #items-column) :is(button, a[href], [role="button"], [role="menuitem"], #notes-scrollable):focus-visible {
+  outline: 2px solid var(--obsidian-violet);
+  outline-offset: -2px;
+}
+
+/* Scope the glass treatment to desktop popovers, keeping mobile sheets opaque. */
+[data-popover]:not([data-mobile-popover]) > .overflow-y-auto {
+  background-color: #201b2e;
+  background-image: linear-gradient(150deg, rgb(194 163 255 / 11%), transparent 63%);
+  border-color: var(--obsidian-edge);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px rgb(241 226 255 / 17%),
+    0 16px 38px rgb(5 3 12 / 66%);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  [data-popover]:not([data-mobile-popover]) > .overflow-y-auto {
+    background-color: var(--obsidian-glass);
+    backdrop-filter: blur(18px) saturate(135%);
+  }
+}
+
+[data-popover]:not([data-mobile-popover]) > .overflow-y-auto :is(button, a[href], [role="menuitem"]):focus-visible {
+  outline: 2px solid var(--obsidian-violet);
+  outline-offset: -2px;
+}

@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Standard Notes Theme Builder</title>
+  <meta name="description" content="Create a Standard Notes theme in your browser. Try your colours on sample notes, check contrast and export the CSS.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="assets/catalogue.js"></script>
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/builder.css">
+
+</head>
+<body>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="index.html"><span aria-hidden="true"><i></i><i></i><i></i></span>Theme Builder</a>
+      <div class="site-links"><a href="index.html" aria-current="page">Builder</a><a href="spotlight.html">Theme Spotlight</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a><a href="https://github.com/PASSK3YS/standard-notes-theme-builder">GitHub ↗</a></div>
+      <a class="mobile-link" href="spotlight.html">Spotlight</a>
+      <button type="button" class="menu-toggle" popovertarget="site-menu" aria-label="Site menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div id="site-menu" popover><a href="index.html" aria-current="page">Builder</a><a href="spotlight.html">Theme Spotlight</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a><a href="https://github.com/PASSK3YS/standard-notes-theme-builder">GitHub ↗</a></div>
+        <button type="button" class="mode" aria-label="Switch theme">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          >
+            <g class="sun">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"
+              ></path>
+            </g>
+            <path class="moon" d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"></path>
+          </svg>
+        </button>
+    </nav>
+  </header>
+  <main>
+<template id="preview-template">
+  <style>
+    @layer sample {
+      #snKC{--edge:var(--border);--link:var(--accent);--paper:var(--bg-solid);--mono:var(--font);color:var(--text);container-type:inline-size}
+#snKC button,#snKC summary{cursor:pointer}
+#snKC summary{color:var(--link)}
+#snKC .app input{width:100%}
+#snKC .app :focus-visible{outline:2px solid var(--tone);outline-offset:1px}
+#snKC .results p{color:inherit}
+#snKC details input{font:13px var(--mono)}
+#snKC .choices{display:flex;gap:6px;flex-wrap:wrap;margin:19px 0 12px}
+#snKC button{font:500 12px system-ui;background:transparent;color:inherit;border:1px solid var(--edge);border-radius:7px;min-height:44px;padding:7px 10px;display:flex;align-items:center;gap:6px}
+#snKC button[aria-pressed=true]{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link);font-weight:700}
+#snKC .choices i,#snKC .picker i{width:18px;height:18px;border-radius:50%;border:1px solid #8887}
+#snKC .app{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;overflow:hidden;font:13px/1.55 Lato,Arial,sans-serif}
+#snKC .actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:14px 0}
+#snKC details{border-top:1px dashed var(--edge);padding-top:12px;font-size:13px}
+#snKC input{width:100%;box-sizing:border-box;color:inherit;background:transparent;padding:9px;border:1px solid var(--edge)}
+#snKC .choices button,#snKC .actions button,#snKC summary,#snKC .actions a{font:12px var(--mono)}
+#snKC .actions b{font:600 16px var(--mono);color:var(--link);margin-right:auto}
+#snKC .actions button{background:var(--link);color:var(--paper);font-weight:700}
+#snKC .app{font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;border-radius:5px;box-shadow:0 0 0 3px #8882;--sel:color-mix(in srgb,var(--tone) 15%,var(--side))}
+#snKC .app *{box-sizing:border-box}
+#snKC .search > span{display:flex;align-items:center}
+#snKC #editor-content,#snKC #plain-editor{display:flex;flex:1;min-width:0;flex-direction:column}
+#snKC .app button,#snKC .app input,#snKC .app textarea{font:inherit;color:inherit;border:0;background:none;min-height:0;min-width:0;padding:0;border-radius:0}
+#snKC .app button{display:flex;align-items:center;text-align:left;gap:8px;padding:8px;border-radius:5px}
+#snKC .app button:hover,#snKC .app button[aria-pressed=true]{background:var(--sel);box-shadow:none}
+#snKC .app svg{width:16px;height:16px;flex:none}
+#snKC .panes{display:grid;grid-template-columns:20% 29% minmax(0,1fr);min-height:400px}
+#snKC .panes>div{min-width:0}
+#snKC .folders{background:var(--side);padding:12px 8px;border-right:1px solid var(--line)}
+#snKC .folders button{width:100%}
+#snKC .folders small{margin-left:auto}
+#snKC .folders h4{margin:19px 8px 6px;font-weight:600;font-size:12px;color:inherit;opacity:.8}
+#snKC .folders .brand{display:flex;align-items:center;gap:7px;padding:3px 6px 17px;font-weight:600}
+#snKC .lock{background:var(--tone);color:var(--bg);display:grid;place-items:center;width:25px;height:25px;border-radius:50%;flex:none}
+#snKC .index{border-right:1px solid var(--line)}
+#snKC .lineup,#snKC .tools,#snKC .search,#snKC .foot{display:flex;align-items:center;gap:6px}
+#snKC .lineup{padding:10px 9px 4px 14px;font-size:16px}
+#snKC .lineup b{margin-right:auto}
+#snKC .app .add{background:var(--tone);color:var(--bg);padding:5px}
+#snKC .search{margin:5px 10px 12px;background:var(--side);padding:7px 9px;border:1px solid var(--line);border-radius:6px}
+#snKC .app input::placeholder,#snKC .app textarea::placeholder{color:inherit;opacity:.65}
+#snKC .app .results button{display:block;width:100%;padding:12px 14px;border-radius:0;border-top:1px solid var(--line)}
+#snKC .results button[aria-pressed=true]{box-shadow:inset 3px 0 var(--tone)}
+#snKC .results span,#snKC .results b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#snKC .results span{opacity:.8;margin:3px 0;font-size:12px}
+#snKC .results small{font-size:11px;opacity:.8}
+#snKC .editor{display:flex;flex-direction:column;padding:0 18px 10px}
+#snKC .tools{min-height:44px;border-bottom:1px solid var(--line);margin:0 -18px 15px;padding:0 10px;font-size:12px;flex-wrap:wrap}
+#snKC .tools .pin{margin-left:auto}
+#snKC .app .title{font-size:21px;font-weight:650;letter-spacing:-.5px;width:100%;margin:2px 0 7px}
+#snKC .app .category{color:var(--tone);font-size:12px;margin-bottom:16px;display:flex;align-items:center;gap:5px}
+#snKC .app textarea{width:100%;flex:1;resize:vertical;min-height:244px;font-size:14px;line-height:1.65;color:var(--body);caret-color:var(--tone)}
+#snKC .app ::selection{background:var(--tone);color:var(--bg)}
+#snKC .foot{background:var(--side);border-top:1px solid var(--line);padding:7px 12px;font-size:12px;flex-wrap:wrap}
+#snKC .foot output{margin-left:auto;color:inherit}
+#snKC .app .mobile{display:none}
+#snKC .app [hidden]{display:none!important}
+#snKC .results p{padding:12px}
+@container(max-width:710px){#snKC .panes{grid-template-columns:36% minmax(0,1fr)}#snKC .folders{display:none}#snKC .app .mobile{display:flex}#snKC .app .backlist{display:none}#snKC .app.showfolders .folders{display:block}#snKC .app.showfolders .index{display:none}}
+@container(max-width:510px){#snKC .panes{display:block}#snKC .app .backlist{display:flex}#snKC .app:not(.showlist) .index,#snKC .app.showlist .editor{display:none}#snKC .app .editor textarea{min-height:290px}#snKC .app .editor{padding-inline:14px}#snKC .tools{margin-inline:-14px}#snKC .app .title{font-size:19px}}
+#snKC .app.focus .panes{grid-template-columns:100%}
+#snKC .app.focus .folders,#snKC .app.focus .index{display:none}
+#snKC .app .folders button{overflow-wrap:anywhere;gap:5px}
+
+#snKC .choices small,#snKC .picker small{font-size:10px;color:var(--text-muted);border:1px solid var(--edge);padding:2px 4px;border-radius:4px}
+#snKC .choices button{max-width:100%;flex-wrap:wrap}
+#snKC .picker{display:none}
+@container(max-width:620px){
+  #snKC .choices{display:none}
+  #snKC .picker{
+    display:flex;position:relative;align-items:center;gap:8px;flex-wrap:wrap;
+    margin:18px 0 14px;padding:10px 32px 10px 12px;min-height:48px;
+    border:1px solid var(--edge);border-radius:7px;font:600 13px var(--mono);
+  }
+  #snKC .picker::after{
+    content:"";position:absolute;right:15px;top:calc(50% - 6px);
+    width:7px;height:7px;border:solid var(--link);border-width:0 2px 2px 0;
+    transform:rotate(45deg);pointer-events:none;
+  }
+  #snKC .picker:focus-within{outline:2px solid var(--link);outline-offset:2px}
+  #snKC .picker select{
+    position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;
+  }
+  #snKC .actions{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+  #snKC .actions b{grid-column:1/-1;font-size:14px}
+  #snKC .actions a,#snKC .actions button{
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    min-height:48px;padding:8px 4px;border:1px solid var(--edge);border-radius:7px;
+  }
+  #snKC summary{min-height:44px;padding-block:10px}
+}
+#snKC .app[data-effect] :is(.folders,.index) button:focus-visible{outline-offset:-2px}
+
+#snKC .app[data-effect="terminal"]{
+  --sel:#20382b;
+  --phosphor:#a3f8c2;
+  --glow:rgb(117 246 169 / 23%);
+  --scan:repeating-linear-gradient(to bottom,transparent 0 2px,rgb(0 0 0 / 18%) 2px 3px);
+  --console:"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  font-family:Lato,sans-serif;
+}
+#snKC [data-effect="terminal"] :is(.folders,.results){
+  background-image:var(--scan),radial-gradient(ellipse at 20% 0%,#1e3629,transparent 70%);
+}
+#snKC [data-effect="terminal"] .folders,
+#snKC [data-effect="terminal"] .search input{font-family:var(--console)}
+#snKC [data-effect="terminal"] .folders h4{
+  color:var(--phosphor);letter-spacing:.11em;text-transform:uppercase;
+  text-shadow:0 0 9px var(--glow);opacity:1;
+}
+#snKC [data-effect="terminal"] .folders button[aria-pressed=true]{
+  background-image:linear-gradient(90deg,rgb(117 246 169 / 12%),transparent 90%);
+  box-shadow:inset 2px 0 var(--phosphor);
+}
+#snKC [data-effect="terminal"] .search{
+  background:var(--scan) #0b1711;border-radius:2px;box-shadow:inset 0 1px 6px #070d09;
+  caret-color:var(--phosphor);
+}
+#snKC [data-effect="terminal"] .search svg{display:none}
+#snKC [data-effect="terminal"] .search::before{
+  content:"›_" / "";color:var(--phosphor);font:600 18px/1 var(--console);text-shadow:0 0 8px var(--glow);
+}
+#snKC [data-effect="terminal"] .search:focus-within{
+  border-color:var(--phosphor);box-shadow:inset 0 1px 6px #070d09,0 0 10px var(--glow);
+}
+#snKC [data-effect="terminal"] :is(.folders,.index) :focus-visible{outline-color:var(--phosphor)}
+#snKC [data-effect="terminal"] .results button[aria-pressed=true]{
+  background:var(--scan),linear-gradient(90deg,rgb(117 246 169 / 19%),transparent 90%) #192b22;
+  box-shadow:inset 3px 0 var(--phosphor),inset 10px 0 16px -12px var(--phosphor),inset 0 1px rgb(163 248 194 / 17%);
+}
+
+#snKC .app[data-effect="glass"]{--sel:#302644}
+#snKC [data-effect="glass"] .folders{
+  background:radial-gradient(ellipse at 0 0,rgb(158 121 240 / 12%),transparent 64%) #181523;
+}
+#snKC [data-effect="glass"] .editor{background:#14131d}
+#snKC [data-effect="glass"] :is(.lineup,.tools){
+  background-image:linear-gradient(105deg,rgb(179 147 255 / 8%),transparent 75%);
+  border-bottom-color:#3e354e;
+}
+#snKC [data-effect="glass"] :is(.folders h4,.lineup,.tools){box-shadow:inset 0 -1px rgb(192 162 255 / 15%)}
+#snKC [data-effect="glass"] .search{border-color:#514662;border-radius:7px}
+#snKC [data-effect="glass"] .search:focus-within{border-color:var(--tone)}
+#snKC [data-effect="glass"] .folders button[aria-pressed=true]{box-shadow:inset 2px 0 var(--tone)}
+#snKC [data-effect="glass"] .results button[aria-pressed=true]{
+  background:linear-gradient(90deg,rgb(186 151 255 / 13%),transparent 70%) #2b223d;
+  box-shadow:inset 3px 0 var(--tone),inset 0 1px rgb(211 190 255 / 14%);
+}
+
+      /* Only used inside the builder's sandbox. The sample UI sits in a lower
+   cascade layer so the exported theme can override its defaults. */
+body { margin: 0; }
+#snKC .app {
+  --bg: var(--sn-stylekit-background-color);
+  --side: var(--sn-stylekit-secondary-background-color);
+  --fg: var(--sn-stylekit-foreground-color);
+  --line: var(--sn-stylekit-border-color);
+  --body: var(--sn-stylekit-editor-foreground-color);
+  --tone: var(--sn-stylekit-info-color);
+  --sel: var(--sn-stylekit-contrast-background-color);
+  --radius: var(--sn-stylekit-general-border-radius);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  border-radius: 10px;
+  box-shadow: none;
+  font: 14px/1.45 system-ui, sans-serif;
+  scrollbar-color: var(--sn-stylekit-scrollbar-thumb-color) var(--sn-stylekit-scrollbar-track-color, transparent);
+}
+#snKC .app .panes { flex: 1; min-height: 0; }
+#snKC .panes > div { overflow: auto; }
+#snKC .folders, #snKC .foot {
+  color: var(--sn-stylekit-secondary-foreground-color);
+  border-color: var(--sn-stylekit-secondary-border-color);
+}
+#snKC .brand { line-height: 1.2; }
+#snKC .app .folders button { padding-block: 7px; }
+#snKC .app .tag.selected { background-color: var(--navigation-item-selected-background-color); }
+#snKC .app .tag:hover { background-color: var(--sn-stylekit-secondary-contrast-background-color); }
+#snKC .app :is(.search, button, .lock) { border-radius: var(--radius); }
+#snKC .app :is(.add, .lock) { color: var(--sn-stylekit-info-contrast-color); }
+#snKC .app .search { border-color: var(--sn-stylekit-input-border-color); }
+#snKC .app .results button {
+  padding-block: 8px;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+}
+#snKC .app .results button.selected {
+  box-shadow: none;
+  border-left-color: var(--tone);
+  background-color: var(--item-cell-selected-background-color, var(--sel));
+  color: var(--sn-stylekit-contrast-foreground-color);
+}
+#snKC .app .results span { font-size: 13px; margin: 1px 0; }
+#snKC .app .results small { font-size: 12px; }
+#snKC .app .results :is(small, span) { color: var(--sn-stylekit-passive-color-1); opacity: 1; }
+#snKC .app :is(input, textarea)::placeholder { color: var(--sn-stylekit-input-placeholder-color); opacity: 1; }
+#snKC .editor { background: var(--sn-stylekit-editor-background-color); }
+#snKC #editor-content { background: var(--editor-pane-background-color, transparent); }
+#snKC .app .title { font-size: 23px; flex-shrink: 0; }
+#snKC .app textarea { resize: none; min-height: 140px; }
+#snKC .app ::selection { color: var(--sn-stylekit-info-contrast-color); }
+#snKC .foot { padding: 10px 14px; }
+@media (min-width: 711px) {
+  #snKC .panes { grid-template-columns: 21% 29% minmax(0, 1fr); }
+}
+@media (max-width: 510px) {
+  #snKC .app .panes > div { height: 100%; }
+  #snKC .app .title { font-size: 19px; }
+  #snKC .app .editor textarea { min-height: 160px; }
+}
+#snKC .editor-picker { position: relative; }
+#snKC .editor-picker > button::after { content: "▾"; }
+#snKC [data-popover] {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: 0;
+  width: 150px;
+}
+#snKC .overflow-y-auto {
+  padding: 5px;
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px var(--sn-stylekit-shadow-color);
+}
+#snKC .overflow-y-auto button { width: 100%; }
+#snKC #blocks-editor { color: var(--sn-stylekit-paragraph-text-color); }
+#snKC #blocks-editor p { margin: 0 0 1em; }
+#snKC #blocks-editor h2 { margin: .7em 0 0; font-size: 1.25em; }
+#snKC #blocks-editor ul { margin: .3em 0; padding-left: 1.4em; }
+#snKC #blocks-editor li::marker { color: var(--tone); }
+@media (max-width: 510px) {
+  #snKC .tools { gap: 2px; padding-inline: 4px; }
+  #snKC .app .tools button { min-height: 40px; min-width: 36px; }
+  #snKC .app .folders button { min-height: 40px; }
+  #snKC .app .search input { font-size: 16px; }
+}
+@media (max-height: 300px) {
+  #snKC .app .foot { display: none; }
+  #snKC .app .editor textarea { min-height: 72px; }
+}
+
+    }
+  </style>
+  <div id="snKC"><div class="app" id="app-group-root">
+<div class="panes">
+<div class="folders" id="navigation"><div id="navigation-content">
+<div class="brand"><span class="lock"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg></span>Standard Notes</div>
+<button class="mobile closefolders">← Back to notes</button>
+<button class="tag" data-filter="Notes"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h15v18H5zM3 7h4M3 12h4M3 17h4"/></svg>Notes<small></small></button>
+<button class="tag" data-filter="Files"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5"/></svg>Files<small></small></button>
+<h4 class="section-title-bar">Views</h4>
+<button class="tag" data-filter="Pinned"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6v8l4 5H5l4-5zM12 16v6M7 3h10"/></svg>Pinned<small></small></button>
+<button class="tag" data-filter="Untagged"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h9l10 10-9 9L3 12zM8 8h.5"/></svg>Untagged<small></small></button>
+<button class="tag" data-filter="Archived"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h20v4H2zM4 8v13h16V8M10 12h4"/></svg>Archived<small></small></button>
+<button class="tag" data-filter="Trash"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>Trash<small></small></button>
+<h4 class="section-title-bar">Tags</h4>
+<button class="tag" data-filter="Personal"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h17M3 15h17M10 3L7 21M17 3l-3 18"/></svg>Personal<small></small></button>
+<button class="tag" data-filter="Projects"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h17M3 15h17M10 3L7 21M17 3l-3 18"/></svg>Projects<small></small></button>
+<button class="tag" data-filter="Travel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h17M3 15h17M10 3L7 21M17 3l-3 18"/></svg>Travel<small></small></button>
+</div>
+</div>
+<div class="index" id="items-column">
+<div class="lineup" id="items-title-bar"><button class="mobile openfolders" aria-label="Show views"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button><b>Notes</b><button class="add" aria-label="New sample note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h16M12 4v16"/></svg></button></div>
+<label class="search"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6"/></svg></span><input id="search-bar" type="search" placeholder="Search notes" aria-label="Search sample notes"></label>
+<div class="results" id="notes-scrollable" tabindex="0"></div></div>
+<div class="editor" id="editor-column">
+<div class="tools content-title-bar"><button class="mobile backlist" aria-label="Show note list"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M20 12H4l7-7M4 12l7 7"/></svg></button><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6"/></svg><span class="editor-name">Plain Text</span><button class="pin" aria-label="Pin note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6v8l4 5H5l4-5zM12 16v6M7 3h10"/></svg></button><button class="archive" aria-label="Archive note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h20v4H2zM4 8v13h16V8M10 12h4"/></svg></button><button class="expand" aria-label="Toggle focus mode"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3h7v7M21 3l-7 7M3 14v7h7M3 21l7-7"/></svg></button></div>
+<input id="note-title-editor" class="title" aria-label="Note title" placeholder="Untitled">
+<div class="category"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h9l10 10-9 9L3 12zM8 8h.5"/></svg><span></span></div>
+<div id="editor-content"><div id="plain-editor"><textarea id="note-text-editor" aria-label="Note text" placeholder="Start writing…" spellcheck="false"></textarea></div></div>
+</div></div>
+<div class="foot" id="footer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0M6 19q6-8 12 0"/></svg> Local demo · Resets on reload<output></output></div>
+</div>
+</div>
+  <div class="editor-picker">
+    <button aria-expanded="false" aria-controls="editor-options" aria-label="Choose preview editor">Plain Text</button>
+    <div id="editor-options" data-popover hidden>
+      <div class="overflow-y-auto">
+        <button aria-pressed="true">Plain Text</button>
+        <button aria-pressed="false">Rich text sample</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<div id="studio">
+  <div class="workbar"><h1>Standard Notes <span>Theme Builder</span></h1>
+    <button id="undo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2"/></svg></button>
+    <button id="redo" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2"/></svg></button>
+    <button id="quick-import" aria-label="Import theme" aria-haspopup="dialog" aria-controls="theme-import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span>Import</span></button>
+    <button id="export" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export</button>
+  </div>
+  <p class="builder-privacy">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z M12 11v5 M12 7.5v.1"/></svg>
+    <strong>Everything runs locally on your device.</strong>
+    <span><strong>Export project</strong> to keep a copy on your device before closing the tab.</span>
+  </p>
+  <p id="spotlight-note" hidden></p>
+  <div class="palette-title" id="palette-title">Starting palette</div>
+  <div id="presets" role="group" aria-labelledby="palette-title"></div>
+  <div class="workspace">
+    <div class="stage">
+      <div class="stage-bar">
+        <h2>Live preview</h2>
+        <button id="compare" aria-pressed="false">Show original</button>
+        <div class="views"><button title="Desktop preview" aria-label="Desktop preview" id="desktop" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3z M8 21h8m-4-4v4"/></svg></button><button title="Phone preview" aria-label="Phone preview" id="compact" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20H6z M11 18h2"/></svg></button></div>
+        <button id="expand-preview" aria-expanded="false" aria-controls="snKC">Expand</button>
+      </div>
+      <div id="mini" aria-label="Choose a preview colour">
+        <div class="mini-nav">
+          <button data-pick="side" aria-label="Edit sidebar colour">Notes</button>
+          <button data-pick="sel" aria-label="Edit selected row colour">★ Pinned</button>
+          <button data-pick="muted" aria-label="Edit subtle text colour">Archive</button>
+        </div>
+        <div class="mini-note">
+          <button data-pick="fg" aria-label="Edit heading colour">Weekend in Cork</button>
+          <button data-pick="tone" aria-label="Edit accent colour"># Travel</button>
+          <button data-pick="body" aria-label="Edit body text colour">Take the early train and walk along the river.</button>
+        </div>
+      </div>
+      <iframe id="snKC" title="Interactive Standard Notes theme preview" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+      <p id="blocked-preview" hidden>External resources are blocked in this preview. Your exported CSS still includes the original links.</p>
+      <div class="below"><div id="samples" aria-label="Edit status colours">
+        <button data-sample="tone">Info</button><button data-sample="success">Success</button>
+        <button data-sample="warning">Warning</button><button data-sample="danger">Danger</button>
+      </div>
+      <button id="report"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></b><span id="summary"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><p id="compare-note" hidden>Original palette shown. Exports use your custom settings.</p>
+      <p class="mini-hint">Tap the preview to edit a colour.</p>
+    </div>
+    <div class="settings">
+      <div class="switcher" role="group" aria-label="Theme settings">
+        <button data-panel="colours" aria-pressed="true">Colours</button>
+        <button data-panel="type" aria-pressed="false">Type</button>
+        <button data-panel="access" aria-pressed="false">Contrast</button>
+        <button data-panel="custom" aria-pressed="false">CSS</button>
+        <button data-panel="project" aria-pressed="false">Files</button>
+      </div>
+      <div role="status" id="studio-message"></div>
+      <section id="colours">
+        <div class="edit">
+          <div id="active-colour"></div>
+        <label class="shade">Lightness <output id="shade-value" for="shade"></output>
+          <input type="range" id="shade" min="0" max="100"></label>
+        </div>
+        <button id="pair-link" hidden></button>
+        <div class="swatches" id="palette" role="group" aria-label="Colour to edit"></div>
+        <div class="actions">
+          <button id="reset-palette" aria-label="Reset colours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6 M3 10a9 9 0 1 1 2 8"/></svg>Reset</button>
+          <button id="generate" title="Create matching colours from the current accent and background"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l-1-2L15 6l3 3L5 22z M11 10l3 3M6 2v6M3 5h6M19 14v6m-3-3h6M20 1v4m-2-2h4"/></svg>Build from accent</button>
+        </div>
+
+      </section>
+      <section id="type" hidden>
+        <label>Editor font<select id="font"></select></label>
+        <label>Text size <output for="size"></output><input type="range" id="size" min="12" max="24"></label>
+        <label>Line height <output for="leading"></output><input type="range" id="leading" min="1.2" max="2.2" step="0.05"></label>
+        <label>Corner radius <output for="radius"></output><input type="range" id="radius" min="0" max="18"></label>
+        <button id="reset-type">Reset typography &amp; shape</button>
+      </section>
+      <section id="access" hidden>
+        <h2>Text readability</h2>
+        <p>Contrast measures how much text stands out from its background. At 1:1 the text can disappear. Black on white gives the highest contrast at 21:1.</p>
+        <label>Contrast target for normal text
+          <select id="target">
+            <option value="4.5">Standard · 4.5:1</option>
+            <option value="7">Higher contrast · 7:1</option>
+          </select>
+        </label>
+        <p id="palette-only" hidden>These results cover palette colours only. Custom CSS can change the final contrast.</p>
+        <p id="score" role="status"></p>
+        <button id="improve" class="primary" hidden>Improve text colours</button>
+        <p id="fix-info" hidden>Adjusts shared text colours across their backgrounds. Undo reverses the changes.</p>
+        <div id="audit"></div>
+      </section>
+      <section id="custom" hidden>
+        <label for="custom-css">Custom CSS</label>
+        <p>Write complete rules here. They go after the generated styles, so you can override them without losing edits when you change palettes.</p>
+        <textarea id="custom-css" rows="8" maxlength="65536" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder=":root {&#10;  --sn-stylekit-info-color: #d95f86;&#10;}"></textarea>
+        <button id="example-css">Insert example</button>
+        <p>The full preview applies CSS to sample notes. Select <strong>Plain Text</strong> in the preview to try rich text or style the menu. Remote fonts, images and imports are blocked here. Check other screens and plugins in Standard Notes. Contrast checks use the palette only.</p>
+        <label for="combined-css">Full theme CSS</label>
+        <textarea id="combined-css" rows="9" readonly spellcheck="false"></textarea>
+        <button id="copy-combined">Copy full CSS</button>
+        <p role="status" id="custom-status"></p>
+      </section>
+      <section id="project" class="theme-export" hidden>
+        <label>Theme name<input id="theme-name" type="text" maxlength="64" value="My theme" placeholder="My theme"></label>
+        <div class="actions version-controls">
+          <label>Theme version<input id="theme-version" type="text" value="1.0.0" maxlength="50" required spellcheck="false" aria-describedby="version-help version-feedback"></label>
+          <button id="increase-version" type="button">Increase version</button>
+        </div>
+        <p id="version-help">For an update, enter the version from your published <code>ext.json</code> and increase it once. Downloading keeps the version you set.</p>
+        <p id="version-feedback" role="status"></p>
+        <h2>Editable project</h2>
+        <p>This JSON file reopens your design in the builder. It includes custom CSS and excludes sample notes. Use the hosted ext.json link for installation.</p>
+        <div class="actions">
+          <button id="save-project">Export project</button><button id="load-project" aria-haspopup="dialog" aria-controls="theme-import">Import</button>
+          </div>
+        <p id="draft-info">Export your project before closing this tab.</p>
+        <h2>Stylesheet</h2>
+        <div class="actions"><button class="download primary">Download CSS</button><button id="copy-css">Copy CSS</button></div>
+        <div role="status" id="export-status"></div>
+        <details><summary>View CSS</summary><textarea readonly spellcheck="false" aria-label="Generated stylesheet"></textarea></details>
+        <h2>Install in Standard Notes</h2>
+        <p>Standard Notes needs a link to a hosted theme. The CSS file alone cannot be installed.</p>
+        <ol class="install-steps">
+          <li>Choose a public HTTPS folder you control, such as a <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site" target="_blank" rel="noopener">GitHub Pages site</a>. Use a separate folder for each theme. For example, if the stylesheet will be at <code>https://example.org/dusk/theme.css</code>, enter <code>https://example.org/dusk/</code>.
+            <label>Hosting folder URL<input id="host-url" type="url" placeholder="https://example.org/my-theme/" autocomplete="off" spellcheck="false"></label>
+          </li>
+          <li>Unzip the download once and open the extracted folder. <strong>Upload only the three files inside. Leave the folder itself on your computer.</strong>
+            <p>Put <code>theme.css</code>, <code>ext.json</code> and <code>theme.zip</code> directly in the hosting folder above. Keep <code>theme.zip</code> zipped. Your host must allow cross-origin requests (CORS).</p>
+            <button id="package">Download hosting ZIP</button>
+            <p id="package-status" role="status"></p>
+          </li>
+          <li>Check that the install link opens the JSON file without signing in. The builder does not upload files or verify the link.
+            <label>Install link<input id="install-link" readonly placeholder="Enter a hosting folder above"></label>
+            <button id="copy-install" disabled>Copy install link</button>
+          </li>
+          <li>In Standard Notes on web or desktop, open <strong>Preferences → Plugins → Install Custom Plugin</strong>. Paste the install link, select <strong>Install</strong>, check the details under <strong>Confirm Extension</strong> and select <strong>Install</strong> again.</li>
+          <li>Open <strong>Quick settings → Appearance</strong> and select your theme.</li>
+        </ol>
+        <p>Only install themes from sources you trust. Review custom CSS before publishing. Remote fonts or images can contact other sites when the theme is active.</p>
+      </section>
+    </div>
+  </div>
+  <div class="builder-version">v.2.0</div>
+  <dialog id="theme-import" aria-labelledby="import-heading">
+    <header>
+      <h2 id="import-heading">Import theme</h2>
+      <button type="button" id="close-import" aria-label="Close import dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+    </header>
+    <p>Choose a CSS file or paste your code below. Everything stays on your device.</p>
+    <input type="file" id="project-file" accept=".json,application/json" hidden>
+    <input type="file" id="css-file" accept=".css,text/css" hidden>
+    <button type="button" id="choose-css" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>
+      <span>Choose CSS file</span>
+    </button>
+    <label for="import-code">Paste CSS</label>
+    <textarea id="import-code" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"
+      aria-describedby="import-help" placeholder=":root {&#10;  --sn-stylekit-info-color: #d95f86;&#10;}"></textarea>
+    <p id="import-help">Importing replaces your custom CSS. You can undo this change.</p>
+    <p id="import-error" role="alert"></p>
+    <div class="import-actions">
+      <button type="button" id="choose-project">Open project (.json)</button>
+      <button type="button" id="apply-css" class="primary">Import CSS</button>
+    </div>
+  </dialog>
+</div>
+<script src="assets/fflate.js"></script>
+<script src="assets/builder.js"></script>
+<script>
+(() => {
+  const frame = document.getElementById("snKC");
+  function startDemo(document) {
+    const root=document.getElementById('snKC'),q=s=>root.querySelector(s);
+const app=q('.app'),title=q('.title'),body=q('textarea'),search=q('.search input'),results=q('.results');
+const filters=[...root.querySelectorAll('[data-filter]')];
+const notes=[
+{name:'Weekend in Cork',tag:'Travel',date:'Today',pin:true,body:`Take the early train and leave the afternoon free for a walk along the river.
+
+Saturday
+☑   Book train tickets
+☐   Coffee on MacCurtain Street
+☐   Visit the English Market
+
+Sunday
+Bring the camera for a morning walk around the marina.`},
+{name:'Website ideas',tag:'Projects',date:'Yesterday',body:'Standard Notes themes\n\nUse one editable note to compare palettes. Keep the title, tags and text in place when the colours change.'},
+{name:'Reading list',tag:'Personal',date:'14 Dec',body:'Books for the holidays\n\n• The Hobbit\n• The Left Hand of Darkness\n• The Dispossessed'},
+{name:'Daily journal',tag:'Personal',date:'13 Dec',body:'A quiet morning, a long walk and a fresh roll of film.\n\nRemember to collect the prints on Friday.'},
+{name:'Quick thoughts',tag:'',date:'10 Dec',body:'Try a new walking route this weekend.'},
+{name:'Summer plans',tag:'Travel',date:'June',arch:true,body:'Bring the small camera.'}];
+let active=notes[0],view='Notes';
+function matches(n,v){if(v==='Archived')return !!n.arch;if(n.arch)return false;return v==='Notes'||v===n.tag||(v==='Pinned'&&n.pin)||(v==='Untagged'&&!n.tag)}
+function draw(){
+q('.lineup b').textContent=view;
+filters.forEach(f=>{f.classList.toggle('selected',view===f.dataset.filter);f.setAttribute('aria-pressed',String(view===f.dataset.filter));f.querySelector('small').textContent=notes.filter(n=>matches(n,f.dataset.filter)).length});
+const items=notes.filter(n=>matches(n,view)&&(n.name+' '+n.body).toLowerCase().includes(search.value.toLowerCase())).sort((a,b)=>Number(!!b.pin)-Number(!!a.pin));
+results.replaceChildren();
+for(const n of items){
+const b=document.createElement('button');b.className='content-list-item border-l-2';b.classList.toggle('selected',n===active);b.setAttribute('aria-pressed',String(n===active));
+for(const [k,v] of [['b',n.name||'Untitled'],['span',n.body||'Empty note'],['small',[n.pin?'Pinned':'',n.date,n.tag].filter(Boolean).join(' · ')]]){const el=document.createElement(k);el.textContent=v;b.append(el)}
+b.onclick=()=>openNote(n);results.append(b)}
+if(!items.length){const p=document.createElement('p');p.textContent=view==='Files'?'No sample files':'No matching notes';results.append(p)}
+q('.pin').setAttribute('aria-pressed',String(!!active.pin));q('.archive').setAttribute('aria-pressed',String(!!active.arch));
+q('.archive').setAttribute('aria-label',active.arch?'Restore note':'Archive note');
+q('output').textContent=(active.body.match(/\S+/g)||[]).length+' words · '+active.body.length+' characters';
+}
+function openNote(n){active=n;title.value=n.name;body.value=n.body;q('.category span').textContent=n.tag||'Untagged';app.classList.remove('showlist','showfolders');draw();app.dispatchEvent(new Event('preview-note-opened'))}
+function filter(v){view=v;search.value='';app.classList.remove('showfolders');draw()}
+filters.forEach(f=>f.onclick=()=>filter(f.dataset.filter));
+search.oninput=draw;
+title.oninput=body.oninput=()=>{active.name=title.value;active.body=body.value;draw()};
+q('.pin').onclick=()=>{active.pin=!active.pin;draw()};
+q('.archive').onclick=()=>{active.arch=!active.arch;filter(active.arch?'Archived':'Notes')};
+q('.add').onclick=()=>{const n={name:'',tag:['Travel','Projects','Personal'].includes(view)?view:'',body:'',date:'Now'};notes.unshift(n);filter('Notes');openNote(n);title.focus()};
+q('.openfolders').onclick=()=>app.classList.add('showfolders');
+q('.closefolders').onclick=()=>app.classList.remove('showfolders');
+q('.backlist').onclick=()=>{app.classList.remove('focus');q('.expand').setAttribute('aria-pressed','false');app.classList.add('showlist')};
+q('.expand').onclick=()=>q('.expand').setAttribute('aria-pressed',app.classList.toggle('focus'));
+openNote(active);
+
+    return app;
+  }
+  // Only static markup goes into srcdoc. Scripts, network access and navigation
+  // outside the frame stay disabled, even when opening a third-party project.
+  frame.addEventListener("load", () => {
+    const doc = frame.contentDocument;
+    const template = document.getElementById("preview-template");
+    const content = doc.importNode(template.content, true);
+    doc.head.append(content.querySelector("style"));
+    doc.body.append(content);
+    initBuilder(startDemo(doc));
+  }, { once: true });
+  frame.srcdoc = `<!doctype html><html lang="en"><head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+    <title>Theme preview</title></head><body></body></html>`;
+})();
+</script>
+  </main>
+  <footer>
+    <span>© Kieran Colfer · Independent community project</span>
+    <div><a href="https://github.com/PASSK3YS/standard-notes-theme-builder/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/PASSK3YS/standard-notes-theme-builder/blob/main/LICENSE">Licence</a><a href="https://github.com/PASSK3YS/standard-notes-theme-builder">GitHub ↗</a></div>
+  </footer>
+</body>
+</html>

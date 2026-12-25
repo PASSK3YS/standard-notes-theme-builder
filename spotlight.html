@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theme Spotlight · Standard Notes Theme Builder</title>
+  <meta name="description" content="Browse light and dark Standard Notes themes, download the CSS or submit your own theme.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="assets/catalogue.js"></script>
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/builder.css">
+  <link rel="stylesheet" href="assets/spotlight.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="index.html"><span aria-hidden="true"><i></i><i></i><i></i></span>Theme Builder</a>
+      <div class="site-links"><a href="index.html">Builder</a><a href="spotlight.html" aria-current="page">Theme Spotlight</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a><a href="https://github.com/PASSK3YS/standard-notes-theme-builder">GitHub ↗</a></div>
+      <a class="mobile-link" href="index.html">Builder</a>
+      <button type="button" class="menu-toggle" popovertarget="site-menu" aria-label="Site menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div id="site-menu" popover><a href="index.html">Builder</a><a href="spotlight.html" aria-current="page">Theme Spotlight</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a><a href="https://github.com/PASSK3YS/standard-notes-theme-builder">GitHub ↗</a></div>
+        <button type="button" class="mode" aria-label="Switch theme">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          >
+            <g class="sun">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"
+              ></path>
+            </g>
+            <path class="moon" d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"></path>
+          </svg>
+        </button>
+    </nav>
+  </header>
+  <main>
+    <div class="intro-row">
+      <div><h1>Theme Spotlight</h1>
+        <p>Explore themes made by the Standard Notes community.</p>
+      </div>
+      <a class="submit" href="https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=theme.yml"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Submit a theme</a>
+    </div>
+    <div class="toolbar">
+      <div role="group" aria-label="Theme appearance" class="filters">
+        <button data-filter="all" aria-pressed="true">All</button>
+        <button data-filter="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>Light</button>
+        <button data-filter="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 0 0 11 11Z"/></svg>Dark</button>
+      </div>
+      <span role="status" id="count">Loading themes…</span>
+    </div>
+    <div class="collection" id="cards"></div>
+    <p id="feedback" role="status"></p>
+    <details class="how"><summary>How do I install a theme?</summary>
+      <p>Choose <strong>Copy install link</strong> on a theme you trust. In Standard Notes, go to <strong>Preferences → Plugins → Install Custom Plugin</strong>, paste the link and confirm. Select the theme under <strong>Quick settings → Appearance</strong>.</p>
+      <p><strong>Download CSS</strong> saves the stylesheet for editing. You can open it with <strong>Import</strong> in the builder. The install link points to the creator’s hosted version, which may change.</p>
+    </details>
+    <p class="credit">Made a theme? <a href="https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=theme.yml">Submit it on GitHub</a>. Submissions are reviewed before they appear here.</p>
+    <noscript>Enable JavaScript to browse themes or <a href="https://github.com/PASSK3YS/standard-notes-theme-builder/tree/main/themes">browse the CSS files on GitHub</a>.</noscript>
+    <script src="assets/spotlight.js"></script>
+  </main>
+  <footer>
+    <span>© Kieran Colfer · Independent community project</span>
+    <div><a href="https://github.com/PASSK3YS/standard-notes-theme-builder/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/PASSK3YS/standard-notes-theme-builder/blob/main/LICENSE">Licence</a><a href="https://github.com/PASSK3YS/standard-notes-theme-builder">GitHub ↗</a></div>
+  </footer>
+</body>
+</html>

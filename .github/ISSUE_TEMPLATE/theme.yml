@@ -1,0 +1,75 @@
+name: Submit a theme
+description: Share a Standard Notes theme for review on Theme Spotlight.
+title: "[Theme] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing your theme. This form is public. Please use sample notes in screenshots and leave out personal information.
+  - type: input
+    id: theme
+    attributes:
+      label: Theme name
+    validations:
+      required: true
+  - type: input
+    id: creator
+    attributes:
+      label: Original creator
+      description: Give the name or alias and GitHub username to show on the card. Credit the original author if this is a variation.
+    validations:
+      required: true
+  - type: dropdown
+    id: appearance
+    attributes:
+      label: Appearance
+      options:
+        - Light
+        - Dark
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: In a sentence or two, what does your theme look like?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Public GitHub repository
+      placeholder: https://github.com/username/theme
+    validations:
+      required: true
+  - type: input
+    id: css
+    attributes:
+      label: Link to the CSS file
+      description: A link to the file on GitHub is fine.
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Licence
+      description: Link to the licence covering the stylesheet.
+    validations:
+      required: true
+  - type: input
+    id: install
+    attributes:
+      label: Install link (optional)
+      description: The public HTTPS link to ext.json, if you have one.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Screenshots or testing notes (optional)
+      description: Mention anything that looks different on mobile or in a particular editor.
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Permission
+      options:
+        - label: I have permission to share this theme and for Spotlight to host its CSS for preview and download under the stated licence.
+          required: true
