@@ -82,5 +82,17 @@
     "install": "https://kieran.colfer.net/standard-notes-obsidian-glass/ext.json",
     "licence": "GPL-3.0",
     "experimental": true
+  },
+  {
+    "id": "dracula",
+    "name": "Dracula",
+    "creator": "Sly",
+    "github": "SlyBouhafs",
+    "appearance": "dark",
+    "description": "Dracula styled dark theme for Standard Notes",
+    "source": "https://github.com/dracula/standard-notes",
+    "install": "https://cdn.jsdelivr.net/gh/dracula/standard-notes@master/ext.json",
+    "licence": "AGPL-3.0",
+    "submission": 1
   }
 ]
