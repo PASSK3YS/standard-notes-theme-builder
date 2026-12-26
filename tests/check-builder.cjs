@@ -29,7 +29,7 @@ async function step(name,fn){
  try{await fn();results.push(name)}catch(e){fails++;info('FAIL',name,e.message.slice(0,550));await page.keyboard.press('Escape').catch(()=>{})}
 }
 try{
- await page.goto('http://127.0.0.1:8080/builder/',{timeout:20000});await page.evaluate(()=>document.fonts.ready);
+ await page.goto('https://snthemes.colfer.net/builder/?qa='+Date.now(),{timeout:20000});assert.equal(await page.locator('script[src="assets/builder.js?v=9"]').count(),1);await page.evaluate(()=>document.fonts.ready);
  await page.getByLabel('Accent hex value').waitFor();
  await inspect('initial');
  await step('edit',async()=>{

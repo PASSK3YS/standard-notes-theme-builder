@@ -25,5 +25,8 @@ jobs:
       - if: matrix.engine == 'chromium'
         run: CHROME_BIN=/usr/bin/google-chrome node --test tests/*.test.cjs
       - run: |
-          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          for attempt in {1..24}; do
+            if curl -fsS "https://snthemes.colfer.net/builder/?deployment=$GITHUB_RUN_ID-$attempt" | grep -F 'assets/builder.js?v=9'; then break; fi
+            sleep 5
+          done
           node tests/check-builder.cjs ${{ matrix.engine }}
