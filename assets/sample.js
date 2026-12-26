@@ -59,8 +59,9 @@ svg { width:17px;height:17px;flex:none }
 .results b { font-size:16px;font-weight:650 }
 .results span { margin:2px 0 }
 .results small { color:var(--muted);font-size:12px }
+.results .pinned { width:15px;height:15px;padding:2px;vertical-align:-1px;background:var(--tone);color:var(--sn-stylekit-info-contrast-color,var(--bg));border-radius:50%;margin-right:5px }
 .results .note-icon { position:absolute;top:16px;left:15px;width:19px;height:19px;background:var(--tone);color:var(--sn-stylekit-info-contrast-color,var(--bg));padding:2px;border-radius:3px }
-.results .flag { float:right;font-size:15px;color:var(--sn-stylekit-warning-color,#eba700) }
+.results .flag { font-style:normal; float:right;font-size:15px;color:var(--sn-stylekit-warning-color,#eba700) }
 .results .chip,.category button { display:inline-flex;align-items:center;gap:5px;background:var(--side);border-radius:var(--radius);font-size:12px;padding:3px 7px;margin-top:6px }
 .editor { display:flex;flex-direction:column;background:var(--sn-stylekit-editor-background-color,var(--bg)) }
 .content-title-bar { padding:13px 14px 11px;border-bottom:1px solid var(--line) }
@@ -85,6 +86,10 @@ svg { width:17px;height:17px;flex:none }
 #blocks-editor p { margin:0 0 1em }
 #blocks-editor h2 { margin:.8em 0 0;font-size:1.25em }
 #blocks-editor ul { margin:.3em 0;padding-left:1.4em }
+#blocks-editor li.task { list-style:none;margin-left:-1.35em;display:flex;align-items:baseline;gap:.5em }
+#blocks-editor li.task::before { content:"☐";color:var(--tone);font-size:1.15em }
+#blocks-editor li.done::before { content:"☑" }
+#blocks-editor li.done { text-decoration:line-through;color:var(--muted) }
 #blocks-editor li::marker { color:var(--tone) }
 .foot { padding:6px 14px;border-top:1px solid var(--line);font-size:12px }
 .foot output { margin-left:auto }
@@ -93,10 +98,16 @@ svg { width:17px;height:17px;flex:none }
  .tools,.lineup { gap:4px }
  .heading { flex-wrap:wrap }
  .tools { margin-left:auto }
- .title { min-width:130px }
+ .title { min-width:147px }
  .content-title-bar { padding:10px }
- .results button { padding-left:36px }
- .results .note-icon { left:9px }
+ .results button { padding:11px 8px 11px 36px }
+ .results b { font-size:14px }
+ .results button::after { left:36px }
+ .folders .search { margin-inline:8px;padding-inline:8px;gap:6px;font-size:13px }
+ .folders .search input:placeholder-shown::-webkit-search-cancel-button { display:none }
+ .results .flag { font-size:13px }
+ .results .chip { margin-top:4px }
+ .results .note-icon { left:9px;top:12px }
  .category small { display:none }
 }
 @media(max-width:710px) {
@@ -106,6 +117,7 @@ svg { width:17px;height:17px;flex:none }
  .app .openfolders,.app .closefolders { display:flex!important }
  .closefolders { padding:10px 15px }
  .lineup>svg { display:none }
+ .lineup { padding-inline:7px;font-size:16px }
 }
 @media(max-width:510px) {
  .panes { display:block }
@@ -114,12 +126,16 @@ svg { width:17px;height:17px;flex:none }
  .app:not(.showlist) .index,.showlist .editor,.showfolders .editor { display:none }
  .tag { min-height:42px }
  .search input { font-size:16px }
+ .results b { font-size:16px }
  .foot { font-size:11px;padding:5px 9px }
  .foot output { display:none }
+ .category { margin-top:0 }
  .lineup button,.tools button { min-width:36px;min-height:36px }
  .heading { gap:6px }
  .tools { margin-left:auto }
- .title { font-size:17px;min-width:115px }
+ .title { font-size:17px;min-width:140px }
+ .backlist { justify-content:center;width:32px;height:38px;flex:none }
+ .heading { column-gap:4px }
 }
 @media(max-width:370px) { .heading .title { min-width:70% } .tools { margin-left:auto } }
 .app.focus .panes { grid-template-columns:100% }
@@ -129,7 +145,7 @@ svg { width:17px;height:17px;flex:none }
   <div id="snKC"><div class="app" id="app-group-root">
 <div class="panes">
 <div class="folders" id="navigation"><div id="navigation-content">
-<label class="search"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6"/></svg></span><input id="tag-search" type="search" placeholder="Search tags…" aria-label="Search tags"></label>
+<label class="search"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6"/></svg></span><input id="tag-search" type="search" placeholder="Search tags" aria-label="Search tags"></label>
 <button class="mobile closefolders">← Back to notes</button>
 <h4 class="section-title-bar">Views</h4>
 <button class="tag" data-filter="Notes"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h15v18H5zM3 7h4M3 12h4M3 17h4"/></svg>Notes<small></small></button>
@@ -211,7 +227,16 @@ function row(tag,value,cls) {
   b.append(el);
 }
 if(n.star)row('i','★','flag');
-row('b',(n.pin?'📌 ':'')+(n.name||'Untitled'));
+const heading = document.createElement('b');
+if (n.pin) {
+  const pin = q('.pin svg').cloneNode(true);
+  pin.setAttribute('class','pinned');
+  pin.removeAttribute('aria-hidden');
+  pin.setAttribute('aria-label','Pinned');
+  heading.append(pin);
+}
+heading.append(n.name || 'Untitled');
+b.append(heading);
 row('span',n.body||'Empty note');
 row('small',n.date);
 if(n.tag)row('span','# '+n.tag,'chip');
@@ -280,6 +305,7 @@ function setupEditorPicker(app, demo) {
   const trigger = picker.querySelector("button");
   trigger.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18M3 10h11M3 15h18M3 20h13"/></svg>';
   trigger.title = 'Plain Text';
+  trigger.setAttribute('aria-description','Plain Text');
   const options = demo.getElementById("editor-options");
   const [plainOption, richOption] = options.querySelectorAll("button");
   const plain = demo.getElementById("plain-editor");
@@ -312,7 +338,10 @@ function setupEditorPicker(app, demo) {
         const list = demo.createElement("ul");
         for (const line of lines) {
           const item = demo.createElement("li");
-          item.textContent = line.replace(/^[☑☐]\s*/, "");
+          if (/^[☑☐]/.test(line)) {
+            item.className = line.startsWith("☑") ? "task done" : "task";
+          }
+          item.textContent = line.replace(/^[☑☐•]\s*/, "");
           list.append(item);
         }
         rich.append(list);
@@ -323,6 +352,7 @@ function setupEditorPicker(app, demo) {
     if (useRich) renderBlocks();
     demo.getElementById("editor-content").replaceChildren(useRich ? rich : plain);
     trigger.title = useRich ? "Rich text" : "Plain Text";
+    trigger.setAttribute("aria-description",trigger.title);
     plainOption.setAttribute("aria-pressed", String(!useRich));
     richOption.setAttribute("aria-pressed", String(useRich));
     showMenu(false);

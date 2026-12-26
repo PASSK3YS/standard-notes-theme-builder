@@ -1195,3 +1195,22 @@ html:has(#theme-import[open]) { overflow: hidden; }
   #theme-import textarea { font-size: 16px; }
   #theme-import .import-actions button { flex: 1 0 auto; }
 }
+
+#studio #full-preview { padding: 6px 8px; }
+#studio #full-preview[hidden] { display: none; }
+@media (max-width: 980px) {
+  #studio .stage:not(:fullscreen) #full-preview { display: none; }
+}
+#studio .stage:fullscreen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px 16px;
+  background: var(--page);
+  border: none;
+  border-radius: 0;
+}
+#studio .stage:fullscreen .stage-bar { height: 56px; flex: none; }
+#studio .stage:fullscreen #snKC { display: block; flex: 1; min-height: 0; }
+#studio .stage:fullscreen :is(#mini, .mini-hint, #expand-preview) { display: none; }

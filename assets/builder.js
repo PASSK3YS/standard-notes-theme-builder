@@ -264,6 +264,27 @@ async function initBuilder(app) {
   const panels = document.querySelectorAll("#studio [data-panel]");
   const stage = document.querySelector("#studio .stage");
   const settings = document.querySelector("#studio .settings");
+  const fullPreview = el("full-preview");
+  if (document.fullscreenEnabled && stage.requestFullscreen) {
+    fullPreview.hidden = false;
+    fullPreview.onclick = async () => {
+      try {
+        if (document.fullscreenElement === stage) await document.exitFullscreen();
+        else await stage.requestFullscreen();
+      } catch {
+        fullPreview.title = "Full screen unavailable in this browser";
+      }
+    };
+    document.addEventListener("fullscreenchange", () => {
+      const active = document.fullscreenElement === stage;
+      fullPreview.title = active ? "Exit full screen" : "Full screen preview";
+      fullPreview.setAttribute("aria-label", fullPreview.title);
+      fullPreview.setAttribute("aria-pressed", String(active));
+      fullPreview.querySelector("path").setAttribute("d", active
+        ? "M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"
+        : "M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6");
+    });
+  }
   function expandPreview(expand) {
     stage.classList.toggle("expanded", expand);
     el("expand-preview").setAttribute("aria-expanded", String(expand));
