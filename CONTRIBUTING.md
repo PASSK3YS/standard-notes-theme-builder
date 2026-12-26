@@ -2,7 +2,11 @@
 
 ## Share a theme
 
-[Fill in the theme form](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=theme.yml). Include a link to the CSS, a short description, the licence and the name of the original creator. If you’ve adapted someone else’s work, please say what you changed and link to the original.
+[Open the theme submission form](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=theme.yml).
+
+1. In **Add a title**, leave `[Theme]` in place and type your theme’s name after it. For example, the full title would be `[Theme] Midnight Blue`. You can leave the green dropdown on the left as it is.
+2. In **Theme name**, enter just the name, for example `Midnight Blue`.
+3. Include a link to the CSS, a short description, the licence and the name of the original creator. If you’ve adapted someone else’s work, please say what you changed and link to the original.
 
 If you have both light and dark versions, submit each one separately so people can find them with the filters. You can submit a stylesheet without hosting an install link.
 
