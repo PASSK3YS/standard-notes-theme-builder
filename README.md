@@ -28,7 +28,7 @@ There’s no build step. See [Contributing](CONTRIBUTING.md) for the tests and h
 
 ## Credits and licences
 
-This is an independent community project. It isn’t affiliated with Standard Notes.
+This is an independent community project. It isn’t affiliated with Standard Notes or Proton AG.
 
 The builder is [MIT licensed](LICENSE). The themes keep their original licences. See [the catalogue](themes/catalogue.json) for individual credits and source links. The seven original themes use the [GNU GPL v3](themes/GPL-3.0.txt).
 
