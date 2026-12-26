@@ -99,7 +99,9 @@ article input { width: 100%; background: var(--band); border: 1px solid var(--li
 .install-guide ol { padding-inline-start: 22px; }
 .install-guide li { margin-block: 8px; }
 .install-guide .card-actions { flex-wrap: wrap; margin-top: 18px; }
-.showcase { min-height: 0; height: 100dvh; margin: 0; background: var(--page); padding: 0 clamp(10px, 2vw, 28px) 16px; display: flex; flex-direction: column; }
+.showcase { min-height: 100dvh; margin: 0; background: var(--page); padding: 0 clamp(10px, 2vw, 28px); display: flex; flex-direction: column; }
+.showcase footer { flex: none; margin-top: auto; padding: 12px 0; }
+.showcase footer div { gap: 6px 14px; }
 .showcase header, #details { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
 .showcase header { padding: 16px 0; }
 .showcase header > a { text-decoration: none; font-weight: 600; }

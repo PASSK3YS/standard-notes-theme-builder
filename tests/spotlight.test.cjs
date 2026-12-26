@@ -113,3 +113,13 @@ test("each shared page has a unique 1200 × 630 card in the original HTML", () =
     assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630]);
   }
 });
+
+test("the preview template and every theme keep the Spotlight footer", () => {
+  const footer = read("index.html").match(/<footer>[\s\S]*?<\/footer>/)[0];
+  for (const path of ["preview/index.html", ...catalogue.map(t => "preview/" + t.id + "/index.html")]) {
+    const html = read(path);
+    assert.ok(html.includes(footer), path);
+    const base = new URL(html.match(/<base href="([^"]+)"/)[1], "https://example.org/" + path);
+    assert.equal(new URL("privacy/", base).pathname, "/privacy/");
+  }
+});
