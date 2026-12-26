@@ -101,3 +101,39 @@ test("custom CSS is isolated, interactive and preserved on export", {
   assert.deepEqual(network, []);
   assert.deepEqual(errors, []);
 });
+
+test("collapsed mobile preview follows direct edits, undo and comparison", {
+  skip: !process.env.CHROME_BIN && "set CHROME_BIN to run Chromium checks",
+}, async t => {
+  const { chromium } = require("playwright-core");
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(5000);
+  await page.goto(pathToFileURL(require.resolve("../builder/index.html")).href);
+  const mini = page.locator("#mini");
+  const accent = mini.locator('[data-pick="tone"]');
+  const colour = () => accent.evaluate(node => getComputedStyle(node).color);
+  await page.getByLabel("Accent hex value").waitFor();
+  const original = await colour();
+  await page.getByLabel("Accent hex value").fill("#123456");
+  assert.equal(await colour(), "rgb(18, 52, 86)");
+  await page.click("#compare");
+  assert.equal(await colour(), original);
+  await page.click("#compare");
+  assert.equal(await colour(), "rgb(18, 52, 86)");
+  await page.click("#undo");
+  assert.equal(await colour(), original);
+  await page.click("#redo");
+  assert.equal(await colour(), "rgb(18, 52, 86)");
+  await page.click('#palette button:text-is("Editor")');
+  await page.getByLabel("Editor hex value").fill("#abcdef");
+  assert.equal(await mini.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(171, 205, 239)");
+  await page.click('#palette button:text-is("Success")');
+  await page.getByLabel("Success hex value").fill("#128844");
+  const success = page.locator('[data-sample="success"]');
+  assert.ok(await success.isVisible());
+  assert.equal(await success.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(18, 136, 68)");
+  assert.equal(await page.getAttribute("#expand-preview", "aria-expanded"), "false");
+  assert.ok(await mini.isVisible());
+});

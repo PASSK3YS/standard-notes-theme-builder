@@ -806,8 +806,14 @@ async function initBuilder(app) {
       themeSheet.textContent = css;
     }
     const mini = el("mini");
+    // Plain palettes can render directly, even when the browser suspends hidden frames.
+    // Custom rules still resolve inside the sandbox so overrides stay local to it.
+    const customRules = Boolean(s.customCSS.trim());
+    stage.classList.toggle("status-preview", ["success", "warning", "danger"].includes(selected));
     for (const [key, probe] of samples) {
-      const color = demo.defaultView.getComputedStyle(probe).color;
+      const color = customRules
+        ? demo.defaultView.getComputedStyle(probe).color || s[key]
+        : s[key];
       mini.style.setProperty("--" + key, color);
       const badge = el("samples").querySelector(`[data-sample="${key}"]`);
       if (!badge) continue;
