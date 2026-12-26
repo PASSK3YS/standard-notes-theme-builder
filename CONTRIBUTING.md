@@ -29,7 +29,9 @@ If a particular CSS rule triggers the problem, paste the smallest example that s
 Fork the repository and make your changes on a new branch. To try the site locally, run this from the repository folder and open [127.0.0.1:8080](http://127.0.0.1:8080/).
 
 ```sh
-python3 -m http.server 8080 --bind 127.0.0.1
+npm install --no-save --ignore-scripts --package-lock=false @napi-rs/canvas@1.2.1
+node scripts/share.cjs
+python3 -m http.server 8080 --bind 127.0.0.1 --directory _site
 ```
 
 - **Home** uses `index.html`, `assets/home.css` and `assets/home.js`.
@@ -37,7 +39,7 @@ python3 -m http.server 8080 --bind 127.0.0.1
 - **Theme Builder** uses `builder/index.html` and `assets/builder.js`.
 - **Live previews** share `assets/sample.js`. Edit `preview/index.html` for the standalone preview layout and [regenerate the theme pages](MAINTAINERS.md#link-previews). Keep imported CSS inside the sandboxed preview.
 
-Run `node --test tests/*.test.cjs` with Node.js 24. The optional browser tests need Playwright Core and the path to a Chromium executable in `CHROME_BIN`.
+Build first, then run `node --test tests/*.test.cjs` with Node.js 24. The optional browser tests need Playwright Core and the path to a Chromium executable in `CHROME_BIN`.
 
 Open a pull request explaining what changed and how you tested it. For visual changes, please include desktop and mobile screenshots using sample notes.
 

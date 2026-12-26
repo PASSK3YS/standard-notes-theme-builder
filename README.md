@@ -22,9 +22,15 @@ Found a bug? [Open an issue](https://github.com/PASSK3YS/standard-notes-theme-bu
 
 ## Running it locally
 
-From the repository folder, run `python3 -m http.server 8080` and open [localhost:8080](http://localhost:8080/). Spotlight loads its catalogue and stylesheets over HTTP, so opening the HTML file directly won’t load the gallery.
+With Node.js 24 and Python 3, run the following from the repository folder and open [localhost:8080](http://localhost:8080/).
 
-There’s no build step. See [Contributing](CONTRIBUTING.md) for the tests and how to add a theme.
+```sh
+npm install --no-save --ignore-scripts --package-lock=false @napi-rs/canvas@1.2.1
+node scripts/share.cjs
+python3 -m http.server 8080 --bind 127.0.0.1 --directory _site
+```
+
+Rebuild after editing. GitHub Actions creates the preview HTML and images during deployment. See [Contributing](CONTRIBUTING.md) for the tests and how to add a theme.
 
 ## Credits and licences
 

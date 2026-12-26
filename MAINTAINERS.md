@@ -18,26 +18,28 @@ Check the entry against [the catalogue loader](assets/catalogue.js). One invalid
 
 ## Link previews
 
-When you add a theme, change its details or colours, or edit the preview template, regenerate the share cards from the repository root with Node.js 24.
+GitHub Actions builds the published site in `_site/` from a clean directory on each deployment. Commit only source changes. The generator builds a page at `preview/<id>/` and one PNG with a stable filename and a content-based version query per theme, plus the homepage, Spotlight and builder cards. It copies the public files and excludes the repository's scripts, tests and old share directory.
+
+To check the build locally with Node.js 24, run
 
 ```sh
-npm install --no-save --package-lock=false @napi-rs/canvas@1.2.1
+npm install --no-save --ignore-scripts --package-lock=false @napi-rs/canvas@1.2.1
 node scripts/share.cjs
 node --test tests/spotlight.test.cjs
 ```
 
-The script reads the site domain from `CNAME`. It needs the theme’s `--sn-stylekit-foreground-color` and `--sn-stylekit-background-color` to resolve to six-digit hex colours. Check the PNG in `assets/share/` against the live preview. The image uses the theme’s colour variables and sample notes. It won’t show every custom effect. Commit the new images and generated HTML together. The page at `preview/<id>/` is the link to share. Edit `preview/index.html` to change the shared template.
+Check the generated PNGs in `_site/assets/share/`. The preview template is `preview/index.html`. Keep the StyleKit foreground and background colours resolvable to six-digit hex values. The cards use palette colours and sample notes, so custom CSS effects can look different.
 
 ## Publish and check
 
 1. Run `node --test tests/*.test.cjs` with Node.js 24. Start the [local site](CONTRIBUTING.md#contribute-to-the-website) and check that the theme appears under the correct light or dark filter.
 2. Check the creator, source and licence on the Spotlight card. Open **Preview** and check the creator credit and sample notes. If there’s an install link, check that **Install** offers the correct link. Otherwise, the card should say **Preview only**.
-3. Link the pull request to the submission. GitHub Pages publishes from the root of `main`, so merging the pull request starts deployment.
+3. Link the pull request to the submission. Merging into `main` starts the Publish SN Themes workflow. Run it manually on main to rebuild without changing source.
 4. After deployment, open the theme from [Spotlight](https://snthemes.colfer.net/) and share its permanent preview link in the submission issue.
 
 ## Review from GitHub Issues
 
-Keep Pages on main, root. The Spotlight submissions workflow creates missing labels on installation. Run it manually on main to restore missing labels. Only PASSK3YS can trigger decisions on issues labelled `theme submission`.
+Keep the Pages source set to GitHub Actions. The Spotlight submissions workflow creates missing labels on installation. Run it manually on main to restore missing labels. Only PASSK3YS can trigger decisions on issues labelled `theme submission`.
 
 - Add **changes requested** after leaving specific feedback. The issue stays open or reopens.
 - Add **rejected** to decline and close without publication.
@@ -45,4 +47,4 @@ Keep Pages on main, root. The Spotlight submissions workflow creates missing lab
 
 Use the compiled GitHub CSS link and the repository's detected licence. The workflow accepts basic palette and typography rules and saves the repository licence alongside the stylesheet. Use the manual route for complex CSS or custom licences. The checks cannot verify ownership, visual quality or the behaviour of an external install link.
 
-The workflow tests before pushing, requests a Pages build and checks the public catalogue, stylesheet and preview before commenting and closing. If it fails, inspect the linked run, correct the problem and remove and reapply the decision label. If a commit already landed, retrying approval requests a rebuild without adding another entry. A concurrent push can require a retry. Removing a label does not roll back a published commit.
+The workflow tests before pushing, sends the `spotlight-approved` repository dispatch event and checks the public catalogue, stylesheet, preview and PNG before commenting and closing. If it fails, inspect the linked run, correct the problem and remove and reapply the decision label. If a commit already landed, retrying approval requests a rebuild without adding another entry. A concurrent push can require a retry. Removing a label does not roll back a published commit.

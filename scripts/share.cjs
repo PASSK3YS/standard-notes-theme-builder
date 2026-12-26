@@ -1,7 +1,36 @@
-// Run from the repository root. This generates static pages for link unfurlers.
+// Build a clean Pages artifact without writing generated files into the source tree.
+const { cpSync, rmSync } = require('node:fs');
+const { resolve } = require('node:path');
+const root = resolve(__dirname, '..');
+const output = resolve(root, '_site');
+rmSync(output, {recursive:true, force:true});
+for (const path of ['CNAME','LICENSE','index.html','spotlight.html','builder','privacy',
+                    'spotlight','themes','preview/index.html','assets']) {
+  cpSync(resolve(root, path), resolve(output, path), {
+    recursive:true,
+    filter: file => file !== resolve(root, 'assets/share')
+  });
+}
+process.chdir(output);
 const { createCanvas, GlobalFonts, loadImage } = require('@napi-rs/canvas');
 const { readFileSync, writeFileSync, mkdirSync } = require('node:fs');
 const { createHash } = require('node:crypto');
+// Preserve paths already cached by link unfurlers. New pages use a stable
+// path derived from their URL. Only currently published cards get rendered.
+const existingCards = {
+  "": "04aeff2cd383b568",
+  "builder/": "9acb1bdd151fbc88",
+  "preview/coffee/": "91ca7dbb5e93c9df",
+  "preview/dark-mint-theme/": "6b385f1934287ed4",
+  "preview/dracula/": "086a4cbfcfedddf2",
+  "preview/lights-out/": "b3265e81dcd5cb40",
+  "preview/standard-blue-dark/": "ab02a7d38a304833",
+  "preview/standard-blue/": "0c0f5dbb96783bb5",
+  "preview/standard-notes-obsidian-glass/": "95b7403f67f7c1dc",
+  "preview/standard-notes-terminal/": "dae1db7f640b39c2",
+  "spotlight/": "39b67a5a14e02874"
+};
+const digest = value => createHash('sha256').update(value).digest('hex').slice(0,16);
 const themes = require('../themes/catalogue.json');
 const read = path => readFileSync(path, 'utf8');
 const origin = 'https://' + read('CNAME').trim() + '/';
@@ -108,13 +137,13 @@ async function generate() {
   function page(path,html,title,description,heading,item) {
     const url = origin+path;
     const png = card(logo,heading,item,path==='builder/');
-    const file = 'assets/share/'+createHash('sha256').update(png).digest('hex').slice(0,16)+'.png';
+    const file = 'assets/share/'+(existingCards[path] || digest(path))+'.png';
     writeFileSync(file,png);
     const alt = item ? item.name+' by '+item.creator+' shown on sample notes in a '+item.appearance+' theme.' : heading+' · SN Themes';
     const tags = {'og:site_name':'SN Themes','og:type':'website','og:url':url,'og:image:type':'image/png',
       'og:image:width':'1200','og:image:height':'630','twitter:card':'summary_large_image'};
     for (const prefix of ['og:', 'twitter:']) {
-      Object.assign(tags,{[prefix+'title']:title,[prefix+'description']:description,[prefix+'image']:origin+file,[prefix+'image:alt']:alt});
+      Object.assign(tags,{[prefix+'title']:title,[prefix+'description']:description,[prefix+'image']:origin+file+'?v='+digest(png),[prefix+'image:alt']:alt});
     }
     const metadata = ['<!-- share -->','<link rel="canonical" href="'+url+'">',
       ...Object.entries(tags).map(([key,value])=>'<meta '+(key.startsWith('og:')?'property':'name')+'="'+key+'" content="'+escape(value)+'">'),
@@ -124,13 +153,11 @@ async function generate() {
     if(path) mkdirSync(path,{recursive:true});
     writeFileSync(path+'index.html',html);
   }
-  const only = process.argv[2];
-  if (!only) for (const [path,title,heading] of [['','SN Themes','Make Standard Notes your own.'],['spotlight/','SN Themes · Theme Spotlight','Theme Spotlight'],['builder/','Theme Builder · SN Themes','Theme Builder']]) {
+  for (const [path,title,heading] of [['','SN Themes','Make Standard Notes your own.'],['spotlight/','SN Themes · Theme Spotlight','Theme Spotlight'],['builder/','Theme Builder · SN Themes','Theme Builder']]) {
     const html = read(path+'index.html');
     page(path,html,title,html.match(/<meta name="description" content="([^"]+)"/)[1],heading);
   }
   for (const item of themes) {
-    if (only && item.id !== only) continue;
     if(!/^[a-z0-9][a-z0-9-]*$/.test(item.id)) throw Error('Invalid theme ID');
     const title = item.name+' · SN Themes';
     const description = 'By '+item.creator+' · '+item.description;

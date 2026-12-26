@@ -43,7 +43,6 @@ jobs:
     permissions:
       contents: write
       issues: write
-      pages: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -81,7 +80,6 @@ jobs:
           node-version: 24
       - name: Test a sample publication without pushing
         run: |
-          node --test tests/spotlight.test.cjs tests/submission.test.cjs
           node <<'NODE'
           const {stage,screen} = require('./scripts/submission.cjs');
           const css = ':root {--sn-stylekit-background-color:#112233;--sn-stylekit-foreground-color:#ffffff;}';
@@ -90,3 +88,5 @@ jobs:
             description:'Temporary sample',source:'https://github.com/PASSK3YS/standard-notes-theme-builder',
             licence:'MIT'},css,require('fs').readFileSync('LICENSE'),0,require('./themes/catalogue.json'));
           NODE
+          git diff-tree --no-commit-id --name-only -r HEAD > "$RUNNER_TEMP/changed"
+          diff -u <(printf '%s\n' themes/catalogue.json themes/spotlight-test.LICENSE.txt themes/spotlight-test.css) "$RUNNER_TEMP/changed"
