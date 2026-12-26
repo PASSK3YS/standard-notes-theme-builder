@@ -1121,7 +1121,7 @@ h1 {
   #studio .status-preview #samples button { padding-inline: 3px; }
   #studio .status-preview #report { display: none; }
 }
-#theme-import {
+:is(#theme-import, #theme-publish) {
   width: min(500px, 100% - 28px);
   max-width: none;
   max-height: calc(100dvh - 32px);
@@ -1133,24 +1133,24 @@ h1 {
   box-shadow: 0 18px 64px #121e3238;
   overscroll-behavior: contain;
 }
-#theme-import::backdrop {
+:is(#theme-import, #theme-publish)::backdrop {
   background: #0e1b2b80;
 }
-html:has(#theme-import[open]) { overflow: hidden; }
-#theme-import :is(header, .import-actions) {
+html:has(:is(#theme-import, #theme-publish)[open]) { overflow: hidden; }
+:is(#theme-import, #theme-publish) :is(header, .import-actions) {
   display: flex;
   gap: 8px;
   justify-content: space-between;
   align-items: center;
 }
-#theme-import h2 { font-size: 22px; letter-spacing: -.5px; }
-#theme-import p {
+:is(#theme-import, #theme-publish) h2 { font-size: 22px; letter-spacing: -.5px; }
+:is(#theme-import, #theme-publish) p {
   margin: 6px 0 16px;
   font-size: 15px;
   line-height: 1.4;
   color: var(--sub);
 }
-#theme-import :is(button, textarea) {
+:is(#theme-import, #theme-publish) :is(button, textarea, input) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1166,7 +1166,7 @@ html:has(#theme-import[open]) { overflow: hidden; }
   border: 1px solid var(--line);
   border-radius: 9px;
 }
-#theme-import svg {
+:is(#theme-import, #theme-publish) svg {
   width: 19px;
   flex: none;
   fill: none;
@@ -1175,33 +1175,33 @@ html:has(#theme-import[open]) { overflow: hidden; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#theme-import #close-import { padding: 0; width: 44px; border: none; }
+:is(#theme-import, #theme-publish) :is(#close-import, #close-publish) { padding: 0; width: 44px; border: none; }
 #theme-import #choose-css {
   width: 100%;
   color: var(--link);
   background: var(--band);
   overflow-wrap: anywhere;
 }
-#theme-import label {
+:is(#theme-import, #theme-publish) label {
   display: block;
   margin: 16px 0 6px;
   font-weight: 600;
 }
-#theme-import textarea {
+:is(#theme-import, #theme-publish) textarea {
   display: block;
   width: 100%;
   resize: vertical;
   font: 14px/1.5 ui-monospace, monospace;
 }
-#theme-import .primary { color: var(--paper); background: var(--link); }
-#theme-import button:hover { border-color: var(--link); }
-#theme-import button:disabled { opacity: .55; cursor: wait; }
+:is(#theme-import, #theme-publish) .primary { color: var(--paper); background: var(--link); }
+:is(#theme-import, #theme-publish) button:hover { border-color: var(--link); }
+:is(#theme-import, #theme-publish) button:disabled { opacity: .55; cursor: wait; }
 #theme-import #import-error { color: light-dark(#b3263b, #ff9baf); }
 #theme-import #import-error:empty { display: none; }
-#theme-import .import-actions { flex-wrap: wrap; }
+:is(#theme-import, #theme-publish) .import-actions { flex-wrap: wrap; }
 @media (max-width: 500px) {
-  #theme-import textarea { font-size: 16px; }
-  #theme-import .import-actions button { flex: 1 0 auto; }
+  :is(#theme-import, #theme-publish) textarea { font-size: 16px; }
+  :is(#theme-import, #theme-publish) .import-actions button { flex: 1 0 auto; }
 }
 
 #studio #full-preview { padding: 6px 8px; }
@@ -1222,3 +1222,40 @@ html:has(#theme-import[open]) { overflow: hidden; }
 #studio .stage:fullscreen .stage-bar { height: 56px; flex: none; }
 #studio .stage:fullscreen #snKC { display: block; flex: 1; min-height: 0; }
 #studio .stage:fullscreen :is(#mini, .mini-hint, #expand-preview) { display: none; }
+
+#studio .workbar #publish {
+  display: flex;
+  width: auto;
+  padding: 0 14px;
+  color: var(--link);
+  border-color: var(--link);
+}
+#theme-publish :is(input, textarea) {
+  display: block;
+  width: 100%;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  resize: vertical;
+}
+@media (max-width: 760px) {
+  #studio .workbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.55fr;
+    gap: 6px;
+  }
+  #studio .workbar :is(#quick-import, #export, #publish) {
+    width: 100%;
+    margin: 0;
+    padding: 0 6px;
+    font-size: 14px;
+    justify-content: center;
+  }
+  #studio .workbar #quick-import span { display: inline; }
+  #studio .workbar h1 { grid-column: 1 / -1; grid-row: 1; margin: 0 80px 0 0; font-size: 24px; }
+  #studio .workbar :is(#undo, #redo) { grid-column: 3; grid-row: 1; justify-self: end; }
+  #studio .workbar #undo { margin-right: 40px; }
+}
+@media (max-width: 420px) {
+  #studio .workbar :is(#quick-import, #export, #publish) svg { display: none; }
+}

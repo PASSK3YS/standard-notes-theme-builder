@@ -1,3 +1,34 @@
+function setupSpotlightSubmission(el, project, exportCSS, openTab) {
+  const dialog = el("theme-publish");
+  const name = el("publish-name");
+  const description = el("publish-description");
+  let previous;
+  el("publish").onclick = () => {
+    const current = project();
+    if (!current) return;
+    if (previous !== current.state) {
+      name.value = current.state.name;
+      description.value = "";
+      previous = current.state;
+    }
+    el("publish-appearance").textContent = current.appearance;
+    dialog.showModal();
+  };
+  el("close-publish").onclick = () => dialog.close();
+  el("publish-export").onclick = exportCSS;
+  el("publish-submit").onclick = () => {
+    for (const field of [name, description]) {
+      field.setCustomValidity(field.value.trim() ? "" : "Please fill in this field.");
+      if (!field.reportValidity()) return;
+    }
+    const link = new URL("https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new");
+    link.searchParams.set("template", "theme.yml");
+    link.searchParams.set("title", name.value.trim());
+    link.searchParams.set("description", description.value.trim());
+    openTab(link.href, "_blank", "noopener,noreferrer");
+  };
+}
+
 function hostingZipFilename(name) {
   // Preserve the display name while avoiding unsafe paths and reserved filenames.
   const base = name
@@ -797,6 +828,11 @@ async function initBuilder(app) {
     tab.click();
     tab.focus({ preventScroll: true });
   };
+  function previewHex(color, fallback) {
+    if (/^#[0-9a-f]{6}$/i.test(color)) return color;
+    const rgb = color.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+    return rgb ? "#" + rgb.slice(1).map(n => Number(n).toString(16).padStart(2, "0")).join("") : fallback;
+  }
   function showPreview() {
     el("compare-note").hidden = !compare;
     const s = compare ? initial(state.preset) : state;
@@ -818,8 +854,7 @@ async function initBuilder(app) {
       const badge = el("samples").querySelector(`[data-sample="${key}"]`);
       if (!badge) continue;
       // A computed colour can be rgb(), hsl(), or a wide-gamut colour.
-      const rgb = color.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
-      const hex = rgb ? "#" + rgb.slice(1).map(n => Number(n).toString(16).padStart(2, "0")).join("") : s[key];
+      const hex = previewHex(color, s[key]);
       badge.style.backgroundColor = color;
       badge.style.color = ink(hex);
       badge.style.borderRadius = s.radius + "px";
@@ -930,6 +965,13 @@ async function initBuilder(app) {
       " Undo restores your previous theme.";
     stage.scrollIntoView({ block: "nearest" });
   });
+  setupSpotlightSubmission(el, () => {
+    if (!valid()) return;
+    if (compare) el("compare").click();
+    const bg = el("mini").style.getPropertyValue("--bg").trim();
+    const appearance = luminance(previewHex(bg, state.bg)) < 0.18 ? "Dark" : "Light";
+    return { state, appearance };
+  }, () => download("theme.css", fullCSS(), "text/css"), window.open.bind(window));
   el("save-project").onclick = () => {
     if (!versionField.reportValidity()) return;
     download(slug() + ".json", JSON.stringify(state, null, 2), "application/json");

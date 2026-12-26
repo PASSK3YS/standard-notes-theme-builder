@@ -2,15 +2,17 @@
 
 ## Share a theme
 
-[Open the theme submission form](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=theme.yml).
+You’ll need a GitHub account and a public repository containing your CSS and its licence. If you’re using [Theme Builder](https://snthemes.colfer.net/builder/), **Publish theme → Export theme** downloads `theme.css` for you to upload. For an install link, follow the [hosting guide](https://docs.colfer.net/docs/create-a-standard-notes-theme/).
 
-1. In **Add a title**, enter just your theme’s name, for example `Midnight Blue`. GitHub adds the `theme submission` label automatically.
+Choose **Publish theme**, check the name and enter a short description. **Submit to Spotlight** opens GitHub in a new tab with those two fields filled in. You can also [open the theme submission form directly](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=theme.yml).
+
+1. In **Add a title**, check that you’ve entered just your theme’s name (up to 64 characters), for example `Midnight Blue`. GitHub adds the `theme submission` label automatically.
 2. Give the original creator’s display name and GitHub username.
-3. Choose **Light** or **Dark** and describe the theme in a sentence or two. If you have both versions, submit them separately with distinct names, such as `Coast Light` and `Coast Dark`.
+3. Choose **Light** or **Dark** under **Appearance** and describe the theme in a sentence or two. If you have both versions, submit them separately with distinct names, such as `Coast Light` and `Coast Dark`.
 4. Link to the public GitHub repository, the CSS file and its licence. To let visitors install the theme, include a public HTTPS link to your `ext.json` file. You can leave this blank for a preview-only listing.
-5. Confirm you have permission to share the theme and submit the form. The issue will be public, so leave out personal information.
+5. Confirm you have permission to share the theme and let SN Themes host its CSS under the linked licence. Submit the form. The issue will be public, so leave out personal information.
 
-A maintainer reviews each submission before it appears on Spotlight. To correct a credit or request removal, [contact me privately](https://kieran.colfer.net/contact/) with a link to the listing.
+Spotlight uses sample notes, so you don’t need screenshots or testing notes. A maintainer reviews each submission before it appears on Spotlight. To correct a credit or request removal, [contact me privately](https://kieran.colfer.net/contact/) with a link to the listing.
 
 ## Report a bug
 
@@ -24,15 +26,15 @@ If a particular CSS rule triggers the problem, paste the smallest example that s
 
 ## Contribute to the website
 
-Fork the repository and make your changes on a new branch. To try the site locally, run this from the repository folder and open [localhost:8080](http://localhost:8080/).
+Fork the repository and make your changes on a new branch. To try the site locally, run this from the repository folder and open [127.0.0.1:8080](http://127.0.0.1:8080/).
 
 ```sh
-python3 -m http.server 8080
+python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
 - **Theme Spotlight** uses `index.html` and `assets/spotlight.js`.
 - **Theme Builder** uses `builder/index.html` and `assets/builder.js`.
-- **Live previews** share `assets/sample.js`. Keep imported CSS inside the sandboxed preview.
+- **Live previews** share `assets/sample.js`. Edit `preview/index.html` for the standalone preview layout and [regenerate the theme pages](MAINTAINERS.md#link-previews). Keep imported CSS inside the sandboxed preview.
 
 Run `node --test tests/*.test.cjs` with Node.js 24. The optional browser tests need Playwright Core and the path to a Chromium executable in `CHROME_BIN`.
 
