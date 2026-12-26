@@ -57,67 +57,6 @@ function createThemeBundle(css, name, id, url, version, dockIcon) {
   });
 }
 
-function setupEditorPicker(app, demo) {
-  // Swap editors so selectors such as :has(#note-text-editor) only match
-  // when the plain text editor is actually in the preview.
-  const picker = demo.querySelector(".editor-picker");
-  app.querySelector(".editor-name").replaceWith(picker);
-  const trigger = picker.querySelector("button");
-  const options = demo.getElementById("editor-options");
-  const [plainOption, richOption] = options.querySelectorAll("button");
-  const plain = demo.getElementById("plain-editor");
-  const rich = demo.createElement("div");
-  rich.id = "blocks-editor";
-  rich.setAttribute("aria-label", "Read-only rich text sample");
-  function showMenu(open) {
-    options.hidden = !open;
-    trigger.setAttribute("aria-expanded", String(open));
-  }
-  trigger.onclick = () => showMenu(options.hidden);
-  demo.addEventListener("click", event => {
-    if (!picker.contains(event.target)) showMenu(false);
-  });
-  picker.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-      showMenu(false);
-      trigger.focus();
-    }
-  });
-  function renderBlocks() {
-    const text = plain.querySelector("textarea").value;
-    rich.replaceChildren();
-    for (const [i, part] of text.split(/\n{2,}/).entries()) {
-      const [first, ...lines] = part.split("\n");
-      const heading = demo.createElement(i && lines.length ? "h2" : "p");
-      heading.textContent = first;
-      rich.append(heading);
-      if (lines.length) {
-        const list = demo.createElement("ul");
-        for (const line of lines) {
-          const item = demo.createElement("li");
-          item.textContent = line.replace(/^[☑☐]\s*/, "");
-          list.append(item);
-        }
-        rich.append(list);
-      }
-    }
-  }
-  function chooseEditor(useRich) {
-    if (useRich) renderBlocks();
-    demo.getElementById("editor-content").replaceChildren(useRich ? rich : plain);
-    trigger.textContent = useRich ? "Rich text" : "Plain Text";
-    plainOption.setAttribute("aria-pressed", String(!useRich));
-    richOption.setAttribute("aria-pressed", String(useRich));
-    showMenu(false);
-    trigger.focus();
-  }
-  plainOption.onclick = () => chooseEditor(false);
-  richOption.onclick = () => chooseEditor(true);
-  app.addEventListener("preview-note-opened", () => {
-    if (rich.isConnected) renderBlocks();
-  });
-}
-
 // Parse in a detached sheet. Never attach imported styles to the builder UI.
 function hasThemeRules(css) {
   const sheet = new CSSStyleSheet();
@@ -506,7 +445,7 @@ async function initBuilder(app) {
   const themeSheet = demo.createElement("style");
   demo.head.append(themeSheet);
 
-  setupEditorPicker(app, demo);
+
   demo.addEventListener("securitypolicyviolation", () => {
     el("blocked-preview").hidden = false;
   });

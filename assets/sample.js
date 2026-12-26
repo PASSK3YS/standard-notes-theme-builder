@@ -2,281 +2,162 @@ function mountSample(frame, onReady) {
   const sampleMarkup = String.raw`
   <style>
     @layer sample {
-      #snKC{--edge:var(--border);--link:var(--accent);--paper:var(--bg-solid);--mono:var(--font);color:var(--text);container-type:inline-size}
-#snKC button,#snKC summary{cursor:pointer}
-#snKC summary{color:var(--link)}
-#snKC .app input{width:100%}
-#snKC .app :focus-visible{outline:2px solid var(--tone);outline-offset:1px}
-#snKC .results p{color:inherit}
-#snKC details input{font:13px var(--mono)}
-#snKC .choices{display:flex;gap:6px;flex-wrap:wrap;margin:19px 0 12px}
-#snKC button{font:500 12px system-ui;background:transparent;color:inherit;border:1px solid var(--edge);border-radius:7px;min-height:44px;padding:7px 10px;display:flex;align-items:center;gap:6px}
-#snKC button[aria-pressed=true]{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link);font-weight:700}
-#snKC .choices i,#snKC .picker i{width:18px;height:18px;border-radius:50%;border:1px solid #8887}
-#snKC .app{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;overflow:hidden;font:13px/1.55 Lato,Arial,sans-serif}
-#snKC .actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:14px 0}
-#snKC details{border-top:1px dashed var(--edge);padding-top:12px;font-size:13px}
-#snKC input{width:100%;box-sizing:border-box;color:inherit;background:transparent;padding:9px;border:1px solid var(--edge)}
-#snKC .choices button,#snKC .actions button,#snKC summary,#snKC .actions a{font:12px var(--mono)}
-#snKC .actions b{font:600 16px var(--mono);color:var(--link);margin-right:auto}
-#snKC .actions button{background:var(--link);color:var(--paper);font-weight:700}
-#snKC .app{font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;border-radius:5px;box-shadow:0 0 0 3px #8882;--sel:color-mix(in srgb,var(--tone) 15%,var(--side))}
-#snKC .app *{box-sizing:border-box}
-#snKC .search > span{display:flex;align-items:center}
-#snKC #editor-content,#snKC #plain-editor{display:flex;flex:1;min-width:0;flex-direction:column}
-#snKC .app button,#snKC .app input,#snKC .app textarea{font:inherit;color:inherit;border:0;background:none;min-height:0;min-width:0;padding:0;border-radius:0}
-#snKC .app button{display:flex;align-items:center;text-align:left;gap:8px;padding:8px;border-radius:5px}
-#snKC .app button:hover,#snKC .app button[aria-pressed=true]{background:var(--sel);box-shadow:none}
-#snKC .app svg{width:16px;height:16px;flex:none}
-#snKC .panes{display:grid;grid-template-columns:20% 29% minmax(0,1fr);min-height:400px}
-#snKC .panes>div{min-width:0}
-#snKC .folders{background:var(--side);padding:12px 8px;border-right:1px solid var(--line)}
-#snKC .folders button{width:100%}
-#snKC .folders small{margin-left:auto}
-#snKC .folders h4{margin:19px 8px 6px;font-weight:600;font-size:12px;color:inherit;opacity:.8}
-#snKC .folders .brand{display:flex;align-items:center;gap:7px;padding:3px 6px 17px;font-weight:600}
-#snKC .lock{background:var(--tone);color:var(--bg);display:grid;place-items:center;width:25px;height:25px;border-radius:50%;flex:none}
-#snKC .index{border-right:1px solid var(--line)}
-#snKC .lineup,#snKC .tools,#snKC .search,#snKC .foot{display:flex;align-items:center;gap:6px}
-#snKC .lineup{padding:10px 9px 4px 14px;font-size:16px}
-#snKC .lineup b{margin-right:auto}
-#snKC .app .add{background:var(--tone);color:var(--bg);padding:5px}
-#snKC .search{margin:5px 10px 12px;background:var(--side);padding:7px 9px;border:1px solid var(--line);border-radius:6px}
-#snKC .app input::placeholder,#snKC .app textarea::placeholder{color:inherit;opacity:.65}
-#snKC .app .results button{display:block;width:100%;padding:12px 14px;border-radius:0;border-top:1px solid var(--line)}
-#snKC .results button[aria-pressed=true]{box-shadow:inset 3px 0 var(--tone)}
-#snKC .results span,#snKC .results b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#snKC .results span{opacity:.8;margin:3px 0;font-size:12px}
-#snKC .results small{font-size:11px;opacity:.8}
-#snKC .editor{display:flex;flex-direction:column;padding:0 18px 10px}
-#snKC .tools{min-height:44px;border-bottom:1px solid var(--line);margin:0 -18px 15px;padding:0 10px;font-size:12px;flex-wrap:wrap}
-#snKC .tools .pin{margin-left:auto}
-#snKC .app .title{font-size:21px;font-weight:650;letter-spacing:-.5px;width:100%;margin:2px 0 7px}
-#snKC .app .category{color:var(--tone);font-size:12px;margin-bottom:16px;display:flex;align-items:center;gap:5px}
-#snKC .app textarea{width:100%;flex:1;resize:vertical;min-height:244px;font-size:14px;line-height:1.65;color:var(--body);caret-color:var(--tone)}
-#snKC .app ::selection{background:var(--tone);color:var(--bg)}
-#snKC .foot{background:var(--side);border-top:1px solid var(--line);padding:7px 12px;font-size:12px;flex-wrap:wrap}
-#snKC .foot output{margin-left:auto;color:inherit}
-#snKC .app .mobile{display:none}
-#snKC .app [hidden]{display:none!important}
-#snKC .results p{padding:12px}
-@container(max-width:710px){#snKC .panes{grid-template-columns:36% minmax(0,1fr)}#snKC .folders{display:none}#snKC .app .mobile{display:flex}#snKC .app .backlist{display:none}#snKC .app.showfolders .folders{display:block}#snKC .app.showfolders .index{display:none}}
-@container(max-width:510px){#snKC .panes{display:block}#snKC .app .backlist{display:flex}#snKC .app:not(.showlist) .index,#snKC .app.showlist .editor{display:none}#snKC .app .editor textarea{min-height:290px}#snKC .app .editor{padding-inline:14px}#snKC .tools{margin-inline:-14px}#snKC .app .title{font-size:19px}}
-#snKC .app.focus .panes{grid-template-columns:100%}
-#snKC .app.focus .folders,#snKC .app.focus .index{display:none}
-#snKC .app .folders button{overflow-wrap:anywhere;gap:5px}
-
-#snKC .choices small,#snKC .picker small{font-size:10px;color:var(--text-muted);border:1px solid var(--edge);padding:2px 4px;border-radius:4px}
-#snKC .choices button{max-width:100%;flex-wrap:wrap}
-#snKC .picker{display:none}
-@container(max-width:620px){
-  #snKC .choices{display:none}
-  #snKC .picker{
-    display:flex;position:relative;align-items:center;gap:8px;flex-wrap:wrap;
-    margin:18px 0 14px;padding:10px 32px 10px 12px;min-height:48px;
-    border:1px solid var(--edge);border-radius:7px;font:600 13px var(--mono);
-  }
-  #snKC .picker::after{
-    content:"";position:absolute;right:15px;top:calc(50% - 6px);
-    width:7px;height:7px;border:solid var(--link);border-width:0 2px 2px 0;
-    transform:rotate(45deg);pointer-events:none;
-  }
-  #snKC .picker:focus-within{outline:2px solid var(--link);outline-offset:2px}
-  #snKC .picker select{
-    position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;
-  }
-  #snKC .actions{display:grid;grid-template-columns:1fr 2fr;gap:8px}
-  #snKC .actions b{grid-column:1/-1;font-size:14px}
-  #snKC .actions a,#snKC .actions button{
-    display:flex;align-items:center;justify-content:center;text-align:center;
-    min-height:48px;padding:8px 4px;border:1px solid var(--edge);border-radius:7px;
-  }
-  #snKC summary{min-height:44px;padding-block:10px}
+body { margin:0 }
+#snKC { container-type:inline-size }
+.app, .app * { box-sizing:border-box }
+.app {
+  --bg:var(--sn-stylekit-background-color);
+  --side:var(--sn-stylekit-secondary-background-color,var(--bg));
+  --fg:var(--sn-stylekit-foreground-color);
+  --line:var(--sn-stylekit-border-color);
+  --tone:var(--sn-stylekit-info-color);
+  --sel:var(--sn-stylekit-contrast-background-color,var(--side));
+  --radius:var(--sn-stylekit-general-border-radius,5px);
+  --muted:var(--sn-stylekit-passive-color-1,var(--fg));
+  display:flex;flex-direction:column;height:100vh;overflow:hidden;border:1px solid var(--line);
+  border-radius:10px;background:var(--bg);color:var(--fg);
+  font:14px/1.45 var(--sn-stylekit-sans-serif-font,system-ui),system-ui,sans-serif;
+  scrollbar-color:var(--sn-stylekit-scrollbar-thumb-color,auto) transparent;
 }
-#snKC .app[data-effect] :is(.folders,.index) button:focus-visible{outline-offset:-2px}
-
-#snKC .app[data-effect="terminal"]{
-  --sel:#20382b;
-  --phosphor:#a3f8c2;
-  --glow:rgb(117 246 169 / 23%);
-  --scan:repeating-linear-gradient(to bottom,transparent 0 2px,rgb(0 0 0 / 18%) 2px 3px);
-  --console:"Cascadia Mono",Consolas,"Liberation Mono",monospace;
-  font-family:Lato,sans-serif;
+.app * { scrollbar-width:thin }
+.app [hidden],.mobile { display:none!important }
+button,input,textarea { min-width:0;background:none;color:inherit;font:inherit;border:0;padding:0 }
+button { cursor:pointer;display:flex;align-items:center;gap:9px;text-align:left }
+button:hover { background-color:var(--sel) }
+button:focus-visible,.search:focus-within { outline:2px solid var(--tone);outline-offset:-2px }
+input,textarea { width:100%;outline:none }
+input::placeholder,textarea::placeholder { color:var(--sn-stylekit-input-placeholder-color,var(--muted));opacity:.76 }
+svg { width:17px;height:17px;flex:none }
+.app ::selection { color:var(--sn-stylekit-info-contrast-color);background:var(--tone) }
+.panes { display:grid;grid-template-columns:clamp(155px,17.5%,270px) clamp(226px,31.5%,440px) minmax(0,1fr);min-height:0;flex:1 }
+.panes>div { min-width:0;overflow:auto }
+.folders,.foot { background:var(--side);color:var(--sn-stylekit-secondary-foreground-color,var(--fg)) }
+.folders,.index { border-right:1px solid var(--line) }
+#navigation-content { min-height:100%;padding:1px 0 18px }
+.section-title-bar { font-size:14px;margin:12px 0 4px;padding:3px 14px;font-weight:650 }
+.tag { width:100%;padding:5px 15px;min-height:31px;font-weight:550 }
+.tag small { margin-left:auto;font-size:13px;color:var(--muted) }
+.tag.selected { background-color:var(--navigation-item-selected-background-color,var(--bg));font-weight:700 }
+.tag.selected svg { color:var(--tone) }
+.tag[data-filter="Starred"] svg { color:var(--sn-stylekit-warning-color,#eba700);fill:currentColor }
+.search,.search>span,.lineup,.tools,.category,.foot,.heading { display:flex;align-items:center;gap:9px }
+.search { margin:0 13px 14px;padding:6px 12px;min-height:34px;border:1px solid var(--sn-stylekit-input-border-color,var(--line));border-radius:24px }
+.folders .search { margin:14px 12px 6px;background:var(--bg) }
+.search svg { color:var(--muted);width:16px }
+.index { display:flex;flex-direction:column }
+.lineup { padding:12px 13px;gap:9px;font-size:18px }
+.lineup b { flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:650 }
+.lineup>svg { width:20px;height:20px }
+.lineup button,.tools button { width:32px;height:32px;justify-content:center;flex:none;border-radius:50%;border:1px solid var(--line) }
+.lineup .add,.tools .pin[aria-pressed=true] { color:var(--sn-stylekit-info-contrast-color,var(--bg));background:var(--tone);border-color:transparent }
+.results { overflow:auto;flex:1;border-top:1px solid var(--line) }
+.results p { padding:0 14px }
+.results button { width:100%;display:block;position:relative;padding:13px 12px 14px 47px;border-left:2px solid transparent }
+.results button::after { content:"";position:absolute;bottom:0;left:47px;right:0;height:1px;background:var(--line) }
+.results .selected { border-left-color:var(--tone);background-color:var(--item-cell-selected-background-color,var(--sel));color:var(--sn-stylekit-contrast-foreground-color,var(--fg)) }
+.results b,.results span,.results small { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+.results b { font-size:16px;font-weight:650 }
+.results span { margin:2px 0 }
+.results small { color:var(--muted);font-size:12px }
+.results .note-icon { position:absolute;top:16px;left:15px;width:19px;height:19px;background:var(--tone);color:var(--sn-stylekit-info-contrast-color,var(--bg));padding:2px;border-radius:3px }
+.results .flag { float:right;font-size:15px;color:var(--sn-stylekit-warning-color,#eba700) }
+.results .chip,.category button { display:inline-flex;align-items:center;gap:5px;background:var(--side);border-radius:var(--radius);font-size:12px;padding:3px 7px;margin-top:6px }
+.editor { display:flex;flex-direction:column;background:var(--sn-stylekit-editor-background-color,var(--bg)) }
+.content-title-bar { padding:13px 14px 11px;border-bottom:1px solid var(--line) }
+.heading { justify-content:space-between }
+.title { flex:1;font-size:18px;letter-spacing:-.3px;font-weight:650 }
+.tools { gap:7px;flex:none }
+.tools .expand[aria-pressed=true],.sort[aria-pressed=true] { color:var(--tone) }
+.category { flex-wrap:wrap;gap:6px;margin-top:5px }
+.category button { margin:0;min-height:24px }
+.category svg { width:14px;height:14px }
+.category small { color:var(--muted);font-size:12px;opacity:.8 }
+.editor-picker { position:relative }
+.editor-picker>button { color:var(--tone) }
+[data-popover] { position:absolute;z-index:2;top:calc(100% + 5px);right:0;width:158px }
+.overflow-y-auto { padding:5px;background:var(--side);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 14px var(--sn-stylekit-shadow-color,#0002) }
+.overflow-y-auto button { width:100%;padding:8px;border-radius:var(--radius);border:0;justify-content:start }
+.overflow-y-auto button[aria-pressed=true] { background:var(--sel) }
+#editor-content,#plain-editor { display:flex;flex:1;min-height:0;flex-direction:column }
+#editor-content { background:var(--editor-pane-background-color,transparent) }
+#note-text-editor,#blocks-editor { flex:1;overflow:auto;resize:none;padding:16px;color:var(--sn-stylekit-editor-foreground-color,var(--fg));font:15px/1.58 var(--sn-stylekit-editor-font-family,system-ui,sans-serif);caret-color:var(--tone) }
+#blocks-editor { color:var(--sn-stylekit-paragraph-text-color,var(--fg)) }
+#blocks-editor p { margin:0 0 1em }
+#blocks-editor h2 { margin:.8em 0 0;font-size:1.25em }
+#blocks-editor ul { margin:.3em 0;padding-left:1.4em }
+#blocks-editor li::marker { color:var(--tone) }
+.foot { padding:6px 14px;border-top:1px solid var(--line);font-size:12px }
+.foot output { margin-left:auto }
+.foot svg { color:var(--tone) }
+@media(max-width:930px) {
+ .tools,.lineup { gap:4px }
+ .heading { flex-wrap:wrap }
+ .tools { margin-left:auto }
+ .title { min-width:130px }
+ .content-title-bar { padding:10px }
+ .results button { padding-left:36px }
+ .results .note-icon { left:9px }
+ .category small { display:none }
 }
-#snKC [data-effect="terminal"] :is(.folders,.results){
-  background-image:var(--scan),radial-gradient(ellipse at 20% 0%,#1e3629,transparent 70%);
+@media(max-width:710px) {
+ .panes { grid-template-columns:36% minmax(0,1fr) }
+ .folders,.showfolders .index { display:none }
+ .showfolders .folders { display:block }
+ .app .openfolders,.app .closefolders { display:flex!important }
+ .closefolders { padding:10px 15px }
+ .lineup>svg { display:none }
 }
-#snKC [data-effect="terminal"] .folders,
-#snKC [data-effect="terminal"] .search input{font-family:var(--console)}
-#snKC [data-effect="terminal"] .folders h4{
-  color:var(--phosphor);letter-spacing:.11em;text-transform:uppercase;
-  text-shadow:0 0 9px var(--glow);opacity:1;
+@media(max-width:510px) {
+ .panes { display:block }
+ .panes>div { height:100% }
+ .app .backlist { display:flex!important }
+ .app:not(.showlist) .index,.showlist .editor,.showfolders .editor { display:none }
+ .tag { min-height:42px }
+ .search input { font-size:16px }
+ .foot { font-size:11px;padding:5px 9px }
+ .foot output { display:none }
+ .lineup button,.tools button { min-width:36px;min-height:36px }
+ .heading { gap:6px }
+ .tools { margin-left:auto }
+ .title { font-size:17px;min-width:115px }
 }
-#snKC [data-effect="terminal"] .folders button[aria-pressed=true]{
-  background-image:linear-gradient(90deg,rgb(117 246 169 / 12%),transparent 90%);
-  box-shadow:inset 2px 0 var(--phosphor);
+@media(max-width:370px) { .heading .title { min-width:70% } .tools { margin-left:auto } }
+.app.focus .panes { grid-template-columns:100% }
+.app.focus .folders,.app.focus .index { display:none }
 }
-#snKC [data-effect="terminal"] .search{
-  background:var(--scan) #0b1711;border-radius:2px;box-shadow:inset 0 1px 6px #070d09;
-  caret-color:var(--phosphor);
-}
-#snKC [data-effect="terminal"] .search svg{display:none}
-#snKC [data-effect="terminal"] .search::before{
-  content:"›_" / "";color:var(--phosphor);font:600 18px/1 var(--console);text-shadow:0 0 8px var(--glow);
-}
-#snKC [data-effect="terminal"] .search:focus-within{
-  border-color:var(--phosphor);box-shadow:inset 0 1px 6px #070d09,0 0 10px var(--glow);
-}
-#snKC [data-effect="terminal"] :is(.folders,.index) :focus-visible{outline-color:var(--phosphor)}
-#snKC [data-effect="terminal"] .results button[aria-pressed=true]{
-  background:var(--scan),linear-gradient(90deg,rgb(117 246 169 / 19%),transparent 90%) #192b22;
-  box-shadow:inset 3px 0 var(--phosphor),inset 10px 0 16px -12px var(--phosphor),inset 0 1px rgb(163 248 194 / 17%);
-}
-
-#snKC .app[data-effect="glass"]{--sel:#302644}
-#snKC [data-effect="glass"] .folders{
-  background:radial-gradient(ellipse at 0 0,rgb(158 121 240 / 12%),transparent 64%) #181523;
-}
-#snKC [data-effect="glass"] .editor{background:#14131d}
-#snKC [data-effect="glass"] :is(.lineup,.tools){
-  background-image:linear-gradient(105deg,rgb(179 147 255 / 8%),transparent 75%);
-  border-bottom-color:#3e354e;
-}
-#snKC [data-effect="glass"] :is(.folders h4,.lineup,.tools){box-shadow:inset 0 -1px rgb(192 162 255 / 15%)}
-#snKC [data-effect="glass"] .search{border-color:#514662;border-radius:7px}
-#snKC [data-effect="glass"] .search:focus-within{border-color:var(--tone)}
-#snKC [data-effect="glass"] .folders button[aria-pressed=true]{box-shadow:inset 2px 0 var(--tone)}
-#snKC [data-effect="glass"] .results button[aria-pressed=true]{
-  background:linear-gradient(90deg,rgb(186 151 255 / 13%),transparent 70%) #2b223d;
-  box-shadow:inset 3px 0 var(--tone),inset 0 1px rgb(211 190 255 / 14%);
-}
-
-      /* Only used inside the sample sandbox. The sample UI sits in a lower
-   cascade layer so the exported theme can override its defaults. */
-body { margin: 0; }
-#snKC .app {
-  --bg: var(--sn-stylekit-background-color);
-  --side: var(--sn-stylekit-secondary-background-color);
-  --fg: var(--sn-stylekit-foreground-color);
-  --line: var(--sn-stylekit-border-color);
-  --body: var(--sn-stylekit-editor-foreground-color, var(--fg));
-  --tone: var(--sn-stylekit-info-color);
-  --sel: var(--sn-stylekit-contrast-background-color);
-  --radius: var(--sn-stylekit-general-border-radius);
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  border-radius: 10px;
-  box-shadow: none;
-  font: 14px/1.45 system-ui, sans-serif;
-  scrollbar-color: var(--sn-stylekit-scrollbar-thumb-color) var(--sn-stylekit-scrollbar-track-color, transparent);
-}
-#snKC .app .panes { flex: 1; min-height: 0; }
-#snKC .panes > div { overflow: auto; }
-#snKC .folders, #snKC .foot {
-  color: var(--sn-stylekit-secondary-foreground-color);
-  border-color: var(--sn-stylekit-secondary-border-color);
-}
-#snKC .brand { line-height: 1.2; }
-#snKC .app .folders button { padding-block: 7px; }
-#snKC .app .tag.selected { background-color: var(--navigation-item-selected-background-color); }
-#snKC .app .tag:hover { background-color: var(--sn-stylekit-secondary-contrast-background-color); }
-#snKC .app :is(.search, button, .lock) { border-radius: var(--radius); }
-#snKC .app :is(.add, .lock) { color: var(--sn-stylekit-info-contrast-color); }
-#snKC .app .search { border-color: var(--sn-stylekit-input-border-color); }
-#snKC .app .results button {
-  padding-block: 8px;
-  border-left: 2px solid transparent;
-  border-radius: 0;
-}
-#snKC .app .results button.selected {
-  box-shadow: none;
-  border-left-color: var(--tone);
-  background-color: var(--item-cell-selected-background-color, var(--sel));
-  color: var(--sn-stylekit-contrast-foreground-color);
-}
-#snKC .app .results span { font-size: 13px; margin: 1px 0; }
-#snKC .app .results small { font-size: 12px; }
-#snKC .app .results :is(small, span) { color: var(--sn-stylekit-passive-color-1); opacity: 1; }
-#snKC .app :is(input, textarea)::placeholder { color: var(--sn-stylekit-input-placeholder-color); opacity: 1; }
-#snKC .editor { background: var(--sn-stylekit-editor-background-color); }
-#snKC #editor-content { background: var(--editor-pane-background-color, transparent); }
-#snKC .app .title { font-size: 23px; flex-shrink: 0; }
-#snKC .app textarea { resize: none; min-height: 140px; }
-#snKC .app ::selection { color: var(--sn-stylekit-info-contrast-color); }
-#snKC .foot { padding: 10px 14px; }
-@media (min-width: 711px) {
-  #snKC .panes { grid-template-columns: 21% 29% minmax(0, 1fr); }
-}
-@media (max-width: 510px) {
-  #snKC .app .panes > div { height: 100%; }
-  #snKC .app .title { font-size: 19px; }
-  #snKC .app .editor textarea { min-height: 160px; }
-}
-#snKC .editor-picker { position: relative; }
-#snKC .editor-picker > button::after { content: "▾"; }
-#snKC [data-popover] {
-  position: absolute;
-  z-index: 2;
-  top: 100%;
-  left: 0;
-  width: 150px;
-}
-#snKC .overflow-y-auto {
-  padding: 5px;
-  background: var(--side);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 4px 14px var(--sn-stylekit-shadow-color);
-}
-#snKC .overflow-y-auto button { width: 100%; }
-#snKC #blocks-editor { color: var(--sn-stylekit-paragraph-text-color); }
-#snKC #blocks-editor p { margin: 0 0 1em; }
-#snKC #blocks-editor h2 { margin: .7em 0 0; font-size: 1.25em; }
-#snKC #blocks-editor ul { margin: .3em 0; padding-left: 1.4em; }
-#snKC #blocks-editor li::marker { color: var(--tone); }
-@media (max-width: 510px) {
-  #snKC .tools { gap: 2px; padding-inline: 4px; }
-  #snKC .app .tools button { min-height: 40px; min-width: 36px; }
-  #snKC .app .folders button { min-height: 40px; }
-  #snKC .app .search input { font-size: 16px; }
-}
-@media (max-height: 300px) {
-  #snKC .app .foot { display: none; }
-  #snKC .app .editor textarea { min-height: 72px; }
-}
-
-    }
   </style>
   <div id="snKC"><div class="app" id="app-group-root">
 <div class="panes">
 <div class="folders" id="navigation"><div id="navigation-content">
-<div class="brand"><span class="lock"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg></span>Standard Notes</div>
+<label class="search"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6"/></svg></span><input id="tag-search" type="search" placeholder="Search tags…" aria-label="Search tags"></label>
 <button class="mobile closefolders">← Back to notes</button>
-<button class="tag" data-filter="Notes"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h15v18H5zM3 7h4M3 12h4M3 17h4"/></svg>Notes<small></small></button>
-<button class="tag" data-filter="Files"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5"/></svg>Files<small></small></button>
 <h4 class="section-title-bar">Views</h4>
-<button class="tag" data-filter="Pinned"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6v8l4 5H5l4-5zM12 16v6M7 3h10"/></svg>Pinned<small></small></button>
-<button class="tag" data-filter="Untagged"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h9l10 10-9 9L3 12zM8 8h.5"/></svg>Untagged<small></small></button>
+<button class="tag" data-filter="Notes"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h15v18H5zM3 7h4M3 12h4M3 17h4"/></svg>Notes<small></small></button>
+<button class="tag" data-filter="Files"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 6V4h7l2 2h11v14H2z"/></svg>Files<small></small></button>
+<button class="tag" data-filter="Starred"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m12 2 3 7 7 .5-5.5 5 2 7-6.5-4-6.5 4 2-7-5.5-5L9 9Z"/></svg>Starred<small></small></button>
 <button class="tag" data-filter="Archived"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h20v4H2zM4 8v13h16V8M10 12h4"/></svg>Archived<small></small></button>
 <button class="tag" data-filter="Trash"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>Trash<small></small></button>
-<h4 class="section-title-bar">Tags</h4>
-<button class="tag" data-filter="Personal"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h17M3 15h17M10 3L7 21M17 3l-3 18"/></svg>Personal<small></small></button>
-<button class="tag" data-filter="Projects"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h17M3 15h17M10 3L7 21M17 3l-3 18"/></svg>Projects<small></small></button>
-<button class="tag" data-filter="Travel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h17M3 15h17M10 3L7 21M17 3l-3 18"/></svg>Travel<small></small></button>
+<button class="tag" data-filter="Untagged"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h9l10 10-9 9L3 12zM8 8h.5"/></svg>Untagged<small></small></button>
+<h4 class="section-title-bar">Favourites</h4>
+<button class="tag searchable" data-filter="Travel"><span aria-hidden="true">✈️</span>Travel<small></small></button>
+<button class="tag searchable" data-filter="Projects"><span aria-hidden="true">📂</span>Projects<small></small></button>
+<button class="tag searchable" data-filter="Personal"><span aria-hidden="true">📓</span>Personal<small></small></button>
+<h4 class="section-title-bar">Folders</h4>
+<button class="tag searchable" data-filter="Work"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 6V4h7l2 2h11v14H2z"/></svg>Work<small></small></button>
+<button class="tag searchable" data-filter="Ideas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 6V4h7l2 2h11v14H2z"/></svg>Ideas<small></small></button>
 </div>
 </div>
 <div class="index" id="items-column">
-<div class="lineup" id="items-title-bar"><button class="mobile openfolders" aria-label="Show views"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button><b>Notes</b><button class="add" aria-label="New sample note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h16M12 4v16"/></svg></button></div>
-<label class="search"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6"/></svg></span><input id="search-bar" type="search" placeholder="Search notes" aria-label="Search sample notes"></label>
+<div class="lineup" id="items-title-bar"><button class="mobile openfolders" aria-label="Show views"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h18v18H3zM7 8h10M7 12h10M7 16h6"/></svg><b>Notes</b><button class="sort" aria-label="Sort by title" title="Sort by title"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3v18m-3-3 3 3 3-3M10 5h12M10 11h9M10 17h6"/></svg></button><button class="add" aria-label="New sample note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h16M12 4v16"/></svg></button></div>
+<label class="search"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6"/></svg></span><input id="search-bar" type="search" placeholder="Search…" aria-label="Search sample notes"></label>
 <div class="results" id="notes-scrollable" tabindex="0"></div></div>
 <div class="editor" id="editor-column">
-<div class="tools content-title-bar"><button class="mobile backlist" aria-label="Show note list"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M20 12H4l7-7M4 12l7 7"/></svg></button><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6"/></svg><span class="editor-name">Plain Text</span><button class="pin" aria-label="Pin note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6v8l4 5H5l4-5zM12 16v6M7 3h10"/></svg></button><button class="archive" aria-label="Archive note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h20v4H2zM4 8v13h16V8M10 12h4"/></svg></button><button class="expand" aria-label="Toggle focus mode"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3h7v7M21 3l-7 7M3 14v7h7M3 21l7-7"/></svg></button></div>
-<input id="note-title-editor" class="title" aria-label="Note title" placeholder="Untitled">
-<div class="category"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h9l10 10-9 9L3 12zM8 8h.5"/></svg><span></span></div>
+<div class="content-title-bar"><div class="heading"><button class="mobile backlist" aria-label="Show note list"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M20 12H4l7-7M4 12l7 7"/></svg></button><input id="note-title-editor" class="title" aria-label="Note title" placeholder="Untitled"><div class="tools"><span class="editor-name">Plain Text</span><button class="pin" aria-label="Pin note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6v8l4 5H5l4-5zM12 16v6M7 3h10"/></svg></button><button class="archive" aria-label="Archive note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h20v4H2zM4 8v13h16V8M10 12h4"/></svg></button><button class="expand" aria-label="Toggle focus mode"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3h7v7M21 3l-7 7M3 14v7h7M3 21l7-7"/></svg></button></div></div>
+<div class="category"><button class="note-tag"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h9l10 10-9 9L3 12zM8 8h.5"/></svg><span></span></button><small class="note-date"></small></div>
+</div>
 <div id="editor-content"><div id="plain-editor"><textarea id="note-text-editor" aria-label="Note text" placeholder="Start writing…" spellcheck="false"></textarea></div></div>
 </div></div>
-<div class="foot" id="footer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0M6 19q6-8 12 0"/></svg> Local demo · Resets on reload<output></output></div>
+<div class="foot" id="footer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0M6 19q6-8 12 0"/></svg> Sample notes · Resets on reload<output></output></div>
 </div>
 </div>
   <div class="editor-picker">
@@ -291,10 +172,10 @@ body { margin: 0; }
 `;
   function startDemo(document) {
     const root=document.getElementById('snKC'),q=s=>root.querySelector(s);
-const app=q('.app'),title=q('.title'),body=q('textarea'),search=q('.search input'),results=q('.results');
+const app=q('.app'),title=q('.title'),body=q('textarea'),search=q('#search-bar'),results=q('.results');
 const filters=[...root.querySelectorAll('[data-filter]')];
 const notes=[
-{name:'Weekend in Cork',tag:'Travel',date:'Today',pin:true,body:`Take the early train and leave the afternoon free for a walk along the river.
+{name:'Weekend in Cork',tag:'Travel',date:'Today, 09:42',pin:true,star:true,body:`Take the early train and leave the afternoon free for a walk along the river.
 
 Saturday
 ☑   Book train tickets
@@ -303,21 +184,37 @@ Saturday
 
 Sunday
 Bring the camera for a morning walk around the marina.`},
-{name:'Website ideas',tag:'Projects',date:'Yesterday',body:'Standard Notes themes\n\nTry different palettes on the same note. Keep the title, tags and text in place when the colours change.'},
-{name:'Reading list',tag:'Personal',date:'14 Dec',body:'Books for the holidays\n\n• The Hobbit\n• The Left Hand of Darkness\n• The Dispossessed'},
-{name:'Daily journal',tag:'Personal',date:'13 Dec',body:'A quiet morning, a long walk and a fresh roll of film.\n\nRemember to collect the prints on Friday.'},
+{name:'Website ideas',tag:'Projects',date:'Yesterday, 17:25',body:'Standard Notes themes\n\nTry different palettes on the same note. Keep the title, tags and text in place when the colours change.'},
+{name:'Reading list',tag:'Personal',date:'14 Dec, 16:10',star:true,body:'Books for the holidays\n\n• The Hobbit\n• The Left Hand of Darkness\n• The Dispossessed'},
+{name:'Daily journal',tag:'Personal',date:'13 Dec, 11:04',body:'A quiet morning, a long walk and a fresh roll of film.\n\nRemember to collect the prints on Friday.'},
 {name:'Quick thoughts',tag:'',date:'10 Dec',body:'Try a new walking route this weekend.'},
+{name:'Meeting notes',tag:'Work',date:'9 Dec, 14:00',body:'Prepare the agenda for Friday.\n\nNext steps\nReview the updated designs\nBook the meeting room'},
+{name:'Photo walks',tag:'Ideas',date:'8 Dec, 12:30',body:'Try the harbour at sunrise.\n\nRemember to pack a spare battery.'},
 {name:'Summer plans',tag:'Travel',date:'June',arch:true,body:'Bring the small camera.'}];
-let active=notes[0],view='Notes';
-function matches(n,v){if(v==='Archived')return !!n.arch;if(n.arch)return false;return v==='Notes'||v===n.tag||(v==='Pinned'&&n.pin)||(v==='Untagged'&&!n.tag)}
+let active=notes[0],view='Notes',alphabetical=false;
+function matches(n,v){if(v==='Archived')return !!n.arch;if(n.arch)return false;return v==='Notes'||v===n.tag||(v==='Starred'&&n.star)||(v==='Untagged'&&!n.tag)}
 function draw(){
 q('.lineup b').textContent=view;
+q('.note-date').textContent=active.date;
 filters.forEach(f=>{f.classList.toggle('selected',view===f.dataset.filter);f.setAttribute('aria-pressed',String(view===f.dataset.filter));f.querySelector('small').textContent=notes.filter(n=>matches(n,f.dataset.filter)).length});
-const items=notes.filter(n=>matches(n,view)&&(n.name+' '+n.body).toLowerCase().includes(search.value.toLowerCase())).sort((a,b)=>Number(!!b.pin)-Number(!!a.pin));
+const items=notes.filter(n=>matches(n,view)&&(n.name+' '+n.body).toLowerCase().includes(search.value.toLowerCase())).sort((a,b)=>Number(!!b.pin)-Number(!!a.pin)||(alphabetical?a.name.localeCompare(b.name):0));
 results.replaceChildren();
 for(const n of items){
 const b=document.createElement('button');b.className='content-list-item border-l-2';b.classList.toggle('selected',n===active);b.setAttribute('aria-pressed',String(n===active));
-for(const [k,v] of [['b',n.name||'Untitled'],['span',n.body||'Empty note'],['small',[n.pin?'Pinned':'',n.date,n.tag].filter(Boolean).join(' · ')]]){const el=document.createElement(k);el.textContent=v;b.append(el)}
+const icon=q('.lineup>svg').cloneNode(true);
+icon.setAttribute('class','note-icon');
+b.append(icon);
+function row(tag,value,cls) {
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  el.textContent=value;
+  b.append(el);
+}
+if(n.star)row('i','★','flag');
+row('b',(n.pin?'📌 ':'')+(n.name||'Untitled'));
+row('span',n.body||'Empty note');
+row('small',n.date);
+if(n.tag)row('span','# '+n.tag,'chip');
 b.onclick=()=>openNote(n);results.append(b)}
 if(!items.length){const p=document.createElement('p');p.textContent=view==='Files'?'No sample files':'No matching notes';results.append(p)}
 q('.pin').setAttribute('aria-pressed',String(!!active.pin));q('.archive').setAttribute('aria-pressed',String(!!active.arch));
@@ -328,16 +225,35 @@ function openNote(n){active=n;title.value=n.name;body.value=n.body;q('.category 
 function filter(v){view=v;search.value='';app.classList.remove('showfolders');draw()}
 filters.forEach(f=>f.onclick=()=>filter(f.dataset.filter));
 search.oninput=draw;
+q('#tag-search').oninput=e=>{
+  const term=e.target.value.trim().toLowerCase();
+  for(const f of root.querySelectorAll('.searchable'))f.hidden=!f.dataset.filter.toLowerCase().includes(term);
+};
+q('.sort').onclick=e=>{
+  alphabetical=!alphabetical;
+  const label=alphabetical?'Sort by date':'Sort by title';
+  e.currentTarget.title=label;
+  e.currentTarget.setAttribute('aria-label',label);
+  e.currentTarget.setAttribute('aria-pressed',String(alphabetical));
+  draw();
+};
+q('.note-tag').onclick=()=>{
+  app.classList.remove('focus');
+  q('.expand').setAttribute('aria-pressed','false');
+  app.classList.add('showlist');
+  filter(active.tag||'Untagged');
+};
 title.oninput=body.oninput=()=>{active.name=title.value;active.body=body.value;draw()};
 q('.pin').onclick=()=>{active.pin=!active.pin;draw()};
 q('.archive').onclick=()=>{active.arch=!active.arch;filter(active.arch?'Archived':'Notes')};
-q('.add').onclick=()=>{const n={name:'',tag:['Travel','Projects','Personal'].includes(view)?view:'',body:'',date:'Now'};notes.unshift(n);filter('Notes');openNote(n);title.focus()};
+q('.add').onclick=()=>{const n={name:'',tag:['Travel','Projects','Personal','Ideas','Work'].includes(view)?view:'',body:'',date:'Now'};notes.unshift(n);filter('Notes');openNote(n);title.focus()};
 q('.openfolders').onclick=()=>app.classList.add('showfolders');
 q('.closefolders').onclick=()=>app.classList.remove('showfolders');
 q('.backlist').onclick=()=>{app.classList.remove('focus');q('.expand').setAttribute('aria-pressed','false');app.classList.add('showlist')};
 q('.expand').onclick=()=>q('.expand').setAttribute('aria-pressed',app.classList.toggle('focus'));
 openNote(active);
 
+    setupEditorPicker(app,document);
     return app;
   }
   // Only static markup goes into srcdoc. Scripts, network access and navigation
@@ -354,4 +270,67 @@ openNote(active);
   frame.srcdoc = `<!doctype html><html lang="en"><head>
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
     <title>Theme preview</title></head><body></body></html>`;
+}
+
+function setupEditorPicker(app, demo) {
+  // Swap editors so selectors such as :has(#note-text-editor) only match
+  // when the plain text editor is actually in the preview.
+  const picker = demo.querySelector(".editor-picker");
+  app.querySelector(".editor-name").replaceWith(picker);
+  const trigger = picker.querySelector("button");
+  trigger.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18M3 10h11M3 15h18M3 20h13"/></svg>';
+  trigger.title = 'Plain Text';
+  const options = demo.getElementById("editor-options");
+  const [plainOption, richOption] = options.querySelectorAll("button");
+  const plain = demo.getElementById("plain-editor");
+  const rich = demo.createElement("div");
+  rich.id = "blocks-editor";
+  rich.setAttribute("aria-label", "Read-only rich text sample");
+  function showMenu(open) {
+    options.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+  }
+  trigger.onclick = () => showMenu(options.hidden);
+  demo.addEventListener("click", event => {
+    if (!picker.contains(event.target)) showMenu(false);
+  });
+  picker.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      showMenu(false);
+      trigger.focus();
+    }
+  });
+  function renderBlocks() {
+    const text = plain.querySelector("textarea").value;
+    rich.replaceChildren();
+    for (const [i, part] of text.split(/\n{2,}/).entries()) {
+      const [first, ...lines] = part.split("\n");
+      const heading = demo.createElement(i && lines.length ? "h2" : "p");
+      heading.textContent = first;
+      rich.append(heading);
+      if (lines.length) {
+        const list = demo.createElement("ul");
+        for (const line of lines) {
+          const item = demo.createElement("li");
+          item.textContent = line.replace(/^[☑☐]\s*/, "");
+          list.append(item);
+        }
+        rich.append(list);
+      }
+    }
+  }
+  function chooseEditor(useRich) {
+    if (useRich) renderBlocks();
+    demo.getElementById("editor-content").replaceChildren(useRich ? rich : plain);
+    trigger.title = useRich ? "Rich text" : "Plain Text";
+    plainOption.setAttribute("aria-pressed", String(!useRich));
+    richOption.setAttribute("aria-pressed", String(useRich));
+    showMenu(false);
+    trigger.focus();
+  }
+  plainOption.onclick = () => chooseEditor(false);
+  richOption.onclick = () => chooseEditor(true);
+  app.addEventListener("preview-note-opened", () => {
+    if (rich.isConnected) renderBlocks();
+  });
 }

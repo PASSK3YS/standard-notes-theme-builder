@@ -24,7 +24,6 @@ async function showPreview() {
       doc.head.append(style);
       app.querySelectorAll(".title, textarea").forEach(field => field.readOnly = true);
       app.querySelectorAll(".add, .pin, .archive").forEach(button => button.style.display = "none");
-      doc.querySelector(".editor-picker").remove();
       frame.hidden = false;
     });
   } catch {
