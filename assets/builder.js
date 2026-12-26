@@ -89,6 +89,27 @@ function createThemeBundle(css, name, id, url, version, dockIcon) {
 }
 
 // Parse in a detached sheet. Never attach imported styles to the builder UI.
+// Browsers can reuse a blocked resource without firing another violation
+// event on redo. Derive the notice from the active CSS, not event timing.
+// This is a UI hint only. The iframe's CSP still enforces resource blocking.
+function previewHasExternalLinks(css) {
+  // Skip comments and literal strings, including generated content.
+  const tokens = /\/\*[\s\S]*?(?:\*\/|$)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|@import\b|\burl\(|(?:-webkit-)?image-set\(/gi;
+  for (const match of css.matchAll(tokens)) {
+    const token = match[0].toLowerCase();
+    if (token.startsWith("@import")) return true;
+    if (token.startsWith("url(")) {
+      const value = css.slice(match.index + token.length).trimStart().replace(/^["']/, "").trimStart();
+      if (!/^(?:data:|#|["')]|$)/i.test(value)) return true;
+    }
+    if (token.endsWith("image-set(")) {
+      const images = css.slice(match.index + token.length).split(")", 1)[0];
+      if (/(?:^|,)\s*["'](?!data:|#)/i.test(images)) return true;
+    }
+  }
+  return false;
+}
+
 function hasThemeRules(css) {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(css);
@@ -498,10 +519,6 @@ async function initBuilder(app) {
   demo.head.append(themeSheet);
 
 
-  demo.addEventListener("securitypolicyviolation", () => {
-    el("blocked-preview").hidden = false;
-  });
-
   // Resolve theme variables in the isolated preview. Only computed colours
   // cross back to the compact palette and status buttons, never raw CSS.
   const colourNames = {
@@ -838,7 +855,7 @@ async function initBuilder(app) {
     const s = compare ? initial(state.preset) : state;
     const css = compare ? stylesheet(s) : fullCSS();
     if (themeSheet.textContent !== css) {
-      el("blocked-preview").hidden = true;
+      el("blocked-preview").hidden = !previewHasExternalLinks(s.customCSS || "");
       themeSheet.textContent = css;
     }
     const mini = el("mini");

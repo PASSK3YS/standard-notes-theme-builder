@@ -39,7 +39,7 @@ test("custom CSS is isolated, interactive and preserved on export", {
     button { text-transform: uppercase; }
     /* </style><script>parent.document.body.remove()</script> */
   `;
-  assert.equal(await page.locator(".builder-version").innerText(), "v.2.0");
+  assert.equal(await page.locator(".workbar h1").innerText(), "Theme Builder");
   await page.click("#quick-import");
   await page.fill("#import-code", "not css");
   await page.click("#apply-css");
@@ -47,18 +47,23 @@ test("custom CSS is isolated, interactive and preserved on export", {
   await page.fill("#import-code", css);
   await page.click("#apply-css");
   assert.equal(await field.inputValue(), css);
+  const warning = page.locator("#blocked-preview");
+  assert.ok(await warning.isVisible());
   await page.click("#undo");
   assert.equal(await field.inputValue(), "");
+  assert.ok(await warning.isHidden());
   await page.click("#redo");
-  await page.locator("#blocked-preview").waitFor();
+  assert.ok(await warning.isVisible());
   assert.equal(await style(selected, "borderLeftColor"), "rgb(255, 87, 51)");
   assert.equal(await style(".tag.selected", "letterSpacing"), "3px");
   assert.match(await style("#editor-column", "backgroundImage"), /gradient/);
   assert.equal(await style(selected, "textTransform"), "uppercase");
   assert.notEqual(await page.locator("#compare").evaluate(e => getComputedStyle(e).textTransform), "uppercase");
   await page.click("#compare");
+  assert.ok(await warning.isHidden());
   assert.notEqual(await style(selected, "borderLeftColor"), "rgb(255, 87, 51)");
   await page.click("#compare");
+  assert.ok(await warning.isVisible());
   const picker = frame.locator(".editor-picker > button");
   await frame.locator("#note-text-editor").fill("Updated sample\n\nPlans\nLunch");
   await picker.click();
@@ -96,6 +101,7 @@ test("custom CSS is isolated, interactive and preserved on export", {
   assert.equal(await style(".editor", "backgroundColor"), "rgb(18, 52, 86)");
   assert.equal(await style("#note-title-editor", "color"), "rgb(0, 128, 128)");
   await field.fill(css);
+  assert.ok(await warning.isVisible());
   await page.click("#expand-preview");
   assert.equal(await style("#note-title-editor", "color"), "rgb(255, 0, 0)");
   assert.deepEqual(network, []);

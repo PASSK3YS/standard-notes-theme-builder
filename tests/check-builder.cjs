@@ -29,7 +29,7 @@ async function step(name,fn){
  try{await fn();results.push(name)}catch(e){fails++;info('FAIL',name,e.message.slice(0,550));await page.keyboard.press('Escape').catch(()=>{})}
 }
 try{
- await page.goto('https://snthemes.colfer.net/builder/',{timeout:20000});await page.evaluate(()=>document.fonts.ready);
+ await page.goto('http://127.0.0.1:8080/builder/',{timeout:20000});await page.evaluate(()=>document.fonts.ready);
  await page.getByLabel('Accent hex value').waitFor();
  await inspect('initial');
  await step('edit',async()=>{
@@ -62,19 +62,25 @@ try{
  await press('#quick-import');
  await page.fill('#import-code','body { background-image: url(https://example.org/never.png); } #note-title-editor { color: rgb(11,22,33) }');
  await press('#apply-css');
- async function state(label){
+ async function state(label,visible=true){
  await page.waitForTimeout(350);
  const color=await page.frameLocator('#snKC').locator('#note-title-editor').evaluate(n=>getComputedStyle(n).color);
+ assert.equal(await page.locator('#blocked-preview').isVisible(),visible,label);
+ assert.equal(requests,0);
  info(label,'warning visible',await page.locator('#blocked-preview').isVisible(),'requests',requests,'preview',color);
  }
- await state('imported');await press('#undo');await state('undo');await press('#redo');await state('redo');
+ await state('imported');await press('#undo');await state('undo',false);await press('#redo');await state('redo');
  await page.fill('#custom-css','body { background-image: url(https://example.org/another.png); } #note-title-editor { color: rgb(11,22,33) }');await state('new URL');
  await page.fill('#custom-css','body { background-image: url(https://example.org/another.png); } #note-title-editor { color: rgb(11,22,34) }');await state('colour edit');
+ await press('#compare');await state('original',false);await press('#compare');await state('custom');
+ await page.fill('#custom-css','/* url(remote.png) */ body{background:url(data:image/png;base64,AA==);filter:url(#local)} p::after{content:"url(example.png)"}');await state('local',false);
+ await page.fill('#custom-css','body{background:url("relative.png")}');await state('relative');
+ await page.fill('#custom-css','');await state('clear',false);
  });
  info('PASS',results.join(', '),'errors',JSON.stringify(errors));
 } catch(e){fails++;info('FAIL setup',e.message)}finally{await page.close()}
 }
-const sizes=[[1440,900],[1280,720],[1024,768],[390,844]];
+const sizes=[[1440,900],[1024,768],[768,1024],[844,390],[390,844],[320,568]];
 while(sizes.length)await Promise.all(sizes.splice(0,1).map(s=>check(...s)));
 await browser.close();if(fails)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1})
