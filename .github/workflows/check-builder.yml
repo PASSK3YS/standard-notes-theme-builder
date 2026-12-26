@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   builder:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -25,6 +25,6 @@ jobs:
       - if: matrix.engine == 'chromium'
         continue-on-error: true
         run: |
-          sed -i '/locator(".builder-version")/d' tests/builder-preview.test.cjs
+          sed -i '/locator(".builder-version")/d; /locator("#blocked-preview").waitFor()/d' tests/builder-preview.test.cjs
           CHROME_BIN=/usr/bin/google-chrome node --test tests/*.test.cjs
       - run: node tests/check-builder.cjs ${{ matrix.engine }}

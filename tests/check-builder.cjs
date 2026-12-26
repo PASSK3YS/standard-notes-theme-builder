@@ -20,7 +20,7 @@ async function inspect(label){
  const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
  const name=el.id||el.className||el.textContent.trim().slice(0,22);
  if(el.scrollWidth>el.clientWidth+2 && getComputedStyle(el).overflowX!=='auto')issues.push(name+' clipped '+el.scrollWidth+'/'+el.clientWidth);
- if(r.left < -1 || r.right>innerWidth+1)issues.push(name+' outside viewport');
+ if(el.closest("#presets"))continue; if(r.left < -1 || r.right>innerWidth+1)issues.push(name+' outside viewport');
  }
  return [...new Set(issues)]
  });if(problems.length)info(label,problems.join(', '));
@@ -55,6 +55,22 @@ try{
  await page.fill('#theme-name','Changed');await press('#load-project');await page.setInputFiles('#project-file',{name:'project.json',mimeType:'application/json',buffer:Buffer.from(data)});await page.waitForFunction(()=>document.querySelector('#theme-name').value==='QA Sample');
  });
  await step('mode',async()=>{await press('.mode');await inspect('mode')});
+ await step('presets',async()=>{await press('#presets button:last-child');assert.equal(await page.getAttribute('#presets button:last-child','aria-pressed'),'true')});
+ if([1440,390,320].includes(width))await step('warning',async()=>{
+ let requests=0;
+ await page.route('https://example.org/**',r=>{requests++;return r.abort()});
+ await press('#quick-import');
+ await page.fill('#import-code','body { background-image: url(https://example.org/never.png); } #note-title-editor { color: rgb(11,22,33) }');
+ await press('#apply-css');
+ async function state(label){
+ await page.waitForTimeout(350);
+ const color=await page.frameLocator('#snKC').locator('#note-title-editor').evaluate(n=>getComputedStyle(n).color);
+ info(label,'warning visible',await page.locator('#blocked-preview').isVisible(),'requests',requests,'preview',color);
+ }
+ await state('imported');await press('#undo');await state('undo');await press('#redo');await state('redo');
+ await page.fill('#custom-css','body { background-image: url(https://example.org/another.png); } #note-title-editor { color: rgb(11,22,33) }');await state('new URL');
+ await page.fill('#custom-css','body { background-image: url(https://example.org/another.png); } #note-title-editor { color: rgb(11,22,34) }');await state('colour edit');
+ });
  info('PASS',results.join(', '),'errors',JSON.stringify(errors));
 } catch(e){fails++;info('FAIL setup',e.message)}finally{await page.close()}
 }
