@@ -130,3 +130,10 @@ article input { width: 100%; background: var(--band); border: 1px solid var(--li
   .toolbar .order button { padding-inline:12px }
   .toolbar .order svg { display:block }
 }
+
+.theme-title h2 a { color: inherit; text-decoration: none; }
+.theme-title h2 a:hover { text-decoration: underline; }
+.theme-info { color: var(--sub); font-size: 15px; padding: 8px 0; overflow-wrap: anywhere; }
+.theme-info summary { cursor: pointer; color: var(--link); font-weight: 600; width: fit-content; padding: 4px 0; }
+.theme-info p { margin: 4px 0; max-width: 80ch; }
+.theme-info a { color: var(--link); }
