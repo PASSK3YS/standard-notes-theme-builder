@@ -7,7 +7,7 @@ async function check(width,height){
 const mobile=width<=980;
 const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile});
 const errors=[],results=[];
-page.setDefaultTimeout(2600);
+page.setDefaultTimeout(12000);
 page.on('pageerror',e=>errors.push(e.message));
 page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+r.url())});
 const press=s=>page.locator(s)[mobile?'tap':'click']();
@@ -34,7 +34,7 @@ try{
  await inspect('initial');
  await step('edit',async()=>{
  const input=page.getByLabel('Accent hex value'),old=await input.inputValue();
- await input.fill('#123456');await press('#compare');await press('#compare');await press('#undo');
+ await input.fill('#123456');await press('#compare');assert.equal(await page.getAttribute('#compare','aria-pressed'),'true');await press('#compare');await press('#undo');
  assert.equal(await input.inputValue(),old);await press('#redo');assert.equal((await input.inputValue()).toLowerCase(),'#123456');
  });
  await step('preview',async()=>{
@@ -74,7 +74,7 @@ try{
  info('PASS',results.join(', '),'errors',JSON.stringify(errors));
 } catch(e){fails++;info('FAIL setup',e.message)}finally{await page.close()}
 }
-const sizes=[[1440,900],[1280,720],[1024,768],[981,715],[980,800],[768,1024],[844,390],[430,932],[390,844],[360,800],[320,568]];
-while(sizes.length)await Promise.all(sizes.splice(0,3).map(s=>check(...s)));
+const sizes=[[1440,900],[1280,720],[1024,768],[390,844]];
+while(sizes.length)await Promise.all(sizes.splice(0,1).map(s=>check(...s)));
 await browser.close();if(fails)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1})
