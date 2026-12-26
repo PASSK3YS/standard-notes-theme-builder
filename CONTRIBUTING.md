@@ -10,32 +10,32 @@
 4. Link to the public GitHub repository, the CSS file and its licence. To let visitors install the theme, include a public HTTPS link to your `ext.json` file. You can leave this blank for a preview-only listing.
 5. Confirm you have permission to share the theme and submit the form. The issue will be public, so leave out personal information.
 
-A maintainer reviews each submission before it appears on Spotlight. To correct a credit or request removal, open an issue with a link to the listing.
+A maintainer reviews each submission before it appears on Spotlight. To correct a credit or request removal, [contact me privately](https://kieran.colfer.net/contact/) with a link to the listing.
 
-## Review a submission
+## Report a bug
 
-1. Check the source, authorship, permission to redistribute and licence. Keep the copyright notices and include the licence text. Check any optional install link against the source.
-2. Read the CSS before trying it. Check for remote requests, concealed controls, misleading overlays and dependencies on another stylesheet. The preview blocks remote resources. A theme installed in Standard Notes may behave differently.
-3. Import the stylesheet in the builder. Check the selected note, text contrast, editor menu and both preview sizes. Try the theme in Standard Notes with sample notes as well.
-4. Copy the reviewed CSS into `themes/` using a short lower-case filename such as `blue-hour.css`. Add an entry in [catalogue.json](themes/catalogue.json) using the filename without its extension as the ID. Use the original creator’s name and GitHub username. The source should point to the public GitHub repository. Omit `install` if there’s no hosted manifest.
-5. Run the tests, check both filters, then open the Spotlight preview and check the install link if supplied. Link the pull request to the submission.
+[Open a bug report](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?title=Bug%3A%20) and tell me which page you were on, what you did, what you expected and what happened instead. Include your browser and device, especially if the problem only happens on mobile.
 
-## Work on the site
+If a particular CSS rule triggers the problem, paste the smallest example that shows it. Please leave out anything private.
 
-The builder is in `builder/index.html` and `assets/builder.js`. The gallery is in `index.html` and `assets/spotlight.js`. Both use the same header, typeface and colour scheme. Keep imported CSS inside the sandboxed previews.
+## Suggest an improvement
 
-Run `node --test tests/*.test.cjs` with Node.js 24. The optional browser check needs Playwright Core and the path to a Chromium executable in `CHROME_BIN`. To try a change locally, run `python3 -m http.server 8080` from the repository folder.
+[Share your idea](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?title=Suggestion%3A%20). Tell me what you were trying to do and how the change would help. If someone has [already suggested it](https://github.com/PASSK3YS/standard-notes-theme-builder/issues), add your example to their issue.
 
-GitHub Pages serves the root of `main`. Changes go live when they’re merged. For UI changes, please include a desktop and a mobile screenshot in your pull request.
+## Contribute to the website
 
-## Link previews
-
-When you add a theme or change its colours, name or credits, regenerate the share cards from the repository root with Node.js 24.
+Fork the repository and make your changes on a new branch. To try the site locally, run this from the repository folder and open [localhost:8080](http://localhost:8080/).
 
 ```sh
-npm install --no-save --package-lock=false @napi-rs/canvas@1.2.1
-node scripts/share.cjs
-node --test tests/spotlight.test.cjs
+python3 -m http.server 8080
 ```
 
-Check the PNG in `assets/share/` against the live preview. The image uses the theme’s colour variables and sample notes. It won’t show every custom effect. Commit the new images and generated HTML together. The page at `preview/<id>/` is the link to share. Edit `preview/index.html` to change the shared template.
+- **Theme Spotlight** uses `index.html` and `assets/spotlight.js`.
+- **Theme Builder** uses `builder/index.html` and `assets/builder.js`.
+- **Live previews** share `assets/sample.js`. Keep imported CSS inside the sandboxed preview.
+
+Run `node --test tests/*.test.cjs` with Node.js 24. The optional browser tests need Playwright Core and the path to a Chromium executable in `CHROME_BIN`.
+
+Open a pull request explaining what changed and how you tested it. For visual changes, please include desktop and mobile screenshots using sample notes.
+
+If you’re reviewing a theme or updating share images, see the [maintainer guide](MAINTAINERS.md).
