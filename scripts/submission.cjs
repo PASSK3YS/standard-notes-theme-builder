@@ -86,7 +86,7 @@ async function download(url,max) {
 }
 function command(cmd,args,extra={}) {
   const {GH_TOKEN,...safe} = env;
-  return execFileSync(cmd,args,{env:{...safe,...extra},encoding:'utf8',timeout:150000,stdio:['ignore','pipe','pipe']}).trim();
+  return execFileSync(cmd,args,{env:{...safe,...extra},encoding:'utf8',timeout:150000,stdio:cmd==='git'?['ignore','pipe','pipe']:['ignore','inherit','inherit']})?.trim();
 }
 function stage(entry,css,license,number,entries) {
   const {id}=entry;
@@ -98,7 +98,7 @@ function stage(entry,css,license,number,entries) {
   fs.writeFileSync('themes/'+id+'.css',css,{flag:'wx'});
   fs.writeFileSync('themes/'+id+'.LICENSE.txt',license,{flag:'wx'});
   fs.writeFileSync('themes/catalogue.json',JSON.stringify([...entries,entry],null,2)+'\n');
-  command('npm',['install','--no-save','--ignore-scripts','--package-lock=false','--no-audit','--no-fund','@napi-rs/canvas@1.2.1']);
+  command('npm',['install','--no-save','--ignore-scripts','--package-lock=false','--no-audit','--no-fund','@napi-rs/canvas@1.2.1','playwright-core@1.56.1']);
   command('node',['scripts/share.cjs',id]);
   command('node',['--test',...fs.globSync('tests/*.test.cjs')]);
   const page = 'preview/'+id+'/index.html';

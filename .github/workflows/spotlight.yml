@@ -81,6 +81,7 @@ jobs:
           node-version: 24
       - name: Test a sample publication without pushing
         run: |
+          npm install --no-save --ignore-scripts --package-lock=false --no-audit --no-fund playwright-core@1.56.1
           node --test tests/*.test.cjs
           node <<'NODE'
           const {stage,screen} = require('./scripts/submission.cjs');
