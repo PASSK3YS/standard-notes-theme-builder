@@ -1,48 +1,13 @@
-name: Publish SN Themes
+name: Check live SN Themes cards
 on:
   push:
     branches: [qa/pages-cards]
-  workflow_dispatch:
-  repository_dispatch:
-    types: [spotlight-approved]
-
 permissions:
   contents: read
-
-concurrency:
-  group: sn-themes-pages
-  cancel-in-progress: false
-
 jobs:
-  build:
+  live:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: qa/pages-cards
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm install --no-save --ignore-scripts --package-lock=false --no-audit --no-fund @napi-rs/canvas@1.2.1
-      - name: Generate previews and validate the public site
-        run: |
-          node scripts/share.cjs
-          node --test tests/spotlight.test.cjs tests/submission.test.cjs
-          git diff --exit-code
-          ls -l _site/assets/share
-          touch _site/assets/share/obsolete.png
-          node scripts/share.cjs
-          test ! -e _site/assets/share/obsolete.png
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: _site
-          retention-days: 1
-
-  verify:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,15 +15,33 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Test a sample publication without pushing
+      - name: Check live HTML, old image URLs and versioned PNGs
         run: |
           node <<'NODE'
-          const {stage,screen} = require('./scripts/submission.cjs');
-          const css = ':root {--sn-stylekit-background-color:#112233;--sn-stylekit-foreground-color:#ffffff;}';
-          screen(css);
-          stage({id:'spotlight-test',name:'Spotlight Test',creator:'Test',github:'PASSK3YS',appearance:'dark',
-            description:'Temporary sample',source:'https://github.com/PASSK3YS/standard-notes-theme-builder',
-            licence:'MIT'},css,require('fs').readFileSync('LICENSE'),0,require('./themes/catalogue.json'));
+          const assert = require('node:assert/strict');
+          const {createHash} = require('node:crypto');
+          const old = {"":"04aeff2cd383b568","builder/":"9acb1bdd151fbc88","spotlight/":"39b67a5a14e02874","preview/standard-blue-dark/":"ab02a7d38a304833","preview/standard-notes-obsidian-glass/":"95b7403f67f7c1dc","preview/lights-out/":"b3265e81dcd5cb40","preview/coffee/":"91ca7dbb5e93c9df","preview/standard-notes-terminal/":"dae1db7f640b39c2","preview/standard-blue/":"0c0f5dbb96783bb5","preview/dark-mint-theme/":"6b385f1934287ed4","preview/dracula/":"086a4cbfcfedddf2"};
+          const base = 'https://snthemes.colfer.net/';
+          async function get(url) {
+            const r=await fetch(url,{signal:AbortSignal.timeout(15000),redirect:'error'});
+            assert.equal(r.status,200,url);
+            return r;
+          }
+          (async()=>{
+            for(const [path,id] of Object.entries(old)){
+              const html=await (await get(base+path+'?check='+Date.now())).text();
+              const url=html.match(/property="og:image" content="([^"]+)"/)[1];
+              assert.equal(url,html.match(/name="twitter:image" content="([^"]+)"/)[1]);
+              const original=base+'assets/share/'+id+'.png';
+              assert.equal(url.split('?')[0],original);
+              const r=await get(url);
+              assert.match(r.headers.get('content-type'),/^image\/png/);
+              const bytes=Buffer.from(await r.arrayBuffer());
+              assert.equal(bytes.readUInt32BE(16),1200);
+              assert.equal(bytes.readUInt32BE(20),630);
+              assert.equal(url,original+'?v='+createHash('sha256').update(bytes).digest('hex').slice(0,16));
+              assert.match((await get(original)).headers.get('content-type'),/^image\/png/);
+              console.log('verified',path||'/',url);
+            }
+          })().catch(err=>{console.error(err);process.exitCode=1});
           NODE
-          git diff-tree --no-commit-id --name-only -r HEAD > "$RUNNER_TEMP/changed"
-          diff -u <(printf '%s\n' themes/catalogue.json themes/spotlight-test.LICENSE.txt themes/spotlight-test.css) "$RUNNER_TEMP/changed"
