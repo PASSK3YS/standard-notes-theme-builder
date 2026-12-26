@@ -115,9 +115,11 @@ test("each shared page has a unique 1200 × 630 card in the original HTML", () =
     }
     const image = tags["og:image"];
     assert.ok(image.startsWith(origin + "assets/share/"));
-    assert.ok(!seen.has(image));
-    seen.add(image);
-    const png = readFileSync(require.resolve("../_site/" + image.slice(origin.length)));
+    const [file,version] = image.split("?v=");
+    assert.ok(!seen.has(file));
+    seen.add(file);
+    const png = readFileSync(require.resolve("../_site/" + file.slice(origin.length)));
+    assert.equal(version, require("node:crypto").createHash("sha256").update(png).digest("hex").slice(0,16));
     assert.equal(png.toString("ascii",1,4),"PNG");
     assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630]);
   }

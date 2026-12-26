@@ -18,7 +18,7 @@ Check the entry against [the catalogue loader](assets/catalogue.js). One invalid
 
 ## Link previews
 
-GitHub Actions builds the published site in `_site/` from a clean directory on each deployment. Commit only source changes. The generator builds a page at `preview/<id>/` and one content-hashed PNG per theme, plus the homepage, Spotlight and builder cards. It copies the public files and excludes the repository's scripts, tests and old share directory.
+GitHub Actions builds the published site in `_site/` from a clean directory on each deployment. Commit only source changes. The generator builds a page at `preview/<id>/` and one PNG with a stable filename and a content-based version query per theme, plus the homepage, Spotlight and builder cards. It copies the public files and excludes the repository's scripts, tests and old share directory.
 
 To check the build locally with Node.js 24, run
 

@@ -152,9 +152,9 @@ async function run() {
       if (!live.some(t=>t.id===entry.id && t.submission===number)) continue;
       const html=await download(preview+query,500000);
       if (!html.includes('data-preview="'+entry.id+'"')) continue;
-      const card=html.match(/property="og:image" content="(https:\/\/snthemes\.colfer\.net\/assets\/share\/[a-f0-9]{16}\.png)"/);
+      const card=html.match(/property="og:image" content="(https:\/\/snthemes\.colfer\.net\/assets\/share\/[a-f0-9]{16}\.png\?v=[a-f0-9]{16})"/);
       if (!card) continue;
-      const image=await fetch(card[1]+query,{method:'HEAD',redirect:'error',signal:AbortSignal.timeout(12000)});
+      const image=await fetch(card[1],{method:'HEAD',redirect:'error',signal:AbortSignal.timeout(12000)});
       if (!image.ok || !image.headers.get('content-type')?.startsWith('image/png')) continue;
       if ((await download('https://snthemes.colfer.net/themes/'+entry.id+'.css'+query,262144)).trim()!==read('themes/'+entry.id+'.css').trim()) continue;
     } catch { continue; }
