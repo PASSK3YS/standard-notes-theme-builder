@@ -12,7 +12,7 @@ body:
     id: creator
     attributes:
       label: Original creator
-      description: Enter the original creator’s display name and GitHub username. If you adapted the theme, link to the original and explain your changes in the notes below.
+      description: Enter the original creator’s display name and GitHub username.
       placeholder: "Alex Smith (@alexsmith)"
     validations:
       required: true

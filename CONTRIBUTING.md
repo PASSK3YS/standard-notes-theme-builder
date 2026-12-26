@@ -5,7 +5,7 @@
 [Open the theme submission form](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=theme.yml).
 
 1. In **Add a title**, enter just your theme’s name, for example `Midnight Blue`. GitHub adds the `theme submission` label automatically.
-2. Give the original creator’s display name and GitHub username. If you’ve adapted a theme, link to the original and explain your changes in the notes.
+2. Give the original creator’s display name and GitHub username.
 3. Choose **Light** or **Dark** and describe the theme in a sentence or two. If you have both versions, submit them separately with distinct names, such as `Coast Light` and `Coast Dark`.
 4. Link to the public GitHub repository, the CSS file and its licence. To let visitors install the theme, include a public HTTPS link to your `ext.json` file. You can leave this blank for a preview-only listing.
 5. Confirm you have permission to share the theme and submit the form. The issue will be public, so use sample notes in screenshots and leave out personal information.
