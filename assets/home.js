@@ -1,41 +1,29 @@
-// Reuse the builder's default note and responsive layout as a static sample.
+// Use only built-in palettes. Community submissions belong on Spotlight.
 const frame = document.querySelector("#sample-frame");
-const link = document.querySelector("#themeLink");
+const nameLabel = document.querySelector("#palette-name");
 const buttons = document.querySelectorAll(".dots button");
-const error = document.querySelector("#sample-error");
-const sheets = new Map();
 let selected = buttons[0];
 let sheet;
-let entries;
-let request = 0;
 
-async function show(button) {
-  const current = ++request;
+function show(button) {
   selected = button;
-  const id = button.dataset.id;
+  const name = button.dataset.preset;
+  const colours = builderPalettes.palette(name);
   for (const other of buttons) other.setAttribute("aria-pressed", String(button === other));
-  link.textContent = button.title + " →";
-  link.href = "preview/" + id + "/";
-  frame.parentElement.style.setProperty("--accentNote", button.dataset.palette.split(" ")[3]);
-  try {
-    entries ??= catalogue().catch(err => { entries = null; throw err; });
-    const item = (await entries).find(theme => theme.id === id);
-    if (current !== request) return;
-    if (!item) throw Error("Unknown sample");
-    if (!sheets.has(id)) sheets.set(id, await themeCSS(item));
-    if (current !== request || !sheet) return;
-    sheet.textContent = sheets.get(id);
-    frame.title = button.title + " preview · Weekend in Cork";
-    frame.hidden = false;
-    error.hidden = true;
-  } catch {
-    if (current !== request) return;
-    frame.hidden = true;
-    error.hidden = false;
-  }
+  nameLabel.textContent = name;
+  frame.parentElement.style.setProperty("--accentNote", colours.tone);
+  frame.title = name + " preview · Weekend in Cork";
+  if (sheet) sheet.textContent = builderPalettes.stylesheet(
+    { ...builderPalettes.defaults, ...colours }, name.toLowerCase()
+  );
 }
 
-for (const button of buttons) button.onclick = () => show(button);
+for (const button of buttons) {
+  const colours = builderPalettes.palette(button.dataset.preset);
+  button.style.setProperty("--one", colours.bg);
+  button.style.setProperty("--two", colours.tone);
+  button.onclick = () => show(button);
+}
 mountSample(frame, app => {
   const doc = app.ownerDocument;
   doc.body.inert = true;

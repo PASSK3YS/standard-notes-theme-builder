@@ -137,28 +137,43 @@ test("the preview template and every theme keep the Spotlight footer", () => {
   }
 });
 
-test("Home uses a static builder sample and each swatch opens the matching preview", async () => {
+test("Home swatches use only the builder's built-in palettes", () => {
   const home = read("index.html");
-  const buttons = [...home.matchAll(/title="([^"]+)" data-id="([^"]+)" data-palette="([^"]+)"/g)]
-    .map(([,title,id,palette]) => ({ title, dataset:{ id,palette }, setAttribute(k,v){ this[k]=v; } }));
-  assert.equal(buttons.length,5);
-  const els = { "#sample-frame": {parentElement:{style:{setProperty(){}}}}, "#themeLink":{}, "#sample-error":{} };
+  assert.doesNotMatch(home, /assets\/catalogue|href="preview\//);
+  assert.ok(read("builder/index.html").includes("assets/palettes.js"));
+  assert.ok(home.includes("assets/palettes.js"));
+  const buttons = [...home.matchAll(/data-preset="([^"]+)"/g)].map(([,preset]) => ({
+    dataset:{preset}, style:{setProperty(k,v){this[k]=v;}}, setAttribute(k,v){this[k]=v;}
+  }));
+  assert.equal(new Set(buttons.map(b=>b.dataset.preset)).size,5);
+  const els = { "#sample-frame": {parentElement:{style:{setProperty(){}}}}, "#palette-name":{} };
+  const builderPalettes = runInNewContext(read("assets/palettes.js")+"\nbuilderPalettes");
   const document = { querySelector:s=>els[s], querySelectorAll:()=>buttons };
   let sheet;
   const doc = { body:{}, head:{append(s){sheet=s;}}, createElement:()=>({}),
-    documentElement:{style:{setProperty(){}}} };
+    documentElement:{style:{setProperty(k,v){this[k]=v;}}} };
+  const desktop = {matches:true,addEventListener(_,fn){this.adjust=fn;}};
   const field = {};
   const snapshot = {querySelectorAll:()=>[field],querySelector:()=>({childNodes:[]})};
   const app = {ownerDocument:doc, cloneNode:()=>snapshot, replaceWith(node){assert.equal(node,snapshot);}};
   runInNewContext(read("assets/home.js"), {
-    document, catalogue:async()=>catalogue, themeCSS:async item=>read("themes/"+item.id+".css"),
-    matchMedia:()=>({addEventListener(){}}), mountSample:(frame,ready)=>ready(app)
+    document, builderPalettes,
+    matchMedia:()=>desktop, mountSample:(frame,ready)=>ready(app)
   });
+  assert.equal(doc.documentElement.style["--gutter"],"92px");
+  desktop.matches=false;
+  desktop.adjust();
+  assert.equal(doc.documentElement.style["--gutter"],"16px");
   assert.ok(doc.body.inert && field.readOnly);
   for (const button of buttons) {
-    await button.onclick();
-    assert.equal(sheet.textContent, read("themes/"+button.dataset.id+".css"));
-    assert.equal(els["#themeLink"].href,"preview/"+button.dataset.id+"/");
+    button.onclick();
+    const preset = builderPalettes.themes.find(t => t.name === button.dataset.preset);
+    assert.ok(preset);
+    assert.equal(button.style["--one"],preset.bg);
+    assert.equal(button.style["--two"],preset.tone);
+    assert.ok(sheet.textContent.includes("--sn-stylekit-editor-background-color: "+preset.bg+";"));
+    assert.ok(sheet.textContent.includes("--sn-stylekit-info-color: "+preset.tone+";"));
+    assert.equal(els["#palette-name"].textContent,preset.name);
     assert.equal(buttons.filter(b=>b["aria-pressed"]==="true").length,1);
   }
 });
@@ -178,35 +193,6 @@ test("Homepage links to four accessible FAQ disclosures below the intro", () => 
   assert.ok(rows.every(row => row[2].trim()));
   assert.match(block, /SN Themes is an independent project\./);
   assert.ok(block.includes('href="spotlight/"') && block.includes('href="builder/"'));
-});
-
-test("A delayed error cannot hide a newer selection after rapid swatch taps", async () => {
-  const buttons = catalogue.slice(0,2).map(({id,name}) => ({
-    dataset:{id,palette:"a b c d"},title:name,setAttribute(){}
-  }));
-  const frame = {parentElement:{style:{setProperty(){}}}};
-  const error = {}, link = {};
-  const els = {"#sample-frame":frame,"#sample-error":error,"#themeLink":link};
-  const doc = {body:{}, head:{append(){}},createElement:()=>({}),documentElement:{style:{setProperty(){}}}};
-  const snapshot = {querySelectorAll:()=>[],querySelector:()=>({childNodes:[]})};
-  const app = {ownerDocument:doc,cloneNode:()=>snapshot,replaceWith(){}};
-  let failFirst;
-  const slow = new Promise((resolve,reject)=>{failFirst=reject});
-  let attempts = 0;
-  runInNewContext(read("assets/home.js"), {
-    document:{querySelector:key=>els[key],querySelectorAll:()=>buttons},
-    catalogue:async()=>catalogue, themeCSS:()=>++attempts===1?slow:"body{}",
-    matchMedia:()=>({addEventListener(){}}), mountSample:(frame,ready)=>ready(app)
-  });
-  await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(attempts,1);
-  await buttons[1].onclick();
-  await buttons[0].onclick();
-  failFirst(Error("Late network failure"));
-  await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(frame.hidden,false);
-  assert.equal(error.hidden,true);
-  assert.equal(link.href,"preview/"+catalogue[0].id+"/");
 });
 
 test("each canonical page is in the sitemap with matching search and share metadata", () => {

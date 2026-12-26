@@ -14,12 +14,12 @@
   </script>
   <meta name="description" content="Browse free Standard Notes themes or create your own. Preview colours on sample notes, check contrast and export your design without signing in.">
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
-  <script src="assets/catalogue.js?v=3"></script>
+  <script src="assets/palettes.js?v=1"></script>
   <script src="assets/theme.js?v=2"></script>
   <link rel="stylesheet" href="assets/site.css?v=2">
-  <link rel="stylesheet" href="assets/home.css?v=4">
+  <link rel="stylesheet" href="assets/home.css?v=5">
   <script src="assets/sample.js?v=3"></script>
-  <script defer src="assets/home.js?v=2"></script>
+  <script defer src="assets/home.js?v=3"></script>
 </head>
 <body>
   <header class="site-header">
@@ -66,12 +66,18 @@
 </div>
 <figure aria-label="Standard Notes theme sample">
 <iframe id="sample-frame" title="Static preview of Weekend in Cork" inert tabindex="-1" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
-<p role="status" id="sample-error" hidden>Preview unavailable. You can still browse themes on Spotlight.</p>
-<figcaption class="choices"><div class="label"><span>Try a theme</span><div class="dots" role="group" aria-label="Try a theme"><button aria-label="Obsidian Glass" aria-pressed="true" title="Obsidian Glass" data-id="standard-notes-obsidian-glass" data-palette="#14131d #1b1827 #f1ecfb #c4adff #363043" style="--one:#14131d;--two:#c4adff"></button>
-<button aria-label="Standard Blue" aria-pressed="false" title="Standard Blue" data-id="standard-blue" data-palette="#f0f5fa #e2e8f0 #0f172a #2563eb #cbd5e1" style="--one:#f0f5fa;--two:#2563eb"></button>
-<button aria-label="Dark Mint" aria-pressed="false" title="Dark Mint" data-id="dark-mint-theme" data-palette="#0f1b24 #152532 #a4f4a1 #7fc194 #1f3649" style="--one:#0f1b24;--two:#7fc194"></button>
-<button aria-label="Coffee" aria-pressed="false" title="Coffee" data-id="coffee" data-palette="#231713 #120A08 #EAE0D5 #D4A373 #120B09" style="--one:#231713;--two:#D4A373"></button>
-<button aria-label="Lights Out" aria-pressed="false" title="Lights Out" data-id="lights-out" data-palette="#000000 #090909 #FFFFFF #9C9C9C #151515" style="--one:#000000;--two:#9C9C9C"></button></div></div><a id="themeLink" href="preview/standard-notes-obsidian-glass/" aria-live="polite">Obsidian Glass →</a></figcaption>
+<figcaption class="choices">
+  <div class="label"><span>Try a palette</span>
+    <div class="dots" role="group" aria-label="Builder palettes">
+      <button type="button" data-preset="Dusk" aria-label="Dusk" title="Dusk" aria-pressed="true"></button>
+      <button type="button" data-preset="Porcelain" aria-label="Porcelain" title="Porcelain" aria-pressed="false"></button>
+      <button type="button" data-preset="Lagoon" aria-label="Lagoon" title="Lagoon" aria-pressed="false"></button>
+      <button type="button" data-preset="Linen" aria-label="Linen" title="Linen" aria-pressed="false"></button>
+      <button type="button" data-preset="Bramble" aria-label="Bramble" title="Bramble" aria-pressed="false"></button>
+    </div>
+  </div>
+  <span id="palette-name" aria-live="polite">Dusk</span>
+</figcaption>
 </figure></section>
 <a class="faq-jump" href="#faq">Scroll for FAQ</a>
 </div>
