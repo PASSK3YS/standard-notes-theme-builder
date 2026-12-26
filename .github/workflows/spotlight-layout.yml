@@ -18,5 +18,5 @@ jobs:
       - run: node --test tests/spotlight.test.cjs tests/submission.test.cjs
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund --package-lock=false playwright-core@1.56.1
       - run: |
-          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/server.log 2>&1 &
+          export SPOTLIGHT_URL=https://snthemes.colfer.net/spotlight/
           node tests/spotlight-layout.cjs
