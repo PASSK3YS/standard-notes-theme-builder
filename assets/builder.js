@@ -895,9 +895,9 @@ async function initBuilder(app) {
         foreground_color: ink(state.tone),
         border_color: state.line,
       });
-      download(hostingZipFilename(name), bundle, "application/zip");
-      feedback.textContent =
-        "Package ready. Select the three files inside the extracted folder and upload them together. An extra folder will break the install link.";
+      const filename = hostingZipFilename(name);
+      download(filename, bundle, "application/zip");
+      feedback.textContent = `Extract ${filename} from your downloads, then follow step 3.`;
     } catch {
       feedback.textContent =
         "Could not create the ZIP. Reload the builder over HTTPS and try again.";

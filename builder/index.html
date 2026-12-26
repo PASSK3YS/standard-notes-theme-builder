@@ -17,7 +17,7 @@
   <script src="assets/sample.js?v=3"></script>
   <script src="assets/theme.js?v=2"></script>
   <link rel="stylesheet" href="assets/site.css?v=2">
-  <link rel="stylesheet" href="assets/builder.css?v=9">
+  <link rel="stylesheet" href="assets/builder.css?v=10">
 
 </head>
 <body>
@@ -180,10 +180,17 @@
           <li>Choose a public HTTPS folder you control, such as a <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site" target="_blank" rel="noopener">GitHub Pages site</a>. Use a separate folder for each theme. For example, if the stylesheet will be at <code>https://example.org/dusk/theme.css</code>, enter <code>https://example.org/dusk/</code>.
             <label>Hosting folder URL<input id="host-url" type="url" placeholder="https://example.org/my-theme/" autocomplete="off" spellcheck="false"></label>
           </li>
-          <li>Unzip the download once and open the extracted folder. <strong>Upload only the three files inside. Leave the folder itself on your computer.</strong>
-            <p>Put <code>theme.css</code>, <code>ext.json</code> and <code>theme.zip</code> directly in the hosting folder above. Keep <code>theme.zip</code> zipped. Your host must allow cross-origin requests (CORS).</p>
+          <li>Download the ZIP file and extract it once.
             <button id="package">Download hosting ZIP</button>
             <p id="package-status" role="status"></p>
+          </li>
+          <li>Open the extracted folder. Upload these three files directly to the hosting folder you entered in step 1.
+            <ul>
+              <li><code>theme.css</code></li>
+              <li><code>ext.json</code></li>
+              <li><code>theme.zip</code> <strong>(leave this zipped)</strong></li>
+            </ul>
+            <p>Your host must allow cross-origin requests (CORS).</p>
           </li>
           <li>Check that the install link opens the JSON file without signing in. The builder does not upload files or verify the link.
             <label>Install link<input id="install-link" readonly placeholder="Enter a hosting folder above"></label>
@@ -241,7 +248,7 @@
 </div>
 <script src="assets/fflate.js"></script>
 <script src="assets/palettes.js?v=1"></script>
-<script src="assets/builder.js?v=10"></script>
+<script src="assets/builder.js?v=11"></script>
 <script>
 mountSample(document.getElementById("snKC"), initBuilder);
 </script>
