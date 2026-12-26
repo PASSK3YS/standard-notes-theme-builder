@@ -21,20 +21,29 @@ test("reject invalid paths, broken credits and unsafe URLs", () => {
   }
 });
 test("all pages have local assets and all inline scripts parse", () => {
-  for (const page of ["index.html", "builder/index.html", "preview/index.html"]) {
+  for (const page of ["index.html", "spotlight/index.html", "builder/index.html", "preview/index.html"]) {
     const html = read(page);
     for (const [,file] of html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)) assert.ok(read(file.split("?")[0]));
     for (const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(code);
   }
 });
 
-test("Spotlight is home and builder links work on both domain and project URLs", () => {
+test("Homepage, Spotlight and builder links work on both domain and project URLs", () => {
   const home = read("index.html");
   const builder = read("builder/index.html");
   assert.match(home, /<title>SN Themes<\/title>/);
-  assert.match(home, /<h1>Theme Spotlight<\/h1>/);
+  const spotlight = read("spotlight/index.html");
+  assert.match(spotlight, /<h1>Theme Spotlight<\/h1>/);
+  assert.ok(spotlight.includes('<base href="../">'));
+  assert.ok(home.includes('href="spotlight/">Browse themes'));
+  assert.match(home, /<iframe[^>]* inert tabindex="-1"/);
+  assert.ok(read("spotlight.html").includes("location.replace('spotlight/'"));
+  for (const path of ["preview/index.html", ...catalogue.map(t => "preview/" + t.id + "/index.html")]) {
+    assert.ok(read(path).includes('href="spotlight/">← Theme Spotlight'));
+  }
   assert.match(builder, /<base href="\.\.\/">/);
-  for (const page of [home, builder]) {
+  for (const page of [home, spotlight, builder, read("privacy/index.html")]) {
+    assert.ok(page.includes('href="spotlight/"'));
     assert.match(page, /class="site-logo" href="\.\/".*SN Themes<\/a>/);
     assert.doesNotMatch(page, /href="[^"]*\.html[?#"]?/);
     assert.match(page, /href="builder\/"/);
@@ -89,8 +98,8 @@ test("Install offers the selected theme link and handles preview-only submission
 test("each shared page has a unique 1200 × 630 card in the original HTML", () => {
   const origin = "https://snthemes.colfer.net/";
   const seen = new Set();
-  for (const item of [null, null, ...catalogue]) {
-    const path = item ? "preview/" + item.id + "/" : seen.size ? "builder/" : "";
+  for (const item of [null, null, null, ...catalogue]) {
+    const path = item ? "preview/" + item.id + "/" : ["", "builder/", "spotlight/"][seen.size];
     const html = read(path + "index.html");
     const tags = Object.fromEntries([...html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)"/g)].map(m => [m[1],m[2]]));
     assert.equal(tags["og:url"], origin + path);
@@ -121,5 +130,31 @@ test("the preview template and every theme keep the Spotlight footer", () => {
     assert.ok(html.includes(footer), path);
     const base = new URL(html.match(/<base href="([^"]+)"/)[1], "https://example.org/" + path);
     assert.equal(new URL("privacy/", base).pathname, "/privacy/");
+  }
+});
+
+test("Home uses a static builder sample and each swatch opens the matching preview", async () => {
+  const home = read("index.html");
+  const buttons = [...home.matchAll(/title="([^"]+)" data-id="([^"]+)" data-palette="([^"]+)"/g)]
+    .map(([,title,id,palette]) => ({ title, dataset:{ id,palette }, setAttribute(k,v){ this[k]=v; } }));
+  assert.equal(buttons.length,5);
+  const els = { "#sample-frame": {parentElement:{style:{setProperty(){}}}}, "#themeLink":{}, "#sample-error":{} };
+  const document = { querySelector:s=>els[s], querySelectorAll:()=>buttons };
+  let sheet;
+  const doc = { body:{}, head:{append(s){sheet=s;}}, createElement:()=>({}),
+    documentElement:{style:{setProperty(){}}} };
+  const field = {};
+  const snapshot = {querySelectorAll:()=>[field],querySelector:()=>({childNodes:[]})};
+  const app = {ownerDocument:doc, cloneNode:()=>snapshot, replaceWith(node){assert.equal(node,snapshot);}};
+  runInNewContext(read("assets/home.js"), {
+    document, catalogue:async()=>catalogue, themeCSS:async item=>read("themes/"+item.id+".css"),
+    matchMedia:()=>({addEventListener(){}}), mountSample:(frame,ready)=>ready(app)
+  });
+  assert.ok(doc.body.inert && field.readOnly);
+  for (const button of buttons) {
+    await button.onclick();
+    assert.equal(sheet.textContent, read("themes/"+button.dataset.id+".css"));
+    assert.equal(els["#themeLink"].href,"preview/"+button.dataset.id+"/");
+    assert.equal(buttons.filter(b=>b["aria-pressed"]==="true").length,1);
   }
 });

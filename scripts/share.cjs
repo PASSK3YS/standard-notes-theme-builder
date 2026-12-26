@@ -115,7 +115,7 @@ async function generate() {
     if(path) mkdirSync(path,{recursive:true});
     writeFileSync(path+'index.html',html);
   }
-  for (const [path,title,heading] of [['','SN Themes · Theme Spotlight','Theme Spotlight'],['builder/','Theme Builder · SN Themes','Theme Builder']]) {
+  for (const [path,title,heading] of [['','SN Themes','Make Standard Notes your own.'],['spotlight/','SN Themes · Theme Spotlight','Theme Spotlight'],['builder/','Theme Builder · SN Themes','Theme Builder']]) {
     const html = read(path+'index.html');
     page(path,html,title,html.match(/<meta name="description" content="([^"]+)"/)[1],heading);
   }

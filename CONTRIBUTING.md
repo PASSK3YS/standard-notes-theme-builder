@@ -32,7 +32,8 @@ Fork the repository and make your changes on a new branch. To try the site local
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-- **Theme Spotlight** uses `index.html` and `assets/spotlight.js`.
+- **Home** uses `index.html`, `assets/home.css` and `assets/home.js`.
+- **Theme Spotlight** uses `spotlight/index.html` and `assets/spotlight.js`.
 - **Theme Builder** uses `builder/index.html` and `assets/builder.js`.
 - **Live previews** share `assets/sample.js`. Edit `preview/index.html` for the standalone preview layout and [regenerate the theme pages](MAINTAINERS.md#link-previews). Keep imported CSS inside the sandboxed preview.
 

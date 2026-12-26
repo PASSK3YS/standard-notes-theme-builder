@@ -12,7 +12,7 @@
       location.replace('builder/' + location.search + location.hash);
     }
   </script>
-  <meta name="description" content="Browse light and dark Standard Notes themes, preview and install them or submit your own theme.">
+  <meta name="description" content="Build a theme for Standard Notes in your browser or find one made by the community.">
   <!-- share -->
   <link rel="canonical" href="https://snthemes.colfer.net/">
   <meta property="og:site_name" content="SN Themes">
@@ -22,32 +22,33 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta property="og:title" content="SN Themes · Theme Spotlight">
-  <meta property="og:description" content="Browse light and dark Standard Notes themes, preview and install them or submit your own theme.">
-  <meta property="og:image" content="https://snthemes.colfer.net/assets/share/39b67a5a14e02874.png">
-  <meta property="og:image:alt" content="Theme Spotlight · SN Themes">
-  <meta name="twitter:title" content="SN Themes · Theme Spotlight">
-  <meta name="twitter:description" content="Browse light and dark Standard Notes themes, preview and install them or submit your own theme.">
-  <meta name="twitter:image" content="https://snthemes.colfer.net/assets/share/39b67a5a14e02874.png">
-  <meta name="twitter:image:alt" content="Theme Spotlight · SN Themes">
+  <meta property="og:title" content="SN Themes">
+  <meta property="og:description" content="Build a theme for Standard Notes in your browser or find one made by the community.">
+  <meta property="og:image" content="https://snthemes.colfer.net/assets/share/32e22a8a2abbcc51.png">
+  <meta property="og:image:alt" content="Make Standard Notes your own. · SN Themes">
+  <meta name="twitter:title" content="SN Themes">
+  <meta name="twitter:description" content="Build a theme for Standard Notes in your browser or find one made by the community.">
+  <meta name="twitter:image" content="https://snthemes.colfer.net/assets/share/32e22a8a2abbcc51.png">
+  <meta name="twitter:image:alt" content="Make Standard Notes your own. · SN Themes">
   <!-- /share -->
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
   <script src="assets/catalogue.js?v=3"></script>
   <script src="assets/theme.js?v=2"></script>
   <link rel="stylesheet" href="assets/site.css?v=2">
-  <link rel="stylesheet" href="assets/builder.css?v=2">
-  <link rel="stylesheet" href="assets/spotlight.css?v=5">
+  <link rel="stylesheet" href="assets/home.css?v=1">
+  <script src="assets/sample.js?v=3"></script>
+  <script defer src="assets/home.js?v=1"></script>
 </head>
 <body>
   <header class="site-header">
     <nav aria-label="Site">
       <a class="site-logo" href="./"><img src="assets/favicon.svg?v=2" width="30" height="30" alt="">SN Themes</a>
-      <div class="site-links"><a href="./" aria-current="page">Theme Spotlight</a><a href="builder/">Builder</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a></div>
+      <div class="site-links"><a href="./" aria-current="page">Home</a><a href="spotlight/">Theme Spotlight</a><a href="builder/">Builder</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a></div>
       <a class="mobile-link" href="builder/">Builder</a>
       <button type="button" class="menu-toggle" popovertarget="site-menu" aria-label="Site menu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
-      <div id="site-menu" popover><a href="./" aria-current="page">Theme Spotlight</a><a href="builder/">Builder</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a></div>
+      <div id="site-menu" popover><a href="./" aria-current="page">Home</a><a href="spotlight/">Theme Spotlight</a><a href="builder/">Builder</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a></div>
         <button type="button" class="mode" aria-label="Switch theme">
           <svg
             aria-hidden="true"
@@ -70,27 +71,26 @@
         </button>
     </nav>
   </header>
-  <main>
-    <div class="intro-row">
-      <div><h1>Theme Spotlight</h1>
-        <p>Explore themes made by the Standard Notes community.</p>
-      </div>
-      <a class="submit" href="https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=theme.yml" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Submit a theme</a>
-    </div>
-    <div class="toolbar">
-      <div role="group" aria-label="Theme appearance" class="filters">
-        <button data-filter="all" aria-pressed="true">All</button>
-        <button data-filter="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>Light</button>
-        <button data-filter="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg>Dark</button>
-      </div>
-      <span role="status" id="count">Loading themes…</span>
-    </div>
-    <div class="collection" id="cards"></div>
-    <p id="feedback" role="status"></p>
-    <noscript>Enable JavaScript to browse themes or <a href="https://github.com/PASSK3YS/standard-notes-theme-builder/tree/main/themes">browse the CSS files on GitHub</a>.</noscript>
-    <script src="assets/install.js?v=2"></script>
-    <script src="assets/spotlight.js?v=5"></script>
-  </main>
+<main>
+<section class="hero">
+<div class="pitch">
+<h1>Make <strong>Standard Notes</strong><br><span>your own.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M2 16Q119 -5 294 11Q302 13 295 16Q144 7 5 21Q0 21 2 16"/></svg></span></h1>
+<p>Build a theme for Standard Notes in your browser, or find one made by the community.</p>
+<div class="ctas">
+<a class="cta" href="builder/">Open builder <svg class="icon" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+<a class="cta" href="spotlight/">Browse themes</a>
+</div>
+</div>
+<figure aria-label="Standard Notes theme sample">
+<iframe id="sample-frame" title="Static preview of Weekend in Cork" inert tabindex="-1" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+<p role="status" id="sample-error" hidden>Preview unavailable. You can still browse themes on Spotlight.</p>
+<figcaption class="choices"><div class="label"><span>Try a theme</span><div class="dots" role="group" aria-label="Try a theme"><button aria-label="Obsidian Glass" aria-pressed="true" title="Obsidian Glass" data-id="standard-notes-obsidian-glass" data-palette="#14131d #1b1827 #f1ecfb #c4adff #363043" style="--one:#14131d;--two:#c4adff"></button>
+<button aria-label="Standard Blue" aria-pressed="false" title="Standard Blue" data-id="standard-blue" data-palette="#f0f5fa #e2e8f0 #0f172a #2563eb #cbd5e1" style="--one:#f0f5fa;--two:#2563eb"></button>
+<button aria-label="Dark Mint" aria-pressed="false" title="Dark Mint" data-id="dark-mint-theme" data-palette="#0f1b24 #152532 #a4f4a1 #7fc194 #1f3649" style="--one:#0f1b24;--two:#7fc194"></button>
+<button aria-label="Coffee" aria-pressed="false" title="Coffee" data-id="coffee" data-palette="#231713 #120A08 #EAE0D5 #D4A373 #120B09" style="--one:#231713;--two:#D4A373"></button>
+<button aria-label="Lights Out" aria-pressed="false" title="Lights Out" data-id="lights-out" data-palette="#000000 #090909 #FFFFFF #9C9C9C #151515" style="--one:#000000;--two:#9C9C9C"></button></div></div><a id="themeLink" href="preview/standard-notes-obsidian-glass/" aria-live="polite">Obsidian Glass →</a></figcaption>
+</figure></section>
+</main>
   <footer>
     <span>© Kieran Colfer<br>This community project is not affiliated with or endorsed by Standard Notes Ltd or Proton AG.</span>
     <div><a href="https://github.com/PASSK3YS/standard-notes-theme-builder/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/PASSK3YS/standard-notes-theme-builder/blob/main/LICENSE">Licence</a><a href="privacy/">Privacy policy</a><a href="https://github.com/PASSK3YS/standard-notes-theme-builder">GitHub ↗</a></div>
