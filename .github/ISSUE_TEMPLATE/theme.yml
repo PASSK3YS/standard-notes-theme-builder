@@ -1,22 +1,19 @@
 name: Submit a theme
 description: Share a Standard Notes theme for review on Theme Spotlight.
-title: "[Theme] "
+labels: ["theme submission"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for sharing your theme. This form is public. Please use sample notes in screenshots and leave out personal information.
-  - type: input
-    id: theme
-    attributes:
-      label: Theme name
-    validations:
-      required: true
+        In **Add a title** above, enter just your theme’s name, for example `Midnight Blue`. GitHub adds the submission label automatically.
+
+        Submit light and dark versions separately. This issue will be public, so use sample notes in screenshots and leave out personal information.
   - type: input
     id: creator
     attributes:
       label: Original creator
-      description: Give the name or alias and GitHub username to show on the card. Credit the original author if this is a variation.
+      description: Enter the original creator’s display name and GitHub username. If you adapted the theme, link to the original and explain your changes in the notes below.
+      placeholder: "Alex Smith (@alexsmith)"
     validations:
       required: true
   - type: dropdown
@@ -53,14 +50,14 @@ body:
     id: licence
     attributes:
       label: Licence
-      description: Link to the licence covering the stylesheet.
+      description: Paste a link to the licence that covers the CSS file.
     validations:
       required: true
   - type: input
     id: install
     attributes:
       label: Install link (optional)
-      description: The public HTTPS link to ext.json, if you have one.
+      description: Paste the public HTTPS link to your ext.json file. Without this link, visitors can preview the theme but won’t see an active Install button.
   - type: textarea
     id: notes
     attributes:
@@ -71,5 +68,5 @@ body:
     attributes:
       label: Permission
       options:
-        - label: I have permission to share this theme and for Spotlight to host its CSS for preview and download under the stated licence.
+        - label: I have permission to share this theme and allow SN Themes to host its CSS in the public repository for previews under the linked licence.
           required: true
