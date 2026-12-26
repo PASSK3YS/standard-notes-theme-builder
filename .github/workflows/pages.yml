@@ -1,0 +1,64 @@
+name: Publish SN Themes
+on:
+  push:
+    branches: [qa/pages-cards]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [spotlight-approved]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sn-themes-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --ignore-scripts --package-lock=false --no-audit --no-fund @napi-rs/canvas@1.2.1
+      - name: Generate previews and validate the public site
+        run: |
+          node scripts/share.cjs
+          node --test tests/spotlight.test.cjs tests/submission.test.cjs
+          git diff --exit-code
+          ls -l _site/assets/share
+          touch _site/assets/share/obsolete.png
+          node scripts/share.cjs
+          test ! -e _site/assets/share/obsolete.png
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+          retention-days: 1
+
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test a sample publication without pushing
+        run: |
+          node <<'NODE'
+          const {stage,screen} = require('./scripts/submission.cjs');
+          const css = ':root {--sn-stylekit-background-color:#112233;--sn-stylekit-foreground-color:#ffffff;}';
+          screen(css);
+          stage({id:'spotlight-test',name:'Spotlight Test',creator:'Test',github:'PASSK3YS',appearance:'dark',
+            description:'Temporary sample',source:'https://github.com/PASSK3YS/standard-notes-theme-builder',
+            licence:'MIT'},css,require('fs').readFileSync('LICENSE'),0,require('./themes/catalogue.json'));
+          NODE
+          git diff-tree --no-commit-id --name-only -r HEAD > "$RUNNER_TEMP/changed"
+          diff -u <(printf '%s\n' themes/catalogue.json themes/spotlight-test.LICENSE.txt themes/spotlight-test.css) "$RUNNER_TEMP/changed"

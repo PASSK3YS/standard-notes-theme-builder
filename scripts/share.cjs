@@ -1,4 +1,17 @@
-// Run from the repository root. This generates static pages for link unfurlers.
+// Build a clean Pages artifact without writing generated files into the source tree.
+const { cpSync, rmSync } = require('node:fs');
+const { resolve } = require('node:path');
+const root = resolve(__dirname, '..');
+const output = resolve(root, '_site');
+rmSync(output, {recursive:true, force:true});
+for (const path of ['CNAME','LICENSE','index.html','spotlight.html','builder','privacy',
+                    'spotlight','themes','preview/index.html','assets']) {
+  cpSync(resolve(root, path), resolve(output, path), {
+    recursive:true,
+    filter: file => file !== resolve(root, 'assets/share')
+  });
+}
+process.chdir(output);
 const { createCanvas, GlobalFonts, loadImage } = require('@napi-rs/canvas');
 const { readFileSync, writeFileSync, mkdirSync } = require('node:fs');
 const { createHash } = require('node:crypto');
@@ -124,13 +137,11 @@ async function generate() {
     if(path) mkdirSync(path,{recursive:true});
     writeFileSync(path+'index.html',html);
   }
-  const only = process.argv[2];
-  if (!only) for (const [path,title,heading] of [['','SN Themes','Make Standard Notes your own.'],['spotlight/','SN Themes · Theme Spotlight','Theme Spotlight'],['builder/','Theme Builder · SN Themes','Theme Builder']]) {
+  for (const [path,title,heading] of [['','SN Themes','Make Standard Notes your own.'],['spotlight/','SN Themes · Theme Spotlight','Theme Spotlight'],['builder/','Theme Builder · SN Themes','Theme Builder']]) {
     const html = read(path+'index.html');
     page(path,html,title,html.match(/<meta name="description" content="([^"]+)"/)[1],heading);
   }
   for (const item of themes) {
-    if (only && item.id !== only) continue;
     if(!/^[a-z0-9][a-z0-9-]*$/.test(item.id)) throw Error('Invalid theme ID');
     const title = item.name+' · SN Themes';
     const description = 'By '+item.creator+' · '+item.description;

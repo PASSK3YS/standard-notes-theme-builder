@@ -99,12 +99,9 @@ function stage(entry,css,license,number,entries) {
   fs.writeFileSync('themes/'+id+'.LICENSE.txt',license,{flag:'wx'});
   fs.writeFileSync('themes/catalogue.json',JSON.stringify([...entries,entry],null,2)+'\n');
   command('npm',['install','--no-save','--ignore-scripts','--package-lock=false','--no-audit','--no-fund','@napi-rs/canvas@1.2.1']);
-  command('node',['scripts/share.cjs',id]);
+  command('node',['scripts/share.cjs']);
   command('node',['--test','tests/spotlight.test.cjs','tests/submission.test.cjs']);
-  const page = 'preview/'+id+'/index.html';
-  const image = read(page).match(/property="og:image" content="https:\/\/snthemes\.colfer\.net\/(assets\/share\/[a-f0-9]{16}\.png)"/);
-  check(image,'Unable to verify the generated preview image.');
-  command('git',['add','--','themes/catalogue.json','themes/'+id+'.css','themes/'+id+'.LICENSE.txt',page,image[1]]);
+  command('git',['add','--','themes/catalogue.json','themes/'+id+'.css','themes/'+id+'.LICENSE.txt']);
   command('git',['-c','user.name=github-actions[bot]','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com',
     'commit','-m','Publish Spotlight theme '+id+' from #'+number]);
 }
@@ -145,14 +142,20 @@ async function run() {
   }
   const preview='https://snthemes.colfer.net/preview/'+entry.id+'/';
   fs.writeFileSync(env.RUNNER_TEMP+'/spotlight-error','Theme committed. Pages publication or issue update remains unconfirmed. Check Pages and reapply approved to retry.');
-  api(base+'/pages/builds','POST');
+  // A push using GITHUB_TOKEN does not fire the push workflow.
+  api(base+'/dispatches','POST',{event_type:'spotlight-approved'});
   for(let i=0;i<40;i++) {
     await wait(8000);
     try {
       const query='?build='+env.GITHUB_RUN_ID+'-'+i;
       const live=JSON.parse(await download('https://snthemes.colfer.net/themes/catalogue.json'+query,2000000));
       if (!live.some(t=>t.id===entry.id && t.submission===number)) continue;
-      if (!(await download(preview+query,500000)).includes('data-preview="'+entry.id+'"')) continue;
+      const html=await download(preview+query,500000);
+      if (!html.includes('data-preview="'+entry.id+'"')) continue;
+      const card=html.match(/property="og:image" content="(https:\/\/snthemes\.colfer\.net\/assets\/share\/[a-f0-9]{16}\.png)"/);
+      if (!card) continue;
+      const image=await fetch(card[1]+query,{method:'HEAD',redirect:'error',signal:AbortSignal.timeout(12000)});
+      if (!image.ok || !image.headers.get('content-type')?.startsWith('image/png')) continue;
       if ((await download('https://snthemes.colfer.net/themes/'+entry.id+'.css'+query,262144)).trim()!==read('themes/'+entry.id+'.css').trim()) continue;
     } catch { continue; }
     confirm();

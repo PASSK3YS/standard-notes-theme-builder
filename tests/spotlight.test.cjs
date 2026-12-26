@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { runInNewContext } = require("node:vm");
 const catalogue = require("../themes/catalogue.json");
-const read = name => readFileSync(require.resolve("../" + name), "utf8");
+const read = name => readFileSync(require.resolve("../_site/" + name), "utf8");
 const valid = runInNewContext(read("assets/catalogue.js") + "\nvalidEntry");
 test("each Spotlight entry has a unique ID, attribution and a local stylesheet", () => {
   assert.equal(new Set(catalogue.map(t => t.id)).size, catalogue.length);
@@ -117,10 +117,12 @@ test("each shared page has a unique 1200 × 630 card in the original HTML", () =
     assert.ok(image.startsWith(origin + "assets/share/"));
     assert.ok(!seen.has(image));
     seen.add(image);
-    const png = readFileSync(require.resolve("../" + image.slice(origin.length)));
+    const png = readFileSync(require.resolve("../_site/" + image.slice(origin.length)));
     assert.equal(png.toString("ascii",1,4),"PNG");
     assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630]);
   }
+  const files = require("node:fs").readdirSync(__dirname + "/../_site/assets/share");
+  assert.equal(files.length, seen.size, "Only referenced thumbnails belong in the deployment");
 });
 
 test("the preview template and every theme keep the Spotlight footer", () => {
