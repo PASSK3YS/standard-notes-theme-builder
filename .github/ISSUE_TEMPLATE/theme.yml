@@ -7,7 +7,7 @@ body:
       value: |
         In **Add a title** above, enter just your theme’s name, for example `Midnight Blue`. GitHub adds the submission label automatically.
 
-        Submit light and dark versions separately. This issue will be public, so use sample notes in screenshots and leave out personal information.
+        Submit light and dark versions separately. This issue will be public, so leave out personal information.
   - type: input
     id: creator
     attributes:
@@ -58,11 +58,6 @@ body:
     attributes:
       label: Install link (optional)
       description: Paste the public HTTPS link to your ext.json file. Without this link, visitors can preview the theme but won’t see an active Install button.
-  - type: textarea
-    id: notes
-    attributes:
-      label: Screenshots or testing notes (optional)
-      description: Mention anything that looks different on mobile or in a particular editor.
   - type: checkboxes
     id: permission
     attributes:

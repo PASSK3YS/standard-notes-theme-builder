@@ -8,7 +8,7 @@
 2. Give the original creator’s display name and GitHub username.
 3. Choose **Light** or **Dark** and describe the theme in a sentence or two. If you have both versions, submit them separately with distinct names, such as `Coast Light` and `Coast Dark`.
 4. Link to the public GitHub repository, the CSS file and its licence. To let visitors install the theme, include a public HTTPS link to your `ext.json` file. You can leave this blank for a preview-only listing.
-5. Confirm you have permission to share the theme and submit the form. The issue will be public, so use sample notes in screenshots and leave out personal information.
+5. Confirm you have permission to share the theme and submit the form. The issue will be public, so leave out personal information.
 
 A maintainer reviews each submission before it appears on Spotlight. To correct a credit or request removal, open an issue with a link to the listing.
 
