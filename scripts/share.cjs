@@ -38,15 +38,24 @@ function card(logo, title, item, builder) {
     c.beginPath(); c.roundRect(x,y,w,h,r); c.fillStyle=colour; c.fill();
   };
   const text = (str,x,y,size,colour,weight=500,width=1080) => {
-    c.fillStyle=colour; c.font=weight+' '+size+'px Atkinson';
-    c.fillText(str,x,y,width);
+    // Fit the font uniformly. Use standard font weights and measure before drawing.
+    c.fillStyle = colour;
+    c.font = weight+' '+size+'px Atkinson';
+    const measured = c.measureText(str).width;
+    if (measured > width) {
+      size = Math.floor(size * width / measured);
+      c.font = weight+' '+size+'px Atkinson';
+      while (size > 1 && c.measureText(str).width > width)
+        c.font = weight+' '+(--size)+'px Atkinson';
+    }
+    c.fillText(str,x,y);
   };
   c.drawImage(logo,62,50,54,54);
   text('SN Themes',132,89,36,'#ffffff',700);
   c.textAlign='right';
   text(item ? 'by '+item.creator : 'snthemes.colfer.net',1138,88,30,'#ffffff',500,740);
   c.textAlign='left';
-  text(title,60,193,82,'#ffffff',750);
+  text(title,60,193,82,'#ffffff',700);
   rect(59,237,1082,340,'#ffffff44',23);
   c.save(); c.beginPath(); c.roundRect(61,239,1078,336,21); c.clip();
   function panes(p) {
