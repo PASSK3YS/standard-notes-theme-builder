@@ -6,7 +6,7 @@
 }
 .intro-row, .toolbar, .theme-title { justify-content: space-between; }
 .intro-row { margin: 31px 0 25px; flex-wrap: wrap; gap: 18px; }
-.intro-row p, .credit { margin: 7px 0 0; color: var(--sub); font-size: 17px; }
+.intro-row p { margin: 7px 0 0; color: var(--sub); font-size: 17px; }
 main svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
 .submit, .card-actions :is(a,button) {
   font-weight: 600;
@@ -32,7 +32,7 @@ main svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-w
 .filters button { padding: 7px 17px; gap: 7px; font-size: 15px; border-radius: 8px; }
 .filters button[aria-pressed=true] { background: var(--tint); color: var(--link); }
 #count, .author, .meta { color: var(--sub); font-size: 15px; }
-.collection { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
+.collection { margin-bottom: 32px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
 .collection article:not([hidden]) {
   display: flex;
   flex-direction: column;
@@ -69,10 +69,6 @@ main :is(.author a,.meta a,.meta button):hover { text-decoration: underline; }
 .meta { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 9px; font-size: 14px; flex-wrap: wrap; }
 .meta button { margin-left: auto; min-height: 32px; }
 article input { width: 100%; background: var(--band); border: 1px solid var(--line); padding: 8px; color: var(--ink); border-radius: 8px; }
-.how { margin: 25px 0 14px; padding: 15px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); }
-.how summary { cursor: pointer; font-weight: 650; }
-.how p { max-width: 86ch; color: var(--sub); }
-.credit { font-size: 15px; margin-bottom: 32px; }
 @media(max-width:1120px){ .collection { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:740px){
   .collection { grid-template-columns: minmax(0,1fr); gap: 15px; }
