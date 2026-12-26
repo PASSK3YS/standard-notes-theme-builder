@@ -130,12 +130,38 @@ function card(logo, title, item, builder) {
   return canvas.toBuffer('image/png');
 }
 
+function credit(item) {
+  return '<div class="author">By <a href="https://github.com/'+escape(item.github)+'">'+escape(item.creator)+'</a>'+
+    (item.experimental ? ' · Experimental' : '')+'</div>';
+}
+
+function listing(item) {
+  const url = 'preview/'+item.id+'/';
+  return '<article data-kind="'+escape(item.appearance)+'">'+
+    '<div class="theme-title"><h2><a href="'+url+'">'+escape(item.name)+'</a></h2>'+
+    '<span class="badge">'+escape(item.appearance)+'</span></div>'+credit(item)+
+    '<p>'+escape(item.description)+'</p><div class="meta"><a href="'+escape(item.source)+'">Source ↗</a>'+
+    '<span>'+escape(item.licence)+'</span></div></article>';
+}
+
+function info(item) {
+  return '<details class="theme-info"><summary>About this theme</summary>'+
+    '<p>'+escape(item.name)+' is a '+escape(item.appearance)+' theme for Standard Notes. '+escape(item.description)+'</p>'+
+    '<a href="'+escape(item.source)+'">View source</a> · '+escape(item.licence)+'</details>';
+}
+
 async function generate() {
+  const urls = [];
+  for (const item of themes) {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(item.id) || !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(item.source))
+      throw Error('Invalid theme ID or repository');
+  }
   const logo = await loadImage(Buffer.from(read('assets/favicon.svg').replace('<svg ', '<svg width="112" height="112" ')));
   mkdirSync('assets/share',{recursive:true});
   const template = read('preview/index.html');
   function page(path,html,title,description,heading,item) {
     const url = origin+path;
+    urls.push(url);
     const png = card(logo,heading,item,path==='builder/');
     const file = 'assets/share/'+(existingCards[path] || digest(path))+'.png';
     writeFileSync(file,png);
@@ -153,18 +179,31 @@ async function generate() {
     if(path) mkdirSync(path,{recursive:true});
     writeFileSync(path+'index.html',html);
   }
-  for (const [path,title,heading] of [['','SN Themes','Make Standard Notes your own.'],['spotlight/','SN Themes · Theme Spotlight','Theme Spotlight'],['builder/','Theme Builder · SN Themes','Theme Builder']]) {
-    const html = read(path+'index.html');
+  for (const [path,heading] of [['','Make Standard Notes your own.'],['spotlight/','Theme Spotlight'],['builder/','Theme Builder']]) {
+    let html = read(path+'index.html');
+    if (path === 'spotlight/') {
+      html = html.replace('<div class="collection" id="cards"></div>', () =>
+        '<div class="collection" id="cards">'+[...themes].reverse().map(listing).join('')+'</div>')
+        .replace('Loading themes…', themes.length+(themes.length===1?' theme':' themes'));
+    }
+    const title = html.match(/<title>(.*?)<\/title>/)[1].replaceAll('&amp;', '&');
     page(path,html,title,html.match(/<meta name="description" content="([^"]+)"/)[1],heading);
   }
   for (const item of themes) {
-    if(!/^[a-z0-9][a-z0-9-]*$/.test(item.id)) throw Error('Invalid theme ID');
-    const title = item.name+' · SN Themes';
-    const description = 'By '+item.creator+' · '+item.description;
+    const kind = item.appearance === 'dark' ? 'Dark' : 'Light';
+    const qualifier = item.id === 'lights-out' ? 'Black ' : new RegExp('\\b'+kind+'\\b','i').test(item.name) ? '' : kind+' ';
+    const title = item.name+' '+qualifier+'Theme for Standard Notes | SN Themes';
+    const action = item.install ? 'Preview and install ' : 'Preview ';
+    const description = action+item.name+', a '+item.appearance+' theme for Standard Notes by '+item.creator+'. '+item.description;
     const html = template.replace('<base href="../">','<base href="../../">')
       .replace(/<title>.*?<\/title>/,()=>'<title>'+escape(title)+'</title>\n  <meta name="description" content="'+escape(description)+'">')
-      .replace('class="showcase"', 'class="showcase" data-preview="'+item.id+'"');
+      .replace('class="showcase"', 'class="showcase" data-preview="'+item.id+'"')
+      .replace('Loading preview…',()=>'<h1>'+escape(item.name)+'</h1>'+credit(item))
+      .replace('  <noscript>',()=> '  '+info(item)+'\n  <noscript>');
     page('preview/'+item.id+'/',html,title,description,item.name,item);
   }
+  writeFileSync('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'+
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
+    urls.map(url=>'  <url><loc>'+escape(url)+'</loc></url>').join('\n')+'\n</urlset>\n');
 }
 generate();

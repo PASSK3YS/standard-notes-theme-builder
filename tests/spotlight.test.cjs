@@ -31,7 +31,7 @@ test("all pages have local assets and all inline scripts parse", () => {
 test("Homepage, Spotlight and builder links work on both domain and project URLs", () => {
   const home = read("index.html");
   const builder = read("builder/index.html");
-  assert.match(home, /<title>SN Themes<\/title>/);
+  assert.match(home, /<title>Standard Notes Themes &amp; Free Theme Builder \| SN Themes<\/title>/);
   const spotlight = read("spotlight/index.html");
   assert.match(spotlight, /<h1>Theme Spotlight<\/h1>/);
   assert.ok(spotlight.includes('<base href="../">'));
@@ -207,4 +207,31 @@ test("A delayed error cannot hide a newer selection after rapid swatch taps", as
   assert.equal(frame.hidden,false);
   assert.equal(error.hidden,true);
   assert.equal(link.href,"preview/"+catalogue[0].id+"/");
+});
+
+test("each canonical page is in the sitemap with matching search and share metadata", () => {
+  const origin = 'https://snthemes.colfer.net/';
+  const paths = ['', 'spotlight/', 'builder/', ...catalogue.map(t=>'preview/'+t.id+'/')];
+  const urls = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
+  assert.deepEqual(urls,paths.map(p=>origin+p));
+  const gallery = read('spotlight/index.html');
+  const titles = new Set(), descriptions = new Set();
+  for (const path of paths) {
+    const html = read(path+'index.html');
+    const title = html.match(/<title>(.*?)<\/title>/)[1];
+    const desc = html.match(/<meta name="description" content="([^"]+)"/)[1];
+    assert.match(title,/Standard Notes/);
+    assert.ok(html.includes('<link rel="canonical" href="'+origin+path+'">'));
+    assert.ok(html.includes('property="og:title" content="'+title+'"'));
+    assert.ok(html.includes('property="og:description" content="'+desc+'"'));
+    titles.add(title);
+    descriptions.add(desc);
+    if (path.startsWith('preview/')) {
+      assert.ok(gallery.includes('<h2><a href="'+path+'">'));
+      assert.match(html,/<h1>[^<]+<\/h1>/);
+      assert.ok(html.includes('<details class="theme-info">'));
+    }
+  }
+  assert.equal(titles.size,paths.length);
+  assert.equal(descriptions.size,paths.length);
 });

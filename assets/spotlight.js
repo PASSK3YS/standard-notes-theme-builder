@@ -65,7 +65,9 @@ function card(item) {
   frame.srcdoc = thumbnail;
   preview.append(frame);
   const title = element("div", "", "theme-title");
-  title.append(element("h2", item.name), element("span", item.appearance, "badge"));
+  const heading = element("h2");
+  heading.append(link(item.name, previewURL));
+  title.append(heading, element("span", item.appearance, "badge"));
   const actions = element("div", "", "card-actions");
   actions.append(link("Preview", previewURL, "preview"), installButton(item));
   const meta = element("div", "", "meta");
@@ -113,6 +115,6 @@ catalogue().then(entries => {
   for (const button of orders) button.onclick = () => sort(button.dataset.order);
   sort("latest");
 }).catch(() => {
-  count.textContent = "Themes unavailable";
-  document.getElementById("feedback").textContent = "The theme list could not load. Please refresh the page.";
+  count.textContent = cards.children.length ? "Offline list" : "Themes unavailable";
+  document.getElementById("feedback").textContent = "Live samples and filters could not load. Please refresh the page.";
 });

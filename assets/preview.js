@@ -11,8 +11,7 @@ async function showPreview() {
       const url = new URL("preview/" + item.id + "/", document.baseURI);
       if (location.protocol !== "file:") return location.replace(url.href + location.hash);
     }
-    document.title = item.name + " · SN Themes";
-    details.replaceChildren(element("h1", item.name), byline(item));
+    if (!details.querySelector("h1")) details.replaceChildren(element("h1", item.name), byline(item));
     document.querySelector(".card-actions").append(installButton(item));
     const css = await themeCSS(item);
     const frame = document.querySelector("iframe");
@@ -27,7 +26,7 @@ async function showPreview() {
       frame.hidden = false;
     });
   } catch {
-    details.textContent = "Preview unavailable. Refresh the page or choose another theme.";
+    details.append(element("span", "Preview unavailable. Refresh the page or choose another theme."));
   }
 }
 showPreview();
