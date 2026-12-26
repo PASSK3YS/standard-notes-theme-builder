@@ -1,0 +1,68 @@
+name: Spotlight submissions
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/spotlight.yml']
+  workflow_dispatch:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  labels:
+    if: github.event_name != 'issues' && github.ref == 'refs/heads/main' && github.repository == 'PASSK3YS/standard-notes-theme-builder'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Create missing review labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ensure_label() {
+            gh label list -R "$GITHUB_REPOSITORY" --limit 1000 --json name --jq '.[].name' | grep -Fxiq "$1" ||
+              gh label create "$1" -R "$GITHUB_REPOSITORY" --color "$2" --description "$3"
+          }
+          ensure_label 'theme submission' 3676ae 'Submitted for Theme Spotlight'
+          ensure_label approved 238636 'Publish this reviewed theme'
+          ensure_label 'changes requested' d99520 'Ask the submitter to revise this theme'
+          ensure_label rejected b62324 'Decline this submission'
+
+  review:
+    if: >-
+      github.event_name == 'issues' && github.repository == 'PASSK3YS/standard-notes-theme-builder' &&
+      github.event.sender.id == 54213179 && github.actor == 'PASSK3YS' && github.triggering_actor == 'PASSK3YS' &&
+      contains(github.event.issue.labels.*.name, 'theme submission') &&
+      contains(fromJSON('["approved","changes requested","rejected"]'), github.event.label.name)
+    concurrency:
+      group: spotlight-issue-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Process decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/submission.cjs
+      - name: Explain failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          reason='Setup or processing failed. Check the workflow log.'
+          if test -f "$RUNNER_TEMP/spotlight-error"; then reason=$(cat "$RUNNER_TEMP/spotlight-error"); fi
+          gh issue comment "$NUMBER" -R "$GITHUB_REPOSITORY" --body "$reason [View run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
