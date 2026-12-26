@@ -55,3 +55,47 @@ test("theme versions increase the patch number and reject invalid input", () => 
     assert.equal(nextThemeVersion(value), undefined);
   }
 });
+
+test("Support opens the creator’s coffee page without replacing the builder", () => {
+  const html = readFileSync(require.resolve("../builder/index.html"), "utf8");
+  const support = html.match(/<aside class="builder-support"[\s\S]*?<\/aside>/)?.[0];
+  assert.ok(support && html.indexOf(support) > html.indexOf('</dialog>'));
+  assert.ok(html.indexOf(support) < html.indexOf('<footer>'));
+  assert.ok(support.includes('aria-label="Buy me a coffee (opens in a new tab)"'));
+  const button = support.match(/<a [^>]+>([\s\S]*?)<\/a>/)[1];
+  assert.equal(button.match(/<svg aria-hidden="true"/g).length, 2);
+  assert.equal(button.replace(/<[^>]*>/g, "").trim(), "");
+  assert.ok(support.includes('If you found the theme builder helpful, please consider buying me a coffee.'));
+  assert.ok(support.includes('href="https://buymeacoffee.com/passkeys" target="_blank" rel="noopener noreferrer"'));
+});
+
+test("Support collapses and restores, including when storage is unavailable", () => {
+  const script = readFileSync(require.resolve("../assets/support.js"), "utf8");
+  const html = readFileSync(require.resolve("../builder/index.html"), "utf8");
+  assert.doesNotMatch(html, /Support the builder/);
+  const memory = new Map();
+  function mount(blocked = false) {
+    const button = { hidden:true, setAttribute(k,v){this[k]=v}, addEventListener(k,v){this[k]=v} };
+    const desc = {};
+    const panel = { querySelector:s=>s==="button"?button:desc,
+      classList:{toggle:(key,on)=>{panel[key]=on}} };
+    const storage = {getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)};
+    runInNewContext(script, { document:{querySelector:()=>panel}, localStorage:blocked?null:storage });
+    assert.equal(button.hidden,false);
+    return {button,desc,panel};
+  }
+  let ui=mount();
+  ui.button.click();
+  assert.equal(ui.desc.hidden,true);
+  assert.equal(ui.button["aria-expanded"],"false");
+  ui=mount();
+  assert.equal(ui.panel.minimised,true);
+  ui.button.click();
+  assert.equal(ui.button["aria-expanded"],"true");
+  assert.equal(mount().desc.hidden,false);
+  ui=mount(true);
+  ui.button.click();
+  assert.equal(ui.desc.hidden,true);
+  ui.button.click();
+  assert.equal(ui.desc.hidden,false);
+});

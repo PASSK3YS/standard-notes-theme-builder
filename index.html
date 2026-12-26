@@ -35,9 +35,9 @@
   <script src="assets/catalogue.js?v=3"></script>
   <script src="assets/theme.js?v=2"></script>
   <link rel="stylesheet" href="assets/site.css?v=2">
-  <link rel="stylesheet" href="assets/home.css?v=1">
+  <link rel="stylesheet" href="assets/home.css?v=4">
   <script src="assets/sample.js?v=3"></script>
-  <script defer src="assets/home.js?v=1"></script>
+  <script defer src="assets/home.js?v=2"></script>
 </head>
 <body>
   <header class="site-header">
@@ -72,6 +72,7 @@
     </nav>
   </header>
 <main>
+<div class="home-intro">
 <section class="hero">
 <div class="pitch">
 <h1>Make <strong>Standard Notes</strong><br><span>your own.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M2 16Q119 -5 294 11Q302 13 295 16Q144 7 5 21Q0 21 2 16"/></svg></span></h1>
@@ -90,6 +91,29 @@
 <button aria-label="Coffee" aria-pressed="false" title="Coffee" data-id="coffee" data-palette="#231713 #120A08 #EAE0D5 #D4A373 #120B09" style="--one:#231713;--two:#D4A373"></button>
 <button aria-label="Lights Out" aria-pressed="false" title="Lights Out" data-id="lights-out" data-palette="#000000 #090909 #FFFFFF #9C9C9C #151515" style="--one:#000000;--two:#9C9C9C"></button></div></div><a id="themeLink" href="preview/standard-notes-obsidian-glass/" aria-live="polite">Obsidian Glass →</a></figcaption>
 </figure></section>
+<a class="faq-jump" href="#faq">Scroll for FAQ</a>
+</div>
+<section id="faq" tabindex="-1" class="home-faq" aria-labelledby="faq-heading">
+  <h2 id="faq-heading">Frequently asked questions</h2>
+  <div>
+    <details>
+      <summary>What is SN Themes?<span aria-hidden="true"></span></summary>
+      <p>SN Themes is a community project where you can <a href="spotlight/">browse themes for Standard Notes</a> or <a href="builder/">create your own</a>. You can preview themes on sample notes before installing them.</p>
+    </details>
+    <details>
+      <summary>Is SN Themes affiliated with Standard Notes?<span aria-hidden="true"></span></summary>
+      <p>No. SN Themes is an independent project. Neither Standard Notes Ltd nor Proton AG endorses the project.</p>
+    </details>
+    <details>
+      <summary>Is SN Themes free to use?<span aria-hidden="true"></span></summary>
+      <p>Yes. You can browse and preview themes, use the builder and export your designs for free.</p>
+    </details>
+    <details>
+      <summary>Do I need an account to use SN Themes?<span aria-hidden="true"></span></summary>
+      <p>No. You can browse and create themes without signing in. You’ll only need a GitHub account if you want to submit a theme to Spotlight.</p>
+    </details>
+  </div>
+</section>
 </main>
   <footer>
     <span>© Kieran Colfer<br>This community project is not affiliated with or endorsed by Standard Notes Ltd or Proton AG.</span>

@@ -1259,3 +1259,75 @@ html:has(:is(#theme-import, #theme-publish)[open]) { overflow: hidden; }
 @media (max-width: 420px) {
   #studio .workbar :is(#quick-import, #export, #publish) svg { display: none; }
 }
+
+.builder-support {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px 9px 18px;
+  margin: 0 0 20px;
+  background: linear-gradient(105deg, var(--paper) 45%, light-dark(#fff8e7, #2d2924));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 2px 6px #182d4908;
+}
+.builder-support p {
+  margin: 0 auto 0 0;
+  padding-right: 12px;
+  color: var(--sub);
+  font-size: 15px;
+  text-wrap: pretty;
+}
+.builder-support a, .builder-support button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  flex: none;
+  border-radius: 11px;
+}
+.builder-support a {
+  padding: 7px 14px;
+  gap: 8px;
+  background: #ffda61;
+  color: #352407;
+  box-shadow: inset 0 0 0 1px #6a46001a, 0 2px 4px #42260012;
+}
+.builder-support button {
+  width: 44px;
+  color: var(--sub);
+  background: transparent;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.builder-support svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.builder-support button:hover { color: var(--ink); background: var(--band); }
+.builder-support a:hover, .builder-support a:focus-visible { color: #211702; background: #ffce37; }
+.builder-support :is(a, button):focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.builder-support a:active { background: #f5bd2c; }
+.builder-support.minimised {
+  width: fit-content;
+  margin-left: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.builder-support.minimised a { width: 44px; padding: 0; }
+.builder-support.minimised a svg:last-child { display: none; }
+.builder-support.minimised button svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .builder-support button svg, .builder-support a svg:last-child { transition: transform .16s; }
+  .builder-support a:hover svg:last-child { transform: translate(1px,-1px); }
+}
+@media (max-width: 560px) {
+  .builder-support:not(.minimised) { flex-wrap: wrap; justify-content: center; padding: 12px 14px 10px; gap: 8px; }
+  .builder-support p { flex-basis: 100%; text-align: center; text-wrap: balance; padding: 0; }
+}

@@ -158,3 +158,49 @@ test("Home uses a static builder sample and each swatch opens the matching previ
     assert.equal(buttons.filter(b=>b["aria-pressed"]==="true").length,1);
   }
 });
+
+test("Homepage links to four accessible FAQ disclosures below the intro", () => {
+  const home = read("index.html");
+  const intro = home.indexOf('class="home-intro"');
+  const jump = home.indexOf('href="#faq"');
+  const faq = home.indexOf('id="faq"');
+  assert.ok(intro > 0 && intro < jump && jump < faq);
+  assert.equal(home.match(/id="faq"/g).length, 1);
+  const block = home.slice(faq, home.indexOf("</section>", faq));
+  assert.match(block, /tabindex="-1".*aria-labelledby="faq-heading"/);
+  assert.ok(block.includes('id="faq-heading"'));
+  const rows = [...block.matchAll(/<details>\s*<summary>([^<]+)<span aria-hidden="true"><\/span><\/summary>\s*<p>(.*?)<\/p>\s*<\/details>/gs)];
+  assert.equal(new Set(rows.map(row => row[1])).size, 4);
+  assert.ok(rows.every(row => row[2].trim()));
+  assert.match(block, /SN Themes is an independent project\./);
+  assert.ok(block.includes('href="spotlight/"') && block.includes('href="builder/"'));
+});
+
+test("A delayed error cannot hide a newer selection after rapid swatch taps", async () => {
+  const buttons = catalogue.slice(0,2).map(({id,name}) => ({
+    dataset:{id,palette:"a b c d"},title:name,setAttribute(){}
+  }));
+  const frame = {parentElement:{style:{setProperty(){}}}};
+  const error = {}, link = {};
+  const els = {"#sample-frame":frame,"#sample-error":error,"#themeLink":link};
+  const doc = {body:{}, head:{append(){}},createElement:()=>({}),documentElement:{style:{setProperty(){}}}};
+  const snapshot = {querySelectorAll:()=>[],querySelector:()=>({childNodes:[]})};
+  const app = {ownerDocument:doc,cloneNode:()=>snapshot,replaceWith(){}};
+  let failFirst;
+  const slow = new Promise((resolve,reject)=>{failFirst=reject});
+  let attempts = 0;
+  runInNewContext(read("assets/home.js"), {
+    document:{querySelector:key=>els[key],querySelectorAll:()=>buttons},
+    catalogue:async()=>catalogue, themeCSS:()=>++attempts===1?slow:"body{}",
+    matchMedia:()=>({addEventListener(){}}), mountSample:(frame,ready)=>ready(app)
+  });
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(attempts,1);
+  await buttons[1].onclick();
+  await buttons[0].onclick();
+  failFirst(Error("Late network failure"));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(frame.hidden,false);
+  assert.equal(error.hidden,true);
+  assert.equal(link.href,"preview/"+catalogue[0].id+"/");
+});
