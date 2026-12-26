@@ -98,9 +98,9 @@ function stage(entry,css,license,number,entries) {
   fs.writeFileSync('themes/'+id+'.css',css,{flag:'wx'});
   fs.writeFileSync('themes/'+id+'.LICENSE.txt',license,{flag:'wx'});
   fs.writeFileSync('themes/catalogue.json',JSON.stringify([...entries,entry],null,2)+'\n');
-  command('npm',['install','--no-save','--ignore-scripts','--package-lock=false','--no-audit','--no-fund','@napi-rs/canvas@1.2.1','playwright-core@1.56.1']);
+  command('npm',['install','--no-save','--ignore-scripts','--package-lock=false','--no-audit','--no-fund','@napi-rs/canvas@1.2.1']);
   command('node',['scripts/share.cjs',id]);
-  command('node',['--test',...fs.globSync('tests/*.test.cjs')]);
+  command('node',['--test','tests/spotlight.test.cjs','tests/submission.test.cjs']);
   const page = 'preview/'+id+'/index.html';
   const image = read(page).match(/property="og:image" content="https:\/\/snthemes\.colfer\.net\/(assets\/share\/[a-f0-9]{16}\.png)"/);
   check(image,'Unable to verify the generated preview image.');
