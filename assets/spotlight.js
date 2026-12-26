@@ -84,9 +84,34 @@ function show(kind) {
   count.textContent = n === 1 ? "1 theme" : n + " themes";
 }
 catalogue().then(entries => {
-  cards.append(...entries.map(card));
-  for (const button of filters) button.onclick = () => show(button.dataset.filter);
-  show("all");
+  const orders = document.querySelectorAll("[data-order]");
+  const alphabet = new Intl.Collator("en-GB", {sensitivity:"base", numeric:true});
+  let kind = "all";
+  let activeOrder;
+  const nodes = new Map();
+  function sort(order) {
+    if (activeOrder === order) return;
+    activeOrder = order;
+    // Submissions are appended to the catalogue. Keep that order intact.
+    const list = [...entries];
+    if (order === "alpha") list.sort((a,b) => alphabet.compare(a.name,b.name));
+    else list.reverse();
+    for (const button of orders) button.setAttribute("aria-pressed", String(button.dataset.order === order));
+    // Moving an iframe with insertBefore would reload its sample document.
+    if (nodes.size && cards.moveBefore) {
+      for (const item of list) cards.moveBefore(nodes.get(item.id), null);
+    } else {
+      cards.replaceChildren(...list.map(item => {
+        const node = card(item);
+        nodes.set(item.id, node);
+        return node;
+      }));
+    }
+    show(kind);
+  }
+  for (const button of filters) button.onclick = () => { kind = button.dataset.filter; show(kind); };
+  for (const button of orders) button.onclick = () => sort(button.dataset.order);
+  sort("latest");
 }).catch(() => {
   count.textContent = "Themes unavailable";
   document.getElementById("feedback").textContent = "The theme list could not load. Please refresh the page.";
