@@ -39,7 +39,7 @@ test("Spotlight is home and builder links work on both domain and project URLs",
     assert.doesNotMatch(page, /href="[^"]*\.html[?#"]?/);
     assert.match(page, /href="builder\/"/);
   }
-  assert.match(read("assets/spotlight.js"), /preview\/\?theme=/);
+  assert.ok(read("assets/spotlight.js").includes('"preview/" + item.id + "/"'));
   assert.match(read("spotlight.html"), /location\.replace/);
   for (const root of ["https://example.org/", "https://example.org/project/"]) {
     const base = new URL("../", new URL("preview/?theme=coffee", root));
@@ -83,5 +83,33 @@ test("Install offers the selected theme link and handles preview-only submission
     assert.equal(controls.input.value, item.install);
     await controls[".preview"].onclick();
     assert.equal(copied, item.install);
+  }
+});
+
+test("each shared page has a unique 1200 × 630 card in the original HTML", () => {
+  const origin = "https://snthemes.colfer.net/";
+  const seen = new Set();
+  for (const item of [null, null, ...catalogue]) {
+    const path = item ? "preview/" + item.id + "/" : seen.size ? "builder/" : "";
+    const html = read(path + "index.html");
+    const tags = Object.fromEntries([...html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)"/g)].map(m => [m[1],m[2]]));
+    assert.equal(tags["og:url"], origin + path);
+    assert.equal(tags["twitter:card"], "summary_large_image");
+    for (const key of ["title","description","image","image:alt"]) {
+      assert.ok(tags["og:"+key]);
+      assert.equal(tags["og:"+key],tags["twitter:"+key]);
+    }
+    if (item) {
+      assert.ok(html.includes('data-preview="' + item.id + '"'));
+      assert.ok(html.includes('<base href="../../">'));
+      assert.ok(tags["og:title"].startsWith(item.name.replaceAll("&", "&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;")));
+    }
+    const image = tags["og:image"];
+    assert.ok(image.startsWith(origin + "assets/share/"));
+    assert.ok(!seen.has(image));
+    seen.add(image);
+    const png = readFileSync(require.resolve("../" + image.slice(origin.length)));
+    assert.equal(png.toString("ascii",1,4),"PNG");
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630]);
   }
 });

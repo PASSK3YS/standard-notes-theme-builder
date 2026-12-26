@@ -27,3 +27,15 @@ The builder is in `builder/index.html` and `assets/builder.js`. The gallery is i
 Run `node --test tests/*.test.cjs` with Node.js 24. The optional browser check needs Playwright Core and the path to a Chromium executable in `CHROME_BIN`. To try a change locally, run `python3 -m http.server 8080` from the repository folder.
 
 GitHub Pages serves the root of `main`. Changes go live when they’re merged. For UI changes, please include a desktop and a mobile screenshot in your pull request.
+
+## Link previews
+
+When you add a theme or change its colours, name or credits, regenerate the share cards from the repository root with Node.js 24.
+
+```sh
+npm install --no-save --package-lock=false @napi-rs/canvas@1.2.1
+node scripts/share.cjs
+node --test tests/spotlight.test.cjs
+```
+
+Check the PNG in `assets/share/` against the live preview. The image uses the theme’s colour variables and sample notes. It won’t show every custom effect. Commit the new images and generated HTML together. The page at `preview/<id>/` is the link to share. Edit `preview/index.html` to change the shared template.

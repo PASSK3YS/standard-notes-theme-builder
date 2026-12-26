@@ -45,7 +45,7 @@ p{margin:12px 0}
 function card(item) {
   const article = element("article");
   article.dataset.kind = item.appearance;
-  const previewURL = "preview/?theme=" + item.id;
+  const previewURL = "preview/" + item.id + "/";
   const preview = link("", previewURL, "thumbnail");
   preview.setAttribute("aria-label", "Preview " + item.name);
   const frame = element("iframe");
