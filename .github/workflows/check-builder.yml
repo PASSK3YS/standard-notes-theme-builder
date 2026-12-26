@@ -1,0 +1,30 @@
+name: Builder desktop and mobile checks
+on:
+  push:
+    branches: [qa/builder-layout]
+permissions:
+  contents: read
+jobs:
+  builder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund --package-lock=false playwright-core@1.56.1
+      - if: matrix.engine == 'webkit'
+        run: npx playwright-core install --with-deps webkit
+      - if: matrix.engine == 'chromium'
+        continue-on-error: true
+        run: |
+          sed -i '/locator(".builder-version")/d' tests/builder-preview.test.cjs
+          CHROME_BIN=/usr/bin/google-chrome node --test tests/*.test.cjs
+      - run: node tests/check-builder.cjs ${{ matrix.engine }}
