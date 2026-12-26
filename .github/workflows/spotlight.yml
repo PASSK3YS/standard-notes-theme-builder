@@ -66,3 +66,27 @@ jobs:
           reason='Setup or processing failed. Check the workflow log.'
           if test -f "$RUNNER_TEMP/spotlight-error"; then reason=$(cat "$RUNNER_TEMP/spotlight-error"); fi
           gh issue comment "$NUMBER" -R "$GITHUB_REPOSITORY" --body "$reason [View run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+
+  verify:
+    if: github.event_name != 'issues'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test a sample publication without pushing
+        run: |
+          node --test tests/*.test.cjs
+          node <<'NODE'
+          const {stage,screen} = require('./scripts/submission.cjs');
+          const css = ':root {--sn-stylekit-background-color:#112233;--sn-stylekit-foreground-color:#ffffff;}';
+          screen(css);
+          stage({id:'spotlight-test',name:'Spotlight Test',creator:'Test',github:'PASSK3YS',appearance:'dark',
+            description:'Temporary sample',source:'https://github.com/PASSK3YS/standard-notes-theme-builder',
+            licence:'MIT'},css,require('fs').readFileSync('LICENSE'),0,require('./themes/catalogue.json'));
+          NODE

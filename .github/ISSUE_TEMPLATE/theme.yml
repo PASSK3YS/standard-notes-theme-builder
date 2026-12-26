@@ -12,7 +12,7 @@ body:
     id: creator
     attributes:
       label: Original creator
-      description: Enter the original creator’s display name and GitHub username.
+      description: Use the format Display Name (@username).
       placeholder: "Alex Smith (@alexsmith)"
     validations:
       required: true
@@ -43,7 +43,7 @@ body:
     id: css
     attributes:
       label: Link to the CSS file
-      description: A link to the file on GitHub is fine.
+      description: Link to the compiled .css file on GitHub in the same repository. SCSS source files cannot be previewed.
     validations:
       required: true
   - type: input

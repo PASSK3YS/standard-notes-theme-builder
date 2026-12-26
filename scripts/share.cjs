@@ -124,11 +124,13 @@ async function generate() {
     if(path) mkdirSync(path,{recursive:true});
     writeFileSync(path+'index.html',html);
   }
-  for (const [path,title,heading] of [['','SN Themes','Make Standard Notes your own.'],['spotlight/','SN Themes · Theme Spotlight','Theme Spotlight'],['builder/','Theme Builder · SN Themes','Theme Builder']]) {
+  const only = process.argv[2];
+  if (!only) for (const [path,title,heading] of [['','SN Themes','Make Standard Notes your own.'],['spotlight/','SN Themes · Theme Spotlight','Theme Spotlight'],['builder/','Theme Builder · SN Themes','Theme Builder']]) {
     const html = read(path+'index.html');
     page(path,html,title,html.match(/<meta name="description" content="([^"]+)"/)[1],heading);
   }
   for (const item of themes) {
+    if (only && item.id !== only) continue;
     if(!/^[a-z0-9][a-z0-9-]*$/.test(item.id)) throw Error('Invalid theme ID');
     const title = item.name+' · SN Themes';
     const description = 'By '+item.creator+' · '+item.description;

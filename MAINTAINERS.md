@@ -34,3 +34,15 @@ The script reads the site domain from `CNAME`. It needs the theme’s `--sn-styl
 2. Check the creator, source and licence on the Spotlight card. Open **Preview** and check the creator credit and sample notes. If there’s an install link, check that **Install** offers the correct link. Otherwise, the card should say **Preview only**.
 3. Link the pull request to the submission. GitHub Pages publishes from the root of `main`, so merging the pull request starts deployment.
 4. After deployment, open the theme from [Spotlight](https://snthemes.colfer.net/) and share its permanent preview link in the submission issue.
+
+## Review from GitHub Issues
+
+Keep Pages on main, root. The Spotlight submissions workflow creates missing labels on installation. Run it manually on main to restore missing labels. Only PASSK3YS can trigger decisions on issues labelled `theme submission`.
+
+- Add **changes requested** after leaving specific feedback. The issue stays open or reopens.
+- Add **rejected** to decline and close without publication.
+- Add **approved** after the source, permission, licence, install and visual checks above. This authorises a direct push to main. No pull request is needed for this route.
+
+Use the compiled GitHub CSS link and the repository's detected licence. The workflow accepts basic palette and typography rules and saves the repository licence alongside the stylesheet. Use the manual route for complex CSS or custom licences. The checks cannot verify ownership, visual quality or the behaviour of an external install link.
+
+The workflow tests before pushing, requests a Pages build and checks the public catalogue, stylesheet and preview before commenting and closing. If it fails, inspect the linked run, correct the problem and remove and reapply the decision label. If a commit already landed, retrying approval requests a rebuild without adding another entry. A concurrent push can require a retry. Removing a label does not roll back a published commit.
