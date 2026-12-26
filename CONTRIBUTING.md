@@ -14,7 +14,7 @@ The form opens a public issue. A maintainer checks the theme before adding it to
 2. Read the CSS before trying it. Check for remote requests, concealed controls, misleading overlays and dependencies on another stylesheet. The preview blocks remote resources. A theme installed in Standard Notes may behave differently.
 3. Import the stylesheet in the builder. Check the selected note, text contrast, editor menu and both preview sizes. Try the theme in Standard Notes with sample notes as well.
 4. Copy the reviewed CSS into `themes/` using a short lower-case filename such as `blue-hour.css`. Add an entry in [catalogue.json](themes/catalogue.json) using the filename without its extension as the ID. Use the original creator’s name and GitHub username. The source should point to the public GitHub repository. Omit `install` if there’s no hosted manifest.
-5. Run the tests, check both filters, then preview and download the theme from Spotlight. Link the pull request to the submission.
+5. Run the tests, check both filters, then open the Spotlight preview and check the install link if supplied. Link the pull request to the submission.
 
 ## Work on the site
 

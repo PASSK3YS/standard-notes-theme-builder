@@ -42,24 +42,12 @@ p{margin:12px 0}
 <p>Take the early train to Cork on Saturday.</p><div>☑ &nbsp;Book tickets<br>☐ &nbsp;Pack the camera<br>☐ &nbsp;Visit the market</div></article>
 </div></body></html>`;
 
-function element(tag, text, className) {
-  const node = document.createElement(tag);
-  if (text) node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
-function link(text, url, className) {
-  const node = element("a", text, className);
-  node.href = url;
-  return node;
-}
-
 function card(item) {
   const article = element("article");
   article.dataset.kind = item.appearance;
-  const previewURL = "builder/?theme=" + item.id;
+  const previewURL = "preview/?theme=" + item.id;
   const preview = link("", previewURL, "thumbnail");
-  preview.setAttribute("aria-label", "Preview " + item.name + " in the builder");
+  preview.setAttribute("aria-label", "Preview " + item.name);
   const frame = element("iframe");
   frame.setAttribute("sandbox", "allow-same-origin");
   frame.tabIndex = -1;
@@ -78,35 +66,11 @@ function card(item) {
   preview.append(frame);
   const title = element("div", "", "theme-title");
   title.append(element("h2", item.name), element("span", item.appearance, "badge"));
-  const author = element("div", "", "author");
-  author.append("By ", link(item.creator, "https://github.com/" + item.github));
-  if (item.experimental) author.append(" · Experimental");
   const actions = element("div", "", "card-actions");
-  const download = link("Download CSS", "themes/" + item.id + ".css", "download");
-  download.download = item.id + ".css";
-  actions.append(link("Preview", previewURL, "preview"), download);
+  actions.append(link("Preview", previewURL, "preview"), installButton(item));
   const meta = element("div", "", "meta");
   meta.append(link("Source ↗", item.source), element("span", item.licence));
-  const manual = element("input");
-  manual.readOnly = true;
-  manual.hidden = true;
-  manual.setAttribute("aria-label", "Install link for " + item.name);
-  if (item.install) {
-    const copy = element("button", "Copy install link");
-    copy.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(item.install);
-        copy.textContent = "Link copied";
-        setTimeout(() => { copy.textContent = "Copy install link"; }, 2200);
-      } catch {
-        manual.value = item.install;
-        manual.hidden = false;
-        manual.select();
-      }
-    };
-    meta.append(copy);
-  }
-  article.append(preview, title, author, element("p", item.description), actions, meta, manual);
+  article.append(preview, title, byline(item), element("p", item.description), actions, meta);
   return article;
 }
 

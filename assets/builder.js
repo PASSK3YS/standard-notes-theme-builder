@@ -223,8 +223,7 @@ function setupThemeImport(el, maxLength, parseProject, apply) {
 }
 
 async function initBuilder(app) {
-  const requested = new URLSearchParams(location.search).get("theme");
-  const draftKey = requested ? "sn-builder-v2:spotlight:" + requested : "sn-builder-v2:draft";
+  const draftKey = "sn-builder-v2:draft";
   const themes = [
     {
       // Standard Notes light defaults, mapped to the builder's editable colours.
@@ -1058,32 +1057,6 @@ async function initBuilder(app) {
         "Could not create the ZIP. Reload the builder over HTTPS and try again.";
     }
   };
-  let spotlight;
-  const banner = el("spotlight-note");
-  if (requested) {
-    const studio = el("studio");
-    studio.inert = true;
-    banner.hidden = false;
-    banner.textContent = "Opening the theme…";
-    try {
-      spotlight = (await catalogue()).find(entry => entry.id === requested);
-      const css = await themeCSS(spotlight);
-      if (!hasThemeRules(css)) throw Error("Invalid CSS");
-      state = { ...initial(spotlight.appearance === "light" ? "Porcelain" : "Dusk"),
-        name: spotlight.name, customCSS: css };
-      banner.textContent = spotlight.name + " by " + spotlight.creator +
-        " · Editing a separate copy. Choose CSS to edit the imported rules.";
-      panel("custom");
-    } catch {
-      banner.textContent = "This theme could not be opened. Check your connection or choose another theme.";
-    } finally {
-      studio.inert = false;
-    }
-    const back = document.createElement("a");
-    back.href = "./";
-    back.textContent = "Back to Spotlight";
-    banner.append(back);
-  }
   try {
     const saved = sessionStorage.getItem(draftKey);
     if (saved) state = parseProject(saved, true);

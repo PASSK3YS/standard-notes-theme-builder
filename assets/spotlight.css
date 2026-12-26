@@ -1,5 +1,5 @@
 .intro-row, .toolbar, .filters, .theme-title, .card-actions, .meta, .submit,
-.filters button, .card-actions a {
+.filters button, .card-actions :is(a,button) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -8,7 +8,7 @@
 .intro-row { margin: 31px 0 25px; flex-wrap: wrap; gap: 18px; }
 .intro-row p, .credit { margin: 7px 0 0; color: var(--sub); font-size: 17px; }
 main svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
-.submit, .card-actions a {
+.submit, .card-actions :is(a,button) {
   font-weight: 600;
   font-size: 15px;
   min-height: 42px;
@@ -56,7 +56,7 @@ main svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-w
 }
 .thumbnail iframe { width: 100%; height: 100%; opacity: 0; pointer-events: none; border: none; }
 .thumbnail iframe.ready { opacity: 1; }
-.thumbnail:hover, .download:hover { border-color: var(--link); }
+.thumbnail:hover, .install:hover { border-color: var(--link); }
 .theme-title { margin: 17px 0 2px; }
 .theme-title h2 { font-size: 22px; font-weight: 680; letter-spacing: -.55px; }
 .badge { font-size: 13px; font-weight: 600; border-radius: 7px; padding: 3px 10px; color: var(--sub); background: var(--band); text-transform: capitalize; }
@@ -64,8 +64,8 @@ article p { margin: 12px 0 20px; color: var(--sub); }
 .author a, .meta a, .meta button { text-decoration: none; color: var(--link); }
 main :is(.author a,.meta a,.meta button):hover { text-decoration: underline; }
 .card-actions { margin-top: auto; }
-.card-actions a { flex: 1; white-space: nowrap; padding-inline: 8px; }
-.download { border: 1px solid var(--line); color: var(--ink); }
+.card-actions :is(a,button) { flex: 1; white-space: nowrap; padding-inline: 8px; }
+.install { border: 1px solid var(--line); color: var(--ink); }
 .meta { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 9px; font-size: 14px; flex-wrap: wrap; }
 .meta button { margin-left: auto; min-height: 32px; }
 article input { width: 100%; background: var(--band); border: 1px solid var(--line); padding: 8px; color: var(--ink); border-radius: 8px; }
@@ -85,3 +85,36 @@ article input { width: 100%; background: var(--band); border: 1px solid var(--li
   .thumbnail { height: 192px; }
 }
 @media(max-width:370px){ .filters button { padding-inline: 7px; } .filters svg { display: none; } .meta { gap: 5px; font-size: 13px; } }
+
+.card-actions button { font-family: inherit; background: var(--paper); }
+.card-actions button.preview { background: var(--link); border: 0; }
+.install:disabled { opacity: .65; cursor: default; }
+.install-guide {
+  width: min(460px, 94vw);
+  border: 1px solid var(--line);
+  padding: clamp(16px, 4vw, 26px);
+  border-radius: 17px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.install-guide::backdrop { background: #0b142b80; }
+.install-guide h2 { margin: 0; overflow-wrap: anywhere; }
+.install-guide input { width: 100%; font: inherit; padding: 10px; background: var(--band); border: 1px solid var(--line); color: inherit; border-radius: 8px; }
+.install-guide ol { padding-inline-start: 22px; }
+.install-guide li { margin-block: 8px; }
+.install-guide .card-actions { flex-wrap: wrap; margin-top: 18px; }
+.showcase { min-height: 0; height: 100dvh; margin: 0; background: var(--page); padding: 0 clamp(10px, 2vw, 28px) 16px; display: flex; flex-direction: column; }
+.showcase header, #details { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+.showcase header { padding: 16px 0; }
+.showcase header > a { text-decoration: none; font-weight: 600; }
+.showcase header > a:hover { text-decoration: underline; }
+#details { flex: 1; min-width: 0; border-left: 1px solid var(--line); padding-left: 16px; overflow-wrap: anywhere; }
+#details h1 { font-size: 23px; letter-spacing: -.5px; margin: 0; line-height: 1.2; }
+.showcase .card-actions { margin: 0; min-width: 105px; }
+.showcase .install { background: var(--link); border: 0; color: var(--paper); }
+.showcase iframe { width: 100%; flex: 1; min-height: 330px; border: 0; border-radius: 10px; }
+@media(max-width:650px) {
+  .showcase header { padding: 10px 3px 14px; justify-content: space-between; }
+  #details { order: 3; flex-basis: 100%; border: 0; padding: 4px 0 0; gap: 4px 10px; }
+  #details h1 { font-size: 21px; }
+}

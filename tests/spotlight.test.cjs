@@ -20,8 +20,8 @@ test("reject invalid paths, broken credits and unsafe URLs", () => {
     assert.equal(valid({ ...catalogue[0], ...patch }), false);
   }
 });
-test("both pages have local assets and all inline scripts parse", () => {
-  for (const page of ["index.html", "builder/index.html"]) {
+test("all pages have local assets and all inline scripts parse", () => {
+  for (const page of ["index.html", "builder/index.html", "preview/index.html"]) {
     const html = read(page);
     for (const [,file] of html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)) assert.ok(read(file.split("?")[0]));
     for (const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(code);
@@ -39,10 +39,49 @@ test("Spotlight is home and builder links work on both domain and project URLs",
     assert.doesNotMatch(page, /href="[^"]*\.html[?#"]?/);
     assert.match(page, /href="builder\/"/);
   }
-  assert.match(read("assets/spotlight.js"), /builder\/\?theme=/);
+  assert.match(read("assets/spotlight.js"), /preview\/\?theme=/);
   assert.match(read("spotlight.html"), /location\.replace/);
   for (const root of ["https://example.org/", "https://example.org/project/"]) {
-    const base = new URL("../", new URL("builder/?theme=coffee", root));
+    const base = new URL("../", new URL("preview/?theme=coffee", root));
     assert.equal(new URL("themes/coffee.css", base).href, root + "themes/coffee.css");
+  }
+});
+
+test("Spotlight previews cannot open a theme in the editor", () => {
+  const page = read("preview/index.html");
+  assert.match(page, /sandbox="allow-same-origin"/);
+  assert.doesNotMatch(page, /builder\.js|custom-css|id="studio"/);
+  assert.doesNotMatch(read("assets/builder.js"), /themeCSS\(|catalogue\(/);
+  assert.doesNotMatch(read("assets/spotlight.js"), /Download CSS|builder\//);
+  for (const file of ["index.html", "builder/index.html"]) {
+    const script = read(file).match(/<script>([\s\S]*?)<\/script>/)[1];
+    const baseURI = "https://example.org/project/";
+    let target;
+    const location = { search: "?theme=coffee", hash: "", replace: url => target = new URL(url, baseURI) };
+    runInNewContext(script, { location, document: { baseURI }, URL, URLSearchParams });
+    assert.equal(target.href, baseURI + "preview/?theme=coffee");
+  }
+});
+
+test("Install offers the selected theme link and handles preview-only submissions", async () => {
+  const controls = {};
+  const document = {
+    createElement: () => ({
+      setAttribute() {}, showModal() {}, focus() {},
+      querySelector(key) { return controls[key] ??= document.createElement(); },
+    }),
+    body: { append() {} }
+  };
+  let copied;
+  const navigator = { clipboard: { writeText: text => copied = text } };
+  const install = runInNewContext(read("assets/install.js") + "\ninstallButton", { document, navigator });
+  assert.equal(install({}).disabled, true);
+  for (const item of catalogue.filter(t => t.install)) {
+    const button = install(item);
+    assert.equal(button.textContent, "Install");
+    button.onclick();
+    assert.equal(controls.input.value, item.install);
+    await controls[".preview"].onclick();
+    assert.equal(copied, item.install);
   }
 });
