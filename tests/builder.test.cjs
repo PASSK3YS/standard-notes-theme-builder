@@ -99,3 +99,14 @@ test("Support collapses and restores, including when storage is unavailable", ()
   ui.button.click();
   assert.equal(ui.desc.hidden,false);
 });
+
+test("bug reports open a prefilled GitHub issue independently of the coffee panel", () => {
+  const html = readFileSync(require.resolve("../builder/index.html"), "utf8");
+  const report = html.match(/<p class="builder-bug-report">([\s\S]*?)<\/p>/);
+  assert.ok(report && report.index > html.lastIndexOf("</aside>"));
+  assert.match(report[1], /target="_blank" rel="noopener noreferrer"/);
+  const url = new URL(report[1].match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&"));
+  assert.equal(url.origin + url.pathname, "https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new");
+  assert.match(url.searchParams.get("title"), /Theme Builder/);
+  assert.match(url.searchParams.get("body"), /Steps to reproduce[\s\S]*Browser and device/);
+});
