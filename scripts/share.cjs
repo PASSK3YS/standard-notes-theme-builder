@@ -43,6 +43,8 @@ function palette(item) {
   function colour(key, fallback) {
     let value = vars.get('--sn-stylekit-' + key + '-color');
     for (let i=0; i<12 && value?.startsWith('var('); i++) value = vars.get(value.slice(4,-1).split(',')[0].trim());
+    // Expand #rgb before computing the card's three-channel gradient.
+    if (value && /^#[a-f0-9]{3}$/i.test(value)) return value.replace(/[a-f0-9]/gi, digit => digit + digit);
     if (value && /^#[a-f0-9]{6}$/i.test(value)) return value;
     if (fallback) return fallback;
     throw Error(item.id + ': check the card colour for ' + key);
