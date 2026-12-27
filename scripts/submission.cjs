@@ -219,6 +219,11 @@ async function run() {
         try { styles.push(await download(url,262144)); }
         catch { throw new ReviewError('Check the CSS link for layer '+(styles.length+1)+'.'); }
       }
+      // Keep the reviewed paths so future checks never need to trust an edited issue.
+      const relative=url=>url.slice(('https://raw.githubusercontent.com/'+slug+'/').length);
+      entry.upstream={css:relative(path)};
+      if (layerPaths.length) entry.upstream.layers=Object.fromEntries(
+        entry.layers.map((layer,i)=>[layer.id,relative(layerPaths[i])]));
       stage(entry,css,licence.bytes,number,entries,styles);
     }
     confirm();
@@ -269,7 +274,7 @@ async function run() {
   }
   throw Error('Timed out waiting for Pages');
 }
-module.exports={parse,screen,current,stage,stageListing,resolveLicence};
+module.exports={repo,api,command,publishFiles,parse,screen,current,stage,stageListing,resolveLicence};
 if (require.main===module) run().catch(error=>{
   const path=env.RUNNER_TEMP+'/spotlight-error';
   if (!fs.existsSync(path)) {

@@ -1,0 +1,53 @@
+name: Update checks
+on:
+  push:
+    branches: [check/weekly-updates]
+permissions:
+  contents: read
+  issues: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --ignore-scripts --package-lock=false --no-audit --no-fund @napi-rs/canvas@1.2.1 @asamuzakjp/css-color@4.1.0 playwright-core@1.55.0
+      - run: |
+          node scripts/share.cjs
+          node --test tests/*.test.cjs
+      - name: Check actual sources without posting or publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/updates.cjs dry-run
+      - name: Desktop and mobile submission dialog
+        if: always()
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory _site >/dev/null 2>&1 &
+          export CHROME_BIN=$(command -v google-chrome)
+          node <<'NODE'
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const b=await require('playwright-core').chromium.launch({executablePath:process.env.CHROME_BIN});
+            try {
+              for(const [width,height] of [[1440,900],[768,900],[390,844],[320,568]]) {
+                const page=await b.newPage({viewport:{width,height},isMobile:width<760,hasTouch:width<760});
+                await page.goto('http://127.0.0.1:8080/directory/');
+                await page.locator('.submit').click();
+                const dialog=page.locator('#submit-options');
+                assert.equal(await dialog.locator('a').count(),3);
+                const link=dialog.getByText('Request a theme update',{exact:false});
+                await link.scrollIntoViewIfNeeded();
+                assert.ok(await link.isVisible());
+                assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().width<=innerWidth));
+                await dialog.locator('button').click();
+                console.log(width+'px passed');
+              }
+            } finally {await b.close()}
+          })()
+          NODE
+          node --test tests/layers.test.cjs

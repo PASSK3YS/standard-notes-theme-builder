@@ -1,0 +1,25 @@
+name: Request a theme update
+description: Ask for a review of changes to an existing Theme Directory entry.
+title: "Update request: "
+labels: ["theme update request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for an existing theme. The checker compares the files already linked to its directory entry. A maintainer must approve any changes before publication.
+        For a moved file, new layer, install link or listing-only theme, explain the change below for manual review. This issue is public.
+  - type: input
+    id: theme
+    attributes:
+      label: Theme URL
+      description: Paste the SN Themes preview URL or the original GitHub repository URL.
+      placeholder: https://snthemes.colfer.net/preview/example/
+    validations:
+      required: true
+  - type: textarea
+    id: changes
+    attributes:
+      label: What changed?
+      description: Include a public link to the release or commit if available.
+    validations:
+      required: true

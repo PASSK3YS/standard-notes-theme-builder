@@ -1,5 +1,11 @@
 # Contributing
 
+## Request a theme update
+
+Choose **Submit a theme → Request a theme update** in the Theme Directory or [open the update form](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=update.yml). Paste the preview or repository URL and describe what changed. Include any new file paths, layers or installation links.
+
+We check hosted themes weekly. Use a GitHub branch link for the compiled CSS so future changes can be detected. A maintainer must approve updates before the preview changes. Listing-only entries are reviewed manually.
+
 ## Suggest a theme without a licence
 
 Choose **Submit a theme → Listing only** in the Theme Directory or [open the listing form](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=listing.yml). Use the theme name as the issue title. Credit the original creator, select Light or Dark, write your own description and link the public repository. Leave out CSS, screenshots and install links. After review the card links to GitHub and shows **No licence specified**. There is no hosted preview or direct installation.
