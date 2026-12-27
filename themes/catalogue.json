@@ -94,5 +94,17 @@
     "install": "https://cdn.jsdelivr.net/gh/dracula/standard-notes@master/ext.json",
     "licence": "AGPL-3.0",
     "submission": 1
+  },
+  {
+    "id": "overcast",
+    "name": "Overcast",
+    "creator": "Matthew Nienow",
+    "github": "nienow",
+    "appearance": "light",
+    "description": "A depressing gray theme for Standard Notes.",
+    "source": "https://github.com/nienow/sn-theme-overcast",
+    "install": "https://nienow.github.io/sn-theme-overcast/ext.json",
+    "licence": "MIT",
+    "submission": 2
   }
 ]
