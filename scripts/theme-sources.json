@@ -1,0 +1,49 @@
+{
+  "standard-blue": {
+    "css": "main/src/main.css"
+  },
+  "lights-out": {
+    "css": "main/src/main.css"
+  },
+  "coffee": {
+    "css": "main/src/main.css"
+  },
+  "standard-blue-dark": {
+    "css": "main/src/main.css"
+  },
+  "dark-mint-theme": {
+    "css": "main/src/main.css"
+  },
+  "standard-notes-terminal": {
+    "css": "main/src/main.css"
+  },
+  "standard-notes-obsidian-glass": {
+    "css": "main/src/main.css"
+  },
+  "dracula": {
+    "css": "master/dist/dist.css"
+  },
+  "overcast": {
+    "css": "main/src/theme.css"
+  },
+  "cypherpunk": {
+    "css": "main/src/cypherpunk.css",
+    "layers": {
+      "rain": "main/src/rain.css",
+      "scanlines": "main/src/scanlines.css"
+    },
+    "adapted": {
+      "rain": "5b924f4567bd3d374446d28b4521b87649123105",
+      "scanlines": "80bd694ea9f44dc19a56ecea3b7fb652aba5e85c"
+    }
+  },
+  "slate": {
+    "css": "main/dist/standard-notes.css"
+  },
+  "dark-green": {
+    "css": "main/dark-green.css"
+  },
+  "paper": {
+    "css": "main/main.css"
+  }
+}

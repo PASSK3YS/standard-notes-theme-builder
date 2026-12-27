@@ -30,6 +30,17 @@ Check the entry against [the catalogue loader](assets/catalogue.js). One invalid
 - Include a short `description`, set `appearance` to `light` or `dark` and use the licence name for `licence`. Check the licence link in the issue.
 - Set `source` to the public repository URL, such as `https://github.com/username/theme`. Use the maintainer’s public HTTPS manifest link for themes and layers. Custom domains and extensionless paths are allowed. The bot checks the URL format only. Confirm the exact link in the upstream installation instructions and verify it returns a Standard Notes manifest before approving. Omit it for preview-only listings.
 
+## Review theme updates
+
+**Theme updates** runs on Mondays at 09:17 UTC. Run it from Actions on main for an extra check. A request through **Submit a theme → Request a theme update** also checks the matching hosted theme. The scanner can open issues but cannot push changes.
+
+1. Open the bot’s **theme update** issue. Compare the local and upstream files, review the CSS and licence, and test the preview as for a new submission. Check the original request for any other changes.
+2. Only PASSK3YS can apply `approved` to the bot’s review issue to publish compatible CSS changes. Applying it to a request does nothing. The bot checks the snapshot and approval again before pushing, then verifies the published files. If files changed, run the checker again and review the new issue.
+3. Close a review to decline that snapshot. The checker reuses earlier reviews, including closed ones. Reopen an earlier review and reapply approval if needed. Close any related request once resolved.
+4. Review licence changes, missing or renamed files, adapted layers and CSS outside the automated checks manually. Keep all notices and adaptations. Use a reviewed pull request for those changes, new layers, metadata, installation links and listing-only entries. If a check fails, see the Actions log for the affected theme.
+
+New approved submissions store the submitted GitHub ref and CSS path under `upstream.css`, with optional `upstream.layers` keyed by layer ID. Use a branch for ongoing updates. A pinned tag or commit stays pinned. For manually added themes, record the same paths in `scripts/theme-sources.json`. Its `adapted` map records the reviewed upstream Git blob ID of each locally modified layer. Update it only after reviewing and applying changes. The checker never downloads installation packages.
+
 ## Link previews
 
 GitHub Actions builds the published site in `_site/` from a clean directory on each deployment. Commit only source changes. The generator builds a page at `preview/<id>/` and one PNG with a stable filename and a content-based version query per theme, plus the homepage, Directory and builder cards. It copies the public files and excludes the repository's scripts, tests and old share directory.

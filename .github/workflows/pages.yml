@@ -29,7 +29,7 @@ jobs:
       - name: Generate previews and validate the public site
         run: |
           node scripts/share.cjs
-          node --test tests/spotlight.test.cjs tests/submission.test.cjs
+          node --test tests/spotlight.test.cjs tests/submission.test.cjs tests/updates.test.cjs
           test -x "$(command -v google-chrome)"
           CHROME_BIN=$(command -v google-chrome) node --test tests/layers.test.cjs
           git diff --exit-code
