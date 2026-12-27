@@ -47,3 +47,34 @@ test('require the checked permission from the current GitHub form',()=>{
   for(const invalid of [body.replace('[x]','[ ]'),body.replace(label,'Unrelated text')])
     assert.throws(()=>parse({...issue,body:invalid}),/Confirm permission/);
 });
+
+const {screenStyles}=require('../scripts/theme-css.cjs');
+const base=':root {--sn-stylekit-background-color:#111;--sn-stylekit-foreground-color:#afa;}';
+test('accept decorative styles and check declarations inside conditional blocks',()=>{
+  const advanced=base+'\n@supports (caret-shape: block) { :where(input) {caret-shape:block;} }\n'+
+    'label:has(> input[type="checkbox"]) > div {outline:1px solid #aff; text-shadow:0 0 4px green;}';
+  screen(advanced);
+  assert.throws(()=>screen(advanced+'\n@media print {\nbutton {display:none;}}'),/Blocked at CSS line 5: display/);
+  assert.throws(()=>screen(base+'\n/* note\n*/\nbody{animation:fade 1s}'),/Manual review required at CSS line 4: Unsupported property animation/);
+  assert.throws(()=>screen(base+'\n@keyframes rain{}'),/Manual review required.*@keyframes/);
+  assert.throws(()=>screen(base+'\n@media print {a{color:red}'),/Incomplete CSS block/);
+  assert.throws(()=>screen('@media print{'+base+'}'),/unconditional/);
+});
+test('keep print colours out of the card, including nested rules and later screen overrides',()=>{
+  const print='@MEDIA print { :root { --sn-stylekit-background-color:white; } @supports (color: red) {p {color:black}} }';
+  const later=':root{--accent:#abc}';
+  screen(base+print+later);
+  assert.equal(screenStyles(base+print+later),base+later);
+  assert.equal(screenStyles(base+print+print),base);
+});
+test('accept a static path icon only and reject external resources',()=>{
+  const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M1 1L2 2' fill='none' stroke='#aaa'/></svg>";
+  const icon=s=>base+'\n.tick {background-image:url("data:image/svg+xml,'+encodeURIComponent(s)+'");}';
+  screen(icon(svg));
+  for(const s of [svg.replace('path','image'),svg.replace('fill','onload'),svg.replace('none','url(other)'),'<svg/>'])
+    assert.throws(()=>screen(icon(s)),/Manual review required.*SVG/);
+  for(const rule of ['a{background-image:url(https://example.org/a)}','a{--icon:url(other)}',
+    'a{background:image-set("other" 1x)}','@supports (color: red){a{background:url(other)}}',
+    'a{position:fixed}', 'a{opacity:0}', 'a{pointer-events:none}', 'a{visibility:hidden}'])
+    assert.throws(()=>screen(base+rule));
+});

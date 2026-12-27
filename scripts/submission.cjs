@@ -7,7 +7,7 @@ const repo = 'PASSK3YS/standard-notes-theme-builder';
 const decisions = ['approved','changes requested','rejected'];
 const read = path => fs.readFileSync(path,'utf8');
 const valid = runInNewContext(read('assets/catalogue.js')+'\nvalidEntry');
-class ReviewError extends Error {}
+const {screen,ReviewError}=require('./theme-css.cjs');
 function check(ok, reason) {
   if (!ok) throw new ReviewError(reason);
 }
@@ -48,25 +48,6 @@ function parse(issue) {
   }
   check(valid({...entry,licence:'pending'}),'Check the name (up to 64 characters), creator, appearance and description.');
   return {entry,path,slug};
-}
-function screen(css) {
-  check(css.trim() && css.length<=65536,'Use a non-empty stylesheet up to 65,536 characters.');
-  const clean = css.replace(/\/\*[\s\S]*?\*\//g,'');
-  check(!/[\\@<>\x00-\x08\x0b\x0c\x0e-\x1f]|\/\*|\*\//.test(clean) &&
-    !/(?:url|image(?:-set)?|expression|paint|element|src|cross-fade|attr|behavior)\s*\(/i.test(clean),
-    'Remove external resources, escapes, at-rules or unsupported functions.');
-  check(/--sn-stylekit-foreground-color\s*:/.test(clean) && /--sn-stylekit-background-color\s*:/.test(clean),
-    'Include the StyleKit foreground and background colours.');
-  let end = 0;
-  for (const block of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    check(block.index===end && block[1].trim(),'Use flat CSS rules.');
-    end = block.index+block[0].length;
-    for (const rule of block[2].split(';').filter(x=>x.trim())) {
-      check(/^\s*(?:--[\w-]+|(?:background-|border-|outline-|caret-)?color|background|font-family|font-size|font-weight|line-height|border-radius|box-shadow)\s*:\s*[^:;{}]+$/i.test(rule),
-        'Automatic review supports palette, colour and basic typography rules. Other CSS requires manual review.');
-    }
-  }
-  check(end && !clean.slice(end).trim(),'Use complete, flat CSS rules.');
 }
 function current(event,issue) {
   return event.sender.id===54213179 && event.repository.full_name===repo &&
@@ -174,8 +155,14 @@ async function run() {
 module.exports={parse,screen,current,stage};
 if (require.main===module) run().catch(error=>{
   const path=env.RUNNER_TEMP+'/spotlight-error';
-  if (!fs.existsSync(path)) fs.writeFileSync(path,(error instanceof ReviewError?error.message:
-    'Could not complete the review. Check the source, licence, card colours, tests and branch permissions.')+' Review the issue and remove and reapply the decision label to retry.');
+  if (!fs.existsSync(path)) {
+    const reason=error instanceof ReviewError ? error.message :
+      'Could not complete the review. Check the source, licence, card colours, tests and branch permissions.';
+    const next=reason.startsWith('Manual review required') ?
+      ' Publication paused. A maintainer can inspect the stylesheet and follow the [manual review steps](https://github.com/'+repo+'/blob/main/MAINTAINERS.md).' :
+      ' Review the issue and remove and reapply the decision label to retry.';
+    fs.writeFileSync(path,reason+next);
+  }
   console.error(error.message);
   process.exitCode=1;
 });

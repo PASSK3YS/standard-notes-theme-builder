@@ -37,9 +37,10 @@ const origin = 'https://' + read('CNAME').trim() + '/';
 const escape = s => s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 if (!GlobalFonts.registerFromPath('assets/fonts/AtkinsonHyperlegibleNext[wght].ttf', 'Atkinson')) throw Error('Missing font');
 
+const {screenStyles}=require('./theme-css.cjs');
 function palette(item) {
   const css = read('themes/' + item.id + '.css').replace(/\/\*[\s\S]*?\*\//g,'');
-  const vars = new Map([...css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)].map(m => [m[1],m[2].trim()]));
+  const vars = new Map([...screenStyles(css).matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)].map(m => [m[1],m[2].trim()]));
   function colour(key, fallback) {
     let value = vars.get('--sn-stylekit-' + key + '-color');
     for (let i=0; i<12 && value?.startsWith('var('); i++) value = vars.get(value.slice(4,-1).split(',')[0].trim());
