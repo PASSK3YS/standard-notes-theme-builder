@@ -309,6 +309,7 @@ async function initBuilder(app) {
   const initial = (preset) => ({
     version: 1,
     themeVersion: "1.0.0",
+    contrastTarget: "4.5",
     name: "My theme",
     customCSS: "",
     layers: {},
@@ -381,6 +382,7 @@ async function initBuilder(app) {
       version: 1,
       themeVersion,
       name: data.name,
+      contrastTarget: data.contrastTarget === "7" ? "7" : "4.5",
       preset: data.preset === "Blank (default)" ? "Blank" : data.preset,
       layers: builderLayers.parse(data.layers),
       customCSS: data.customCSS ?? "",
@@ -539,6 +541,7 @@ async function initBuilder(app) {
     picker.oninput = () => change({ [key]: picker.value }, key);
     hex.oninput = () => {
       if (!hex.validity.valid) {
+        savedThemes.incomplete();
         message.textContent =
           "Enter six hex digits for " + label.toLowerCase() + ".";
         return;
@@ -663,7 +666,7 @@ async function initBuilder(app) {
       "Improve " + count + (count === 1 ? " text colour" : " text colours");
     el("improve").onclick = () => change(patch);
   }
-  target.onchange = updateContrast;
+  target.onchange = () => change({ contrastTarget: target.value });
   el("pair-link").onclick = () => {
     const tab = document.querySelector('[data-panel="access"]');
     tab.click();
@@ -773,6 +776,7 @@ async function initBuilder(app) {
     }
     el("undo").disabled = !undo.length;
     el("redo").disabled = !redo.length;
+    target.value = state.contrastTarget;
     updateContrast();
     showPreview();
     if (custom.value !== state.customCSS) custom.value = state.customCSS;

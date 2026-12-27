@@ -17,7 +17,7 @@
   <script src="assets/sample.js?v=3"></script>
   <script src="assets/theme.js?v=2"></script>
   <link rel="stylesheet" href="assets/site.css?v=2">
-  <link rel="stylesheet" href="assets/builder.css?v=14">
+  <link rel="stylesheet" href="assets/builder.css?v=15">
 
 </head>
 <body>
@@ -75,9 +75,10 @@
       Saved themes <span id="saved-count">0</span>
     </button>
   </div>
+  <div id="save-feedback" aria-hidden="true" hidden></div>
   <dialog id="saved-themes" class="save-sheet" aria-labelledby="saved-heading">
     <header><h2 id="saved-heading">Saved themes</h2><button type="button" id="close-saved" aria-label="Close saved themes" autofocus>×</button></header>
-    <p>When enabled, auto-save keeps your latest draft. Save a copy to keep a version you can return to.</p>
+    <p>Auto-save updates your working draft. The count shows only copies you save here. Editing a copy leaves the original unchanged.</p>
     <form id="save-copy-form">
       <label for="copy-name">Save current design</label>
       <input type="text" id="copy-name" maxlength="64" placeholder="Theme name" required autocomplete="off">
@@ -281,8 +282,8 @@
 <script src="assets/fflate.js"></script>
 <script src="assets/palettes.js?v=1"></script>
 <script src="assets/layers.js?v=1"></script>
-<script src="assets/saved-themes.js?v=1"></script>
-<script src="assets/builder.js?v=13"></script>
+<script src="assets/saved-themes.js?v=2"></script>
+<script src="assets/builder.js?v=14"></script>
 <script>
 mountSample(document.getElementById("snKC"), initBuilder);
 </script>

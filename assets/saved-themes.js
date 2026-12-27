@@ -77,14 +77,35 @@ function setupSavedThemes(el, parse, current, open, valid) {
   const auto=el("auto-save"), panel=el("saved-themes"), form=el("save-copy-form");
   const note=el("shelf-note"), list=el("saved-list"), name=el("copy-name");
   const status=el("save-status"), count=el("saved-count");
-  let conflict=false;
+  const feedback=el("save-feedback");
+  const clock=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  let conflict=false, dismiss;
+  function flash(text, error=false) {
+    clearTimeout(dismiss);
+    if (feedback.textContent!==text) feedback.textContent=text;
+    feedback.classList.toggle("problem",error);
+    feedback.hidden=false;
+    dismiss=setTimeout(()=>{ feedback.hidden=true; }, error ? 4500 : 1800);
+  }
+  function saved() {
+    const time=clock.format(new Date());
+    say("Draft saved at "+time);
+    flash("✓ Draft saved");
+  }
+  function incomplete() {
+    if (!auto.checked || conflict) return;
+    say("Incomplete colour · Not saved",true);
+  }
   function say(text, error=false) {
+    feedback.hidden=true;
+    if (status.textContent===text) return;
     status.textContent=text;
     status.classList.toggle("problem",error);
     el("draft-info").textContent=text+" Export project for a backup.";
   }
   function failed() {
     say("Couldn’t save. Export your project.",true);
+    flash("Couldn’t save. Export your project.",true);
     note.textContent="Browser storage is full or unavailable. Export your project to keep a copy.";
   }
   function refresh() {
@@ -177,17 +198,22 @@ function setupSavedThemes(el, parse, current, open, valid) {
     } catch { failed(); }
   };
   function changed() {
-    if(conflict) return;
+    if(conflict) {
+      flash("Auto-save paused. Another tab changed the draft.",true);
+      return;
+    }
     try {
       auto.checked=shelf.write(current());
-      say(auto.checked?"Saved on this device":"Auto-save off · Unsaved edits");
+      if (auto.checked) saved();
+      else say("Auto-save off · Unsaved edits");
     } catch { failed(); }
   }
   auto.onchange=()=>{
     try {
       conflict=false;
       shelf.toggle(auto.checked,current());
-      say(auto.checked?"Saved on this device":"Auto-save off · Draft removed");
+      if (auto.checked) saved();
+      else say("Auto-save off · Draft removed");
       refresh();
     } catch {
       try { auto.checked=shelf.enabled(); } catch { auto.checked=false; }
@@ -200,7 +226,8 @@ function setupSavedThemes(el, parse, current, open, valid) {
       auto.checked=shelf.enabled();
       if (!auto.checked || e.key===null || e.key===shelf.draftKey || e.key===shelf.scope+"off") {
         conflict=auto.checked;
-        say(conflict?"Draft changed in another tab. Save a copy or reload.":"Auto-save off",conflict);
+        say(conflict?"Auto-save paused. Draft changed in another tab. Save a copy or reload.":"Auto-save off",conflict);
+        if (conflict) flash("Auto-save paused. Check the other tab.",true);
       }
       refresh();
     } catch { failed(); }
@@ -219,6 +246,6 @@ function setupSavedThemes(el, parse, current, open, valid) {
       try { refresh(); } catch { count.textContent="–"; }
     }
   }
-  return {restore,changed};
+  return {restore,changed,incomplete};
 }
 if(typeof module!=="undefined") module.exports=themeShelf;

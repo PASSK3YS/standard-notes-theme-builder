@@ -254,3 +254,58 @@ test('local copies, draft restoration and deletion on desktop and touch screens'
     await page.close();
   }
 });
+
+test('editing confirms the draft in view and restores each setting on reload', {skip:!process.env.CHROME_BIN},async t=>{
+  const {browser,origin}=await serveSite(t);
+  for (const width of [1440,390,320]) {
+    const phone=width<500;
+    const page=await browser.newPage({viewport:{width,height:800},isMobile:phone,hasTouch:phone});
+    page.setDefaultTimeout(8000);
+    const press=s=>phone?page.tap(s):page.click(s);
+    const panel=id=>press('[data-panel="'+id+'"]');
+    const hex='input[aria-label="Accent hex value"]';
+    const feedback=page.locator('#save-feedback');
+    async function confirmed() {
+      assert.match(await page.textContent('#save-status'),/Draft saved at/);
+      assert.equal(await feedback.innerText(),'✓ Draft saved');
+      assert.ok(await feedback.evaluate(n=>{
+        const r=n.getBoundingClientRect();
+        return r.height>0 && r.top>=0 && r.bottom<=innerHeight+1 && r.left>=0 && r.right<=innerWidth+1;
+      }),'Visible confirmation at '+width);
+    }
+    await page.goto(origin+'/builder/');
+    await page.fill(hex,'#123abc');
+    await confirmed();
+    await page.fill(hex,'#123');
+    assert.ok(await feedback.isHidden());
+    await page.fill(hex,'#123abc');
+    await panel('type');
+    await page.press('#size','ArrowRight');
+    await confirmed();
+    await panel('access');
+    await page.selectOption('#target','7');
+    await confirmed();
+    await panel('layers');
+    await press('[aria-controls="layer-grid"]');
+    await confirmed();
+    await panel('custom');
+    await page.fill('#custom-css','body { color: teal; }');
+    await confirmed();
+    await panel('project');
+    await page.fill('#theme-name','New design');
+    await page.fill('#theme-version','1.2.3');
+    await confirmed();
+    await page.reload();
+    assert.match(await page.textContent('#save-status'),/Draft restored/);
+    for(const [selector,value] of [[hex,'#123abc'],['#size','15'],['#target','7'],['#custom-css','body { color: teal; }'],['#theme-name','New design'],['#theme-version','1.2.3']])
+      assert.equal(await page.inputValue(selector),value,selector);
+    assert.equal(await page.getAttribute('[aria-controls="layer-grid"]','aria-pressed'),'true');
+    assert.equal(await page.textContent('#saved-count'),'0');
+    await press('.save-toggle');
+    await page.fill(hex,'#abcdef');
+    assert.ok(await feedback.isHidden());
+    assert.match(await page.textContent('#save-status'),/Unsaved edits/);
+    console.log('Draft feedback and reload passed at',width);
+    await page.close();
+  }
+});
