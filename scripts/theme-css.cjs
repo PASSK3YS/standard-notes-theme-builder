@@ -40,7 +40,7 @@ function screen(css,{layer=false}={}) {
     if (/url\s*\(/i.test(value)) fail(at,'External or unsupported URL in '+key+'.');
     if (/[:@>]/.test(value)) fail(at,'Unsupported value for '+key+'.',true);
     for (const [,fn] of value.matchAll(/(?<![\w-])([\w-]+)\s*\(/g)) {
-      if (!/^(var|rgba?|hsla?|hwb|oklch|oklab|lab|lch|color-mix|calc|clamp|min|max|(?:repeating-)?(?:linear|radial|conic)-gradient)$/i.test(fn))
+      if (!/^(var|rgba?|hsla?|hwb|oklch|oklab|lab|lch|color|color-mix|calc|clamp|min|max|(?:repeating-)?(?:linear|radial|conic)-gradient)$/i.test(fn))
         fail(at,'Unsupported function '+fn+'() in '+key+'.',true);
     }
     if (/^(display|visibility|position|pointer-events|z-index|content|transform|clip-path)$/.test(key))
@@ -81,7 +81,7 @@ function screen(css,{layer=false}={}) {
   if (groups.length || inRule || clean.slice(start).trim()) fail(start,'Incomplete CSS block.');
   if (layer && !hasDeclarations) throw new ReviewError('Include CSS rules for the layer.');
   if (!layer && (!colours.has('--sn-stylekit-foreground-color') || !colours.has('--sn-stylekit-background-color')))
-    throw new ReviewError('Include unconditional StyleKit foreground and background colours.');
+    throw new ReviewError('Include unconditional StyleKit foreground and background colours. Define both `--sn-stylekit-foreground-color` and `--sn-stylekit-background-color` outside conditional rules.');
 }
 
 // Keep the normal palette even if print overrides contain nested selectors.

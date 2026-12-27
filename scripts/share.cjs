@@ -37,33 +37,9 @@ const origin = 'https://' + read('CNAME').trim() + '/';
 const escape = s => s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 if (!GlobalFonts.registerFromPath('assets/fonts/AtkinsonHyperlegibleNext[wght].ttf', 'Atkinson')) throw Error('Missing font');
 
-const {screenStyles}=require('./theme-css.cjs');
+const {palette:parsePalette}=require('./colour.cjs');
 function palette(item) {
-  const css = read('themes/' + item.id + '.css').replace(/\/\*[\s\S]*?\*\//g,'');
-  const vars = new Map([...screenStyles(css).matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)].map(m => [m[1],m[2].trim()]));
-  function colour(key, fallback) {
-    let value = vars.get('--sn-stylekit-' + (key.startsWith('accessory-') ? key : key + '-color'));
-    for (let i=0; i<12 && value?.startsWith('var('); i++) value = vars.get(value.slice(4,-1).split(',')[0].trim());
-    // Expand #rgb before computing the card's three-channel gradient.
-    if (value && /^#[a-f0-9]{3}$/i.test(value)) return value.replace(/[a-f0-9]/gi, digit => digit + digit);
-    if (value && /^#[a-f0-9]{6}$/i.test(value)) return value;
-    if (fallback !== undefined) return fallback;
-    throw Error(item.id + ': check the card colour for ' + key);
-  }
-  const fg = colour('foreground'), bg = colour('background');
-  // Use only resolved hex values from the reviewed stylesheet for swatches.
-  const swatches = [];
-  for (const [label,key] of [['Background','background'],['Sidebar','secondary-background'],
-      ['Border','border'],['Text','foreground'],['Accent','info'],['Tag tint','accessory-tint-color-4'],
-      ['Warning','warning'],['Success','success'],['Selected','contrast-background'],
-      ['Editor','editor-background'],['Danger','danger'],['Subtle','neutral']]) {
-    const value = colour(key, '').toUpperCase();
-    if (value && !swatches.some(s => s.value === value)) swatches.push({label,value});
-    if (swatches.length === 6) break;
-  }
-  return {bg, fg, swatches, side:colour('secondary-background',bg), accent:colour('info',fg),
-    line:colour('border',fg+'33'), selected:colour('contrast-background',bg),
-    editor:colour('editor-background',bg), ink:colour('editor-foreground',fg)};
+  return parsePalette(read('themes/'+item.id+'.css'),item.id);
 }
 
 // The homepage shows only built-in examples. Use the same computed colours as the builder.
@@ -152,8 +128,9 @@ function card(logo, title, item, builder) {
   const p = palette(item || themes.find(t => t.id === 'standard-blue'));
   const base = [16,23,36];
   const tint = (item ? p.accent : '#368bec').slice(1).match(/../g).map(hex=>parseInt(hex,16));
+  const opacity = (tint[3] ?? 255)/255;
   for (let x=0; x<1200; x++) {
-    const rgb = base.map((v,i)=>Math.round(v+(tint[i]-v)*0.4*x/1200));
+    const rgb = base.map((v,i)=>Math.round(v+(tint[i]-v)*opacity*0.4*x/1200));
     c.fillStyle = 'rgb('+rgb.join(',')+')';
     c.fillRect(x,0,1,630);
   }
@@ -326,4 +303,12 @@ async function generate() {
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
     urls.map(url=>'  <url><loc>'+escape(url)+'</loc></url>').join('\n')+'\n</urlset>\n');
 }
-generate();
+generate().catch(error=>{
+  // Only controlled diagnostics may be displayed in a public issue.
+  if (process.env.SN_REVIEW==='1' && process.env.RUNNER_TEMP &&
+      error instanceof require('./theme-css.cjs').ReviewError) {
+    writeFileSync(resolve(process.env.RUNNER_TEMP,'spotlight-error'),
+      error.message+' Once corrected, remove and reapply the approval label to retry.');
+  }
+  throw error;
+});

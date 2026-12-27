@@ -300,7 +300,7 @@ test("each dedicated preview has a palette, source, licence and no appearance sw
     assert.ok(page.includes('Licence · '+item.licence));
     const path=page.match(/href="([^"]+)"[^>]*>Licence · /)[1];
     if (path.startsWith('themes/')) assert.ok(read(path).trim().length>0);
-    const chips=[...page.matchAll(/data-hex="(#[A-F0-9]{6})"/g)].map(m=>m[1]);
+    const chips=[...page.matchAll(/data-hex="(#[A-F0-9]{6}(?:[A-F0-9]{2})?)"/g)].map(m=>m[1]);
     assert.ok(chips.length>=1 && chips.length<=6);
     assert.equal(chips.length,new Set(chips).size);
     assert.doesNotMatch(page,/class="mode"|<select/);
