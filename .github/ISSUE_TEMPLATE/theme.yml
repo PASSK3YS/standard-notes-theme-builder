@@ -43,7 +43,10 @@ body:
     id: css
     attributes:
       label: Link to the CSS file
-      description: Link to the compiled .css file on GitHub in the same repository. SCSS source files cannot be previewed.
+      description: |
+        Link to a compiled .css file in the repository above. GitHub, raw GitHub and jsDelivr links are accepted.
+        For jsDelivr, include the branch, tag or commit, for example https://cdn.jsdelivr.net/gh/username/theme@main/theme.css
+        SCSS source files cannot be previewed.
     validations:
       required: true
   - type: input
@@ -64,11 +67,11 @@ body:
       label: Optional layers
       description: |
         Add one layer per line (up to six). Use the same repository and licence as the theme.
-        Enter the layer name, a link to its compiled CSS file and its own install link, separated by |.
+        Enter the layer name, a GitHub, raw GitHub or jsDelivr link to its own compiled CSS file and a unique install link, separated by |.
         The same install link rules apply to layers. Omit the last part for preview only. Leave this field blank if there are no layers.
       placeholder: |
         Soft glow | https://github.com/username/theme/blob/main/glow.css | https://example.org/glow/ext.json
-        Paper texture | https://github.com/username/theme/blob/main/paper.css
+        Paper texture | https://cdn.jsdelivr.net/gh/username/theme@main/paper.css
   - type: checkboxes
     id: permission
     attributes:

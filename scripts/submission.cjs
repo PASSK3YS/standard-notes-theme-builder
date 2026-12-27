@@ -13,6 +13,20 @@ function check(ok, reason) {
 }
 const {validListing}=require('./listings.cjs');
 const listingFile='themes/listings.json';
+// Resolve every supported link to the same reviewed GitHub source before
+// comparing layers, downloading CSS or recording paths for future updates.
+function cssSource(link, slug, field) {
+  const raw='https://raw.githubusercontent.com/'+slug+'/';
+  const blob='https://github.com/'+slug+'/blob/';
+  const cdn='https://cdn.jsdelivr.net/gh/'+slug+'@';
+  const prefix=[raw,blob,cdn].find(p=>link.startsWith(p));
+  check(prefix,field+': link to a CSS file in '+slug+' using GitHub, raw GitHub or jsDelivr (https://cdn.jsdelivr.net/gh/'+slug+'@branch/theme.css).');
+  const path=link.slice(prefix.length);
+  check(/^[\w.-]+\/[\w./-]+\.css$/i.test(path) &&
+    path.split('/').every(part=>part && part!=='.' && part!=='..'),
+    field+': use a branch, tag or commit followed by the path to a compiled .css file. Remove query strings and fragments. SCSS source files cannot be previewed.');
+  return raw+path;
+}
 function parse(issue) {
   const parts = issue.body.replaceAll('\r','').trim().split(/^### /m);
   const fields = ['Original creator','Appearance','Description','Public GitHub repository',
@@ -51,10 +65,8 @@ function parse(issue) {
     check(validListing(entry),'Check the theme name, creator, appearance, description and GitHub repository.');
     return {entry,slug,listingOnly:true};
   }
-  const path = file.replace('https://github.com/'+slug+'/blob/','https://raw.githubusercontent.com/'+slug+'/');
+  const path = cssSource(file,slug,'Theme CSS');
   const prefix = 'https://raw.githubusercontent.com/'+slug+'/';
-  check(path.startsWith(prefix) && /^[\w.-]+\/[\w./-]+\.css$/i.test(path.slice(prefix.length)) &&
-    !path.split('/').includes('..'),'Link to compiled .css in the submitted GitHub repository. For Dracula use dist/dist.css, not src/main.scss.');
   check(licence.startsWith(entry.source+'/blob/') || licence.startsWith(entry.source+'?tab=') ||
     licence.startsWith(prefix),'Link to the licence in the same repository.');
   if (install && install !== '_No response_') {
@@ -66,18 +78,23 @@ function parse(issue) {
   if (layers && layers !== '_No response_') {
     const rows=layers.split('\n').map(s=>s.trim()).filter(Boolean);
     check(rows.length<=6,'Submit up to six optional layers.');
+    const installs=new Set([entry.install]);
     entry.layers=rows.map((row,i)=>{
       const fields=row.split('|').map(x=>x.trim());
       const [name,sourceURL,manifest]=fields;
       check(fields.length>=2 && fields.length<=3 && name && sourceURL,
         'Layer '+(i+1)+': enter name | CSS link | optional install link.');
-      const url=sourceURL.replace('https://github.com/'+slug+'/blob/',prefix);
-      check(url.startsWith(prefix) && /^[\w.-]+\/[\w./-]+\.css$/i.test(url.slice(prefix.length)) &&
-        !url.split('/').includes('..') && !url.split('/').includes('.') && url!==path && !layerPaths.includes(url),
-        'Layer '+(i+1)+': use a separate compiled CSS file in the same GitHub repository.');
+      const field='Layer '+(i+1);
+      const url=cssSource(sourceURL,slug,field+' CSS');
+      check(url!==path && !layerPaths.includes(url),field+': choose a different CSS file for each layer and the base theme.');
+      if (manifest) {
+        check(validInstallLink(manifest),field+': use a public HTTPS install link or leave it blank for preview only.');
+        check(!installs.has(manifest),
+          field+': this install link is already in use. Give each version its own install link or leave this one blank.');
+      }
       layerPaths.push(url);
       const layer={id:'layer-'+(i+1),name};
-      if (manifest) layer.install=manifest;
+      if (manifest) { installs.add(manifest); layer.install=manifest; }
       return layer;
     });
     check(valid({...entry,licence:'pending'}),'Use unique layer names (up to 48 characters) and distinct public HTTPS manifest links (.json or extensionless).');

@@ -188,3 +188,31 @@ test('invalid required colours produce actionable, safe review errors',()=>{
   }
   assert.throws(()=>palette(':root{--sn-stylekit-foreground-color:white;--sn-stylekit-background-color:var(--missing)}','sample'),/background-color.*--missing/);
 });
+test('jsDelivr theme and layer branches resolve to the reviewed repository',()=>{
+  const light='https://cdn.jsdelivr.net/gh/alex/theme@main/ext.light.json';
+  const dark=light.replace('light','dark');
+  const request=withLayers('Dark | https://cdn.jsdelivr.net/gh/alex/theme@dark/theme.dark.css | '+dark);
+  request.body=request.body.replace('https://github.com/alex/theme/blob/main/theme.css',
+    'https://cdn.jsdelivr.net/gh/alex/theme@light/theme.light.css').replace('_No response_',light);
+  const {path,layerPaths,entry}=parse(request);
+  assert.equal(path,'https://raw.githubusercontent.com/alex/theme/light/theme.light.css');
+  assert.deepEqual(layerPaths,['https://raw.githubusercontent.com/alex/theme/dark/theme.dark.css']);
+  assert.equal(entry.install,light);
+  assert.equal(entry.layers[0].install,dark);
+  assert.throws(()=>parse({...request,body:request.body.replace(light,dark)}),/Layer 1: this install link/);
+});
+test('reject ambiguous sources and compare equivalent CSS links across providers',()=>{
+  const cdn='https://cdn.jsdelivr.net/gh/alex/theme@';
+  const base='https://github.com/alex/theme/blob/main/theme.css';
+  const theme=url=>parse({...issue,body:issue.body.replace(base,url)});
+  assert.equal(theme(cdn+'v1.2.0/dist/style.css').path,'https://raw.githubusercontent.com/alex/theme/v1.2.0/dist/style.css');
+  for(const url of [cdn+'main/foo.scss',cdn+'main/../a.css',cdn+'main/./a.css',cdn+'main//a.css',
+    cdn+'main/a.css?x',cdn+'main/a.css#x',cdn+'main/%2e%2e/a.css',cdn+'./a.css',
+    cdn.replace('alex','other')+'main/a.css',cdn.replace('theme@','theme/')+'a.css',
+    cdn.replace('.net/','.net.example/')+'main/a.css']){
+    assert.throws(()=>theme(url),/Theme CSS:/);
+    assert.throws(()=>parse(withLayers('Layer | '+url)),/Layer 1 CSS:/);
+  }
+  assert.throws(()=>parse(withLayers('Copy | '+cdn+'main/theme.css')),/different CSS/);
+  assert.throws(()=>parse(withLayers(glow+'\nCopy | '+cdn+'main/glow.css')),/different CSS/);
+});
