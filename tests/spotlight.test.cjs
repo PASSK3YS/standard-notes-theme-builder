@@ -275,3 +275,11 @@ test("layers toggle independently in stable order on desktop and phone, with ret
     await lines.onclick(); assert.deepEqual(styles.map(s=>s.textContent),["",""]);
   }
 });
+
+test('catalogue accepts extensionless HTTPS install links for base and layers',()=>{
+  const install='https://themes.example.org/p/AbC123';
+  const item={...catalogue[0],install,layers:[{id:'paper',name:'Paper',install:install+'-paper'}]};
+  assert.ok(valid(item));
+  assert.ok(!valid({...item,install:install+'-paper'}));
+  assert.ok(!valid({...item,install:'https://themes.example.org/index.html'}));
+});

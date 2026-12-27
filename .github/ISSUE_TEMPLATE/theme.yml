@@ -57,7 +57,7 @@ body:
     id: install
     attributes:
       label: Install link (optional)
-      description: Paste the public HTTPS link to your ext.json file. Without this link, visitors can preview the theme but won’t see an active Install button.
+      description: Paste the maintainer’s public HTTPS install link for Standard Notes. Custom domains and links without a .json ending are supported. Use the direct manifest link, not a download page. Leave blank for preview only.
   - type: textarea
     id: layers
     attributes:
@@ -65,7 +65,7 @@ body:
       description: |
         Add one layer per line (up to six). Use the same repository and licence as the theme.
         Enter the layer name, a link to its compiled CSS file and its own install link, separated by |.
-        Omit the last part for preview only. Leave this field blank if there are no layers.
+        The same install link rules apply to layers. Omit the last part for preview only. Leave this field blank if there are no layers.
       placeholder: |
         Soft glow | https://github.com/username/theme/blob/main/glow.css | https://example.org/glow/ext.json
         Paper texture | https://github.com/username/theme/blob/main/paper.css

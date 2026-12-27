@@ -105,3 +105,18 @@ test('layers need no base palette but still require independent CSS review',()=>
   assert.throws(()=>stage(entry,base,'MIT',4,[],[style]),/layer stylesheets/);
   assert.throws(()=>screen('@keyframes rain {from {opacity:1}}',{layer:true}),/Manual review/);
 });
+
+test('custom domains and extensionless manifest paths work for themes and layers',()=>{
+  const url='https://blog.yuggoth.space/p/QElhOTJ7gH';
+  const submission=withLayers(grain+' | '+url+'-extra');
+  const {entry}=parse({...submission,body:submission.body.replace('_No response_',url)});
+  assert.equal(entry.install,url);
+  assert.equal(entry.layers[0].install,url+'-extra');
+  for(const bad of ['http://example.org/p/theme','https://user@example.org/foo',
+    'https://localhost/foo','https://127.0.0.1/p','https://example.org/../theme',
+    'https://example.org/','https://example.org/file.zip','https://example.org/theme.html',
+    'https://example.org/foo#bar','https://example.org/foo bar','https://example.org/foo\nextra']){
+    assert.throws(()=>parse({...issue,body:issue.body.replace('_No response_',bad)}),/HTTPS/);
+    assert.throws(()=>parse(withLayers(grain+' | '+bad)));
+  }
+});

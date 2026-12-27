@@ -6,7 +6,7 @@ const env = process.env;
 const repo = 'PASSK3YS/standard-notes-theme-builder';
 const decisions = ['approved','changes requested','rejected'];
 const read = path => fs.readFileSync(path,'utf8');
-const valid = runInNewContext(read('assets/catalogue.js')+'\nvalidEntry');
+const {validEntry:valid,validInstallLink} = runInNewContext(read('assets/catalogue.js')+'\n({validEntry,validInstallLink})');
 const {screen,ReviewError}=require('./theme-css.cjs');
 function check(ok, reason) {
   if (!ok) throw new ReviewError(reason);
@@ -47,7 +47,7 @@ function parse(issue) {
   check(licence.startsWith(entry.source+'/blob/') || licence.startsWith(entry.source+'?tab=') ||
     licence.startsWith(prefix),'Link to the licence in the same repository.');
   if (install && install !== '_No response_') {
-    check(/^https:\/\/[a-z\d.-]+\/[\w./@+-]+\.json$/i.test(install),'Supply a public HTTPS manifest URL ending in .json or leave it blank.');
+    check(validInstallLink(install),'Use the maintainer’s public HTTPS install link (.json or extensionless), or leave it blank for preview only.');
     entry.install = install;
   }
   check(valid({...entry,licence:'pending'}),'Check the name (up to 64 characters), creator, appearance and description.');
@@ -69,7 +69,7 @@ function parse(issue) {
       if (manifest) layer.install=manifest;
       return layer;
     });
-    check(valid({...entry,licence:'pending'}),'Use unique layer names (up to 48 characters) and distinct HTTPS .json install links.');
+    check(valid({...entry,licence:'pending'}),'Use unique layer names (up to 48 characters) and distinct public HTTPS manifest links (.json or extensionless).');
   }
   return {entry,path,slug,layerPaths};
 }

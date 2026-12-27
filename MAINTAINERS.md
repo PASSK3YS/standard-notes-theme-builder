@@ -22,7 +22,7 @@ Check the entry against [the catalogue loader](assets/catalogue.js). One invalid
 - Use a unique `id` starting with a lower-case letter or digit. Use only lower-case letters, digits and hyphens. The CSS must be non-empty and no longer than 65,536 characters as measured by JavaScript.
 - Set `name` to the issue title (up to 64 characters), `creator` to the original creator’s display name and `github` to their username without the @ sign.
 - Include a short `description`, set `appearance` to `light` or `dark` and use the licence name for `licence`. Check the licence link in the issue.
-- Set `source` to the public repository URL, such as `https://github.com/username/theme`. Use a public HTTPS URL ending in `.json` for `install`. Omit it for preview-only listings.
+- Set `source` to the public repository URL, such as `https://github.com/username/theme`. Use the maintainer’s public HTTPS manifest link for themes and layers. Custom domains and extensionless paths are allowed. The bot checks the URL format only. Confirm the exact link in the upstream installation instructions and verify it returns a Standard Notes manifest before approving. Omit it for preview-only listings.
 
 ## Link previews
 

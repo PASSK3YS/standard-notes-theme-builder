@@ -1,3 +1,18 @@
+// Check the public link format only. Reviewers verify the manifest and
+// package before approval. Never fetch submitted install URLs for previews.
+function validInstallLink(value) {
+  if (typeof value !== "string" || value.length > 2048 ||
+      !/^https:\/\/[a-z0-9.-]+\/[\w./@+~-]+(?:\?[\w.@+~=&%-]+)?$/i.test(value) ||
+      /%(?![a-f0-9]{2})/i.test(value)) return false;
+  const [host, ...parts] = value.slice(8).split("?")[0].toLowerCase().split("/");
+  if (host.length > 253 || !/\.[a-z]{2,63}$/.test(host) ||
+      /\.(localhost|local|internal|invalid)$/.test(host) ||
+      !host.split(".").every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) return false;
+  if (!parts[0] || parts.some(part => part === "." || part === "..")) return false;
+  const last = parts.filter(Boolean).pop();
+  return !last.includes(".") || last.endsWith(".json");
+}
+
 // Only reviewed local files can be loaded, even if a visitor changes the URL.
 function validLayers(item) {
   if (item.layers === undefined) return true;
@@ -12,7 +27,7 @@ function validLayers(item) {
     ids.add(layer.id);
     names.add(name);
     if (layer.install === undefined) return true;
-    if (typeof layer.install !== "string" || !/^https:\/\/[a-z\d.-]+\/[\w./@+-]+\.json$/i.test(layer.install) ||
+    if (!validInstallLink(layer.install) ||
         links.has(layer.install)) return false;
     links.add(layer.install);
     return true;
@@ -26,11 +41,11 @@ function validEntry(item) {
       typeof value === "string" && value.trim().length > 0) &&
     item.name.length <= 64 && /^[a-z0-9-]+$/i.test(item.github) &&
     /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(item.source) &&
-    (!item.install || /^https:\/\/[^\s]+\/[^\s]*\.json$/.test(item.install));
+    (item.install === undefined || validInstallLink(item.install));
 }
 
 async function catalogue() {
-  const response = await fetch("themes/catalogue.json?v=4");
+  const response = await fetch("themes/catalogue.json?v=5");
   if (!response.ok) throw Error("Catalogue unavailable");
   const entries = await response.json();
   if (!entries.every(validEntry)) throw Error("Invalid theme information");
