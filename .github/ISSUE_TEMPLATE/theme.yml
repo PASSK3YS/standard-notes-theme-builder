@@ -62,6 +62,7 @@ body:
     id: permission
     attributes:
       label: Permission
+      description: SN Themes hosts the theme’s stylesheet and any compiled CSS in its public repository for previews.
       options:
-        - label: I have permission to share this theme and allow SN Themes to host its CSS in the public repository for previews under the linked licence.
+        - label: I confirm that the linked licence allows me to share this theme as described above.
           required: true
