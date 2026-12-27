@@ -53,6 +53,87 @@ function palette(item) {
     editor:colour('editor-background',bg), ink:colour('editor-foreground',fg)};
 }
 
+// The homepage shows only built-in examples. Use the same computed colours as the builder.
+const homePresets = ['Dusk','Porcelain','Bramble','Linen','Lagoon'];
+function homeCard() {
+  const { Path2D } = require('@napi-rs/canvas');
+  const { palette } = require('node:vm').runInNewContext(read('assets/palettes.js')+'\nbuilderPalettes');
+  const canvas = createCanvas(1200,630), c = canvas.getContext('2d');
+  const box = (x,y,w,h,colour,r=0) => {
+    c.beginPath(); c.roundRect(x,y,w,h,r); c.fillStyle=colour; c.fill();
+  };
+  function label(str,x,y,size,ink,weight=500) {
+    c.font=weight+' '+size+'px Atkinson'; c.fillStyle=ink; c.fillText(str,x,y);
+  }
+  box(0,0,1200,630,'white');
+  const blue='#086dd6', first='Make Standard Notes ', last='your own.';
+  c.letterSpacing='-3px';
+  let size=86;
+  do { c.font='700 '+size--+'px Atkinson'; } while (c.measureText(first+last).width>1080);
+  const start=(1200-c.measureText(first+last).width)/2;
+  const split=start+c.measureText(first).width;
+  c.fillStyle='#181818'; c.fillText(first,start,97);
+  c.fillStyle=blue; c.fillText(last,split,97);
+  c.save(); c.translate(split,107); c.scale(c.measureText(last).width/300,1);
+  c.fill(new Path2D('M2 16Q119 -5 294 11Q302 13 295 16Q144 7 5 21Q0 21 2 16'));
+  c.restore(); c.letterSpacing='0px';
+  const icons=[
+    'M5 3h15v18H5zM3 7h4M3 12h4M3 17h4','M2 6V4h7l2 2h11v14H2z',
+    'm12 2 3 7 7 .5-5.5 5 2 7-6.5-4-6.5 4 2-7-5.5-5L9 9Z',
+    'M2 4h20v4H2zM4 8v13h16V8M10 12h4','M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7',
+    'M3 3h9l10 10-9 9L3 12zM8 8h.5'
+  ].map(d=>new Path2D(d));
+  c.lineJoin='round'; c.lineCap='round';
+  function search(x,y,w,str,p) {
+    box(x,y,w,32,p.line,16); box(x+1,y+1,w-2,30,p.bg,15);
+    c.strokeStyle=p.muted; c.lineWidth=1.6; c.beginPath();
+    c.arc(x+15,y+15,5,0,Math.PI*2); c.moveTo(x+19,y+19); c.lineTo(x+23,y+23); c.stroke();
+    label(str,x+30,y+21,15,p.muted);
+  }
+  homePresets.forEach((name,i)=>{
+    const p=palette(name), front=i===homePresets.length-1;
+    const side=front?153:134;
+    c.save(); c.translate(22+i*128,210-i*13);
+    c.shadowColor='#10152445'; c.shadowBlur=18; c.shadowOffsetX=-3;
+    box(0,0,648,510,p.line,20); c.shadowColor='transparent';
+    c.beginPath(); c.roundRect(1,1,646,508,19); c.clip();
+    box(0,0,648,510,p.bg); box(0,0,side,510,p.side);
+    search(8,22,side-16,'Search tags',p);
+    label('Views',14,86,18,p.fg,700);
+    box(7,97,side-14,35,p.sel,6);
+    ['Notes','Files','Starred','Archived','Trash','Untagged','Travel','Projects','Personal'].forEach((str,j)=>{
+      const y=120+j*34+(j>=6?50:0);
+      c.save(); c.translate(14,y-14); c.scale(.74,.74);
+      c.strokeStyle=j===0?p.tone:j===2?p.warning:p.fg; c.lineWidth=2;
+      c.stroke(icons[Math.min(j,5)]); c.restore();
+      label(str,front?39:36,y,front?16:15,p.fg,j===0?700:500);
+      if(j<6) label(String([7,0,2,0,0,1][j]),side-23,y,14,p.muted);
+    });
+    box(13,310,side-26,1,p.line); label('Favourites',14,341,18,p.fg,700);
+    if(front) {
+      box(side,0,1,510,p.line); box(360,0,1,510,p.line);
+      label('Notes',169,60,26,p.fg,700);
+      box(315,32,31,31,p.tone,16); box(323,46,15,3,p.bg); box(329,40,3,15,p.bg);
+      search(166,78,181,'Search notes',p);
+      box(154,127,206,80,p.sel); box(154,127,4,80,p.tone);
+      ['Weekend in Cork','Website ideas','Reading list'].forEach((str,j)=>{
+        label(str,170,159+j*80,19,p.fg,700);
+        label(['Travel · Today','Projects · Yesterday','Personal · 14 Dec'][j],170,186+j*80,16,p.muted);
+        box(170,206+j*80,176,1,p.line);
+      });
+      label('Weekend in Cork',380,96,28,p.fg,700);
+      label('#  Travel',381,129,19,p.tone,700);
+      ['Take the early train and leave','the afternoon free for a walk','along the river.'].forEach((s,j)=>label(s,381,171+j*27,18,p.body));
+      ['Book train tickets','Coffee on MacCurtain Street','Visit the English Market'].forEach((s,j)=>{
+        box(382,258+j*34,16,16,p.body,3); box(384,260+j*34,12,12,p.bg,2);
+        label(s,408,272+j*34,17,p.body);
+      });
+    }
+    c.restore();
+  });
+  return canvas.toBuffer('image/png');
+}
+
 function card(logo, title, item, builder) {
   const canvas = createCanvas(1200,630), c = canvas.getContext('2d');
   const p = palette(item || themes.find(t => t.id === 'standard-blue'));
@@ -162,10 +243,11 @@ async function generate() {
   function page(path,html,title,description,heading,item) {
     const url = origin+path;
     urls.push(url);
-    const png = card(logo,heading,item,path==='builder/');
+    const png = path === "" ? homeCard() : card(logo,heading,item,path==='builder/');
     const file = 'assets/share/'+(existingCards[path] || digest(path))+'.png';
     writeFileSync(file,png);
-    const alt = item ? item.name+' by '+item.creator+' shown on sample notes in a '+item.appearance+' theme.' : heading+' · SN Themes';
+    const alt = path === "" ? heading+" Five overlapping previews in "+homePresets.join(", ")+"."
+      : item ? item.name+' by '+item.creator+' shown on sample notes in a '+item.appearance+' theme.' : heading+' · SN Themes';
     const tags = {'og:site_name':'SN Themes','og:type':'website','og:url':url,'og:image:type':'image/png',
       'og:image:width':'1200','og:image:height':'630','twitter:card':'summary_large_image'};
     for (const prefix of ['og:', 'twitter:']) {
