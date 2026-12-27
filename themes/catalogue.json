@@ -155,5 +155,17 @@
     "install": "https://cdn.jsdelivr.net/gh/lelandsanders/SN-theme-dark-green@main/ext.json",
     "licence": "MIT",
     "submission": 6
+  },
+  {
+    "id": "paper",
+    "name": "Paper",
+    "creator": "Katrin Scharnowski",
+    "github": "scharnkn",
+    "appearance": "light",
+    "description": "A simple light theme for Standard Notes inspired by paper notebooks and highlighter pens.",
+    "source": "https://github.com/scharnkn/sn-theme-paper",
+    "install": "https://scharnkn.github.io/sn-theme-paper/ext.json",
+    "licence": "MIT",
+    "submission": 7
   }
 ]
