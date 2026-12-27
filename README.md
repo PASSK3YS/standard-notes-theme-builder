@@ -1,5 +1,7 @@
 # SN Themes
 
+![preview](https://raw.githubusercontent.com/PASSK3YS/standard-notes-theme-builder/refs/heads/main/sn-themes-preview.png)
+
 I originally made this for [my docs site](https://docs.colfer.net/). I wanted to see what a theme would look like on a few notes without having to package and install it every time I changed a colour.
 
 I’ve given the builder its own home so other people can share their themes and help improve it.
