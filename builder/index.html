@@ -17,7 +17,7 @@
   <script src="assets/sample.js?v=3"></script>
   <script src="assets/theme.js?v=2"></script>
   <link rel="stylesheet" href="assets/site.css?v=2">
-  <link rel="stylesheet" href="assets/builder.css?v=11">
+  <link rel="stylesheet" href="assets/builder.css?v=12">
 
 </head>
 <body>
@@ -105,9 +105,11 @@
         <button data-panel="colours" aria-pressed="true">Colours</button>
         <button data-panel="type" aria-pressed="false">Type</button>
         <button data-panel="access" aria-pressed="false">Contrast</button>
+        <button data-panel="layers" aria-pressed="false">Layers</button>
         <button data-panel="custom" aria-pressed="false">CSS</button>
         <button data-panel="project" aria-pressed="false">Files</button>
       </div>
+      <p id="layer-warning" role="status" hidden>Check your custom layer in Layers before exporting.</p>
       <div role="status" id="studio-message"></div>
       <section id="colours">
         <div class="edit">
@@ -144,6 +146,12 @@
         <button id="improve" class="primary" hidden>Improve text colours</button>
         <p id="fix-info" hidden>Adjusts shared text colours across their backgrounds. Undo reverses the changes.</p>
         <div id="audit"></div>
+      </section>
+      <section id="layers" hidden>
+        <h2>Optional layers</h2>
+        <p>Switch on effects to include them in your theme. Download any active layer as a separate CSS file.</p>
+        <div id="layer-options"></div>
+        <p>Check effects in Standard Notes before sharing. Contrast checks cover the palette only.</p>
       </section>
       <section id="custom" hidden>
         <label for="custom-css">Custom CSS</label>
@@ -248,7 +256,8 @@
 </div>
 <script src="assets/fflate.js"></script>
 <script src="assets/palettes.js?v=1"></script>
-<script src="assets/builder.js?v=11"></script>
+<script src="assets/layers.js?v=1"></script>
+<script src="assets/builder.js?v=12"></script>
 <script>
 mountSample(document.getElementById("snKC"), initBuilder);
 </script>

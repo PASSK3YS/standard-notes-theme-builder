@@ -25,11 +25,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm install --no-save --ignore-scripts --package-lock=false --no-audit --no-fund @napi-rs/canvas@1.2.1
+      - run: npm install --no-save --ignore-scripts --package-lock=false --no-audit --no-fund @napi-rs/canvas@1.2.1 playwright-core@1.55.0
       - name: Generate previews and validate the public site
         run: |
           node scripts/share.cjs
           node --test tests/spotlight.test.cjs tests/submission.test.cjs
+          CHROME_BIN=$(command -v google-chrome) node --test tests/layers.test.cjs
           git diff --exit-code
       - uses: actions/upload-pages-artifact@v4
         with:

@@ -283,7 +283,7 @@ async function initBuilder(app) {
   }
   function panel(name) {
     expandPreview(false);
-    stage.classList.toggle("editing-css", name === "custom");
+    stage.classList.toggle("editing-css", name === "custom" || name === "layers");
     for (const tab of panels) {
       const active = name === tab.dataset.panel;
       tab.setAttribute("aria-pressed", String(active));
@@ -312,6 +312,7 @@ async function initBuilder(app) {
     themeVersion: "1.0.0",
     name: "My theme",
     customCSS: "",
+    layers: {},
     preset,
     ...defaults,
     ...palette(preset),
@@ -331,9 +332,9 @@ async function initBuilder(app) {
   // Export and preview the same CSS. Keep it out of the builder document.
   function fullCSS() {
     const base = stylesheet(state);
-    return state.customCSS
+    return (state.customCSS
       ? base + "\n/* Custom CSS */\n" + state.customCSS + "\n"
-      : base;
+      : base) + layerCSS;
   }
   const demo = app.ownerDocument;
   const themeSheet = demo.createElement("style");
@@ -382,6 +383,7 @@ async function initBuilder(app) {
       themeVersion,
       name: data.name,
       preset: data.preset === "Blank (default)" ? "Blank" : data.preset,
+      layers: builderLayers.parse(data.layers),
       customCSS: data.customCSS ?? "",
       font: data.font,
     };
@@ -676,13 +678,13 @@ async function initBuilder(app) {
     const s = compare ? initial(state.preset) : state;
     const css = compare ? stylesheet(s) : fullCSS();
     if (themeSheet.textContent !== css) {
-      el("blocked-preview").hidden = !previewHasExternalLinks(s.customCSS || "");
+      el("blocked-preview").hidden = !previewHasExternalLinks(css);
       themeSheet.textContent = css;
     }
     const mini = el("mini");
     // Plain palettes can render directly, even when the browser suspends hidden frames.
     // Custom rules still resolve inside the sandbox so overrides stay local to it.
-    const customRules = Boolean(s.customCSS.trim());
+    const customRules = Boolean(s.customCSS.trim() || (!compare && layerCSS));
     stage.classList.toggle("status-preview", ["success", "warning", "danger"].includes(selected));
     for (const [key, probe] of samples) {
       const color = customRules
@@ -722,7 +724,15 @@ async function initBuilder(app) {
     tab.click();
     tab.focus();
   };
+  let layerCSS = "";
+  const renderLayers = setupLayers(el("layer-options"), () => state.layers, change,
+    (id, css) => download(slug() + "-" + id + ".css", css, "text/css"), render, app);
   function render() {
+    const layers = renderLayers();
+    layerCSS = layers.css;
+    el("layer-warning").hidden = !layers.pending;
+    for (const button of document.querySelectorAll("#publish, #package, #copy-css, #copy-combined, .theme-export .download"))
+      button.disabled = layers.pending;
     for (const [key, { picker, hex, row, chip }] of Object.entries(controls)) {
       row.hidden = key !== selected;
       chip.style.setProperty("--chip", state[key]);
@@ -765,8 +775,8 @@ async function initBuilder(app) {
     updateContrast();
     showPreview();
     if (custom.value !== state.customCSS) custom.value = state.customCSS;
-    el("palette-only").hidden = !state.customCSS.trim();
-    source.value = fullCSS();
+    el("palette-only").hidden = !state.customCSS.trim() && !layerCSS;
+    source.value = layers.pending ? "" : fullCSS();
     const combined = el("combined-css");
     combined.value = source.value;
     if (lastKey === "customCSS") combined.scrollTop = combined.scrollHeight;

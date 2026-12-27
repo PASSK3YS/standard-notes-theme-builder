@@ -1353,3 +1353,26 @@ html:has(:is(#theme-import, #theme-publish)[open]) { overflow: hidden; }
   outline-offset: 2px;
   border-radius: 4px;
 }
+
+#studio #layers h2 { font-size: 19px; margin: 0; }
+#studio #layers p, #studio #layer-warning { color: var(--sub); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+#studio #layer-warning { padding: 0 16px; }
+#studio .layer-option { border-top: 1px solid var(--line); padding: 10px 0 14px; }
+#studio .layer-option > button { display: flex; align-items: center; justify-content: space-between; width: 100%; background: none; border: none; padding: 0; font-weight: 650; }
+#studio .layer-option > button::after { content: ""; width: 38px; height: 22px; border-radius: 15px; background: radial-gradient(circle at 11px center, white 7px, transparent 8px) var(--sub); }
+#studio .layer-option > button[aria-pressed=true]::after { background: radial-gradient(circle at 27px center, white 7px, transparent 8px) var(--link); }
+#studio .layer-option p { margin: 0; }
+#studio .layer-option > div { display: grid; gap: 8px; margin-top: 12px; }
+#studio .layer-option textarea { width: 100%; resize: vertical; font: 14px/1.5 monospace; }
+#studio .layer-option > div button { color: var(--link); justify-self: start; font-size: 14px; }
+#studio .stage.editing-css .mini-hint { display: none; }
+#studio .switcher { padding-inline: 10px; }
+#studio .switcher button { padding-inline: 2px; font-size: 14px; }
+@media(max-width: 390px) {
+  #studio .switcher { padding-inline: 5px; }
+  #studio .switcher button { font-size: 13px; }
+}
+@media(max-width: 345px) {
+  #studio .switcher { display: grid; grid-template-columns: repeat(3, 1fr); }
+  #studio .switcher button { min-height: 44px; }
+}
