@@ -103,6 +103,7 @@ test('Spotlight controls preserve the live frame on desktop and mobile', {skip:!
       await page.goto(origin+'/preview/'+id+'/');
       const iframe=page.locator('#canvas iframe');
       await iframe.waitFor();
+      assert.equal(await page.locator('.theme-info').evaluate(el => el.open), false);
       assert.equal(await page.getAttribute('html','data-theme'),mode);
       assert.equal(await page.getAttribute('#mobile','aria-pressed'),String(width<620));
       assert.ok(await size(),'overflow '+id+' '+width);
@@ -121,6 +122,9 @@ test('Spotlight controls preserve the live frame on desktop and mobile', {skip:!
       await page.click('#full');
       await page.locator('#viewer.wide').waitFor({state:'detached'});
       assert.ok(await size());
+      assert.ok(await page.locator('.chips').isHidden());
+      await page.click('.theme-info summary');
+      assert.ok(await page.locator('.chips').isVisible());
       await page.locator('[data-hex]').first().click();
       await page.locator('#copied:not(:empty)').waitFor();
       await page.click('.theme-info summary');

@@ -104,7 +104,8 @@ function setupPreviewControls() {
   let chosen=false;
   compact.onchange=()=>{if(!chosen){phone=compact.matches;layout()}};
   const info=document.querySelector('.theme-info');
-  if(info) info.open=true;
+  // Returning from browser history can restore an expanded panel.
+  if (info) window.addEventListener('pageshow', event => { if (event.persisted) info.open = false; });
   function layout(){
    box.classList.toggle('phone',phone);
    byId('desktop').setAttribute('aria-pressed',!phone);
