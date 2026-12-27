@@ -1,0 +1,22 @@
+name: Support checks
+on:
+  push:
+    branches: [check/support-panel]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --ignore-scripts --package-lock=false --no-audit --no-fund @napi-rs/canvas@1.2.1 @asamuzakjp/css-color@4.1.0 playwright-core@1.55.0
+      - run: |
+          node scripts/share.cjs
+          export CHROME_BIN=$(command -v google-chrome)
+          node --test tests/layers.test.cjs tests/spotlight.test.cjs tests/submission.test.cjs tests/updates.test.cjs tests/publish.test.cjs

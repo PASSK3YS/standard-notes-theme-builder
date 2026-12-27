@@ -1314,6 +1314,17 @@ html:has(:is(#theme-import, #theme-publish)[open]) { overflow: hidden; }
 .builder-support a:hover, .builder-support a:focus-visible { color: #211702; background: #ffce37; }
 .builder-support :is(a, button):focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
 .builder-support a:active { background: #f5bd2c; }
+.builder-support a.star-project {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  padding-inline: 10px;
+}
+.builder-support a.star-project:is(:hover, :focus-visible) { background: var(--band); color: var(--link); }
+.builder-support.minimised .star-project span { display: none; }
 .builder-support.minimised {
   width: fit-content;
   margin-left: auto;
@@ -1332,6 +1343,11 @@ html:has(:is(#theme-import, #theme-publish)[open]) { overflow: hidden; }
 @media (max-width: 560px) {
   .builder-support:not(.minimised) { flex-wrap: wrap; justify-content: center; padding: 12px 14px 10px; gap: 8px; }
   .builder-support p { flex-basis: 100%; text-align: center; text-wrap: balance; padding: 0; }
+}
+
+@media (max-width: 390px) {
+  .builder-support:not(.minimised) { padding-inline: 6px; gap: 4px; }
+  .builder-support:not(.minimised) a { padding-inline: 6px; gap: 4px; }
 }
 
 .builder-bug-report {
