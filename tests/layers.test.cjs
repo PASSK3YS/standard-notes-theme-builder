@@ -146,3 +146,53 @@ test('Spotlight controls preserve the live frame on desktop and mobile', {skip:!
     await page.close();
   }
 });
+
+test('builder support links, touch targets and saved compact view', {skip:!process.env.CHROME_BIN},async t=>{
+  const {browser,origin}=await serveSite(t);
+  for(const width of [1440,768,561,560,390,320]) {
+    const phone=width<=560;
+    const page=await browser.newPage({viewport:{width,height:844},hasTouch:phone,isMobile:phone,reducedMotion:'reduce'});
+    page.setDefaultTimeout(8000);
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(origin+'/builder/');
+    const panel=page.locator('.builder-support');
+    const toggle=panel.locator('button');
+    const press=()=>phone?toggle.tap():toggle.click();
+    assert.deepEqual(await panel.locator('a').evaluateAll(links=>links.map(a=>[a.href,a.target,a.relList.contains('noopener')])),[
+      ['https://github.com/PASSK3YS/standard-notes-theme-builder','_blank',true],
+      ['https://buymeacoffee.com/passkeys','_blank',true]
+    ]);
+    async function check(compact) {
+      await page.evaluate(()=>document.fonts.ready);
+      assert.equal(await toggle.getAttribute('aria-expanded'),String(!compact));
+      assert.equal(await panel.locator('p').isVisible(),!compact);
+      assert.equal(await panel.locator('.star-project span').isVisible(),!compact);
+      const ok=await panel.evaluate(el=>{
+        const panel=el.getBoundingClientRect();
+        const controls=[...el.querySelectorAll('a,button')].map(e=>e.getBoundingClientRect());
+        return panel.left>=0 && panel.right<=innerWidth+1 && el.scrollWidth<=el.clientWidth+1 &&
+          controls.every((r,i)=>r.width>=44 && r.height>=44 && r.left>=panel.left-1 &&
+            r.right<=panel.right+1 && Math.abs(r.top-controls[0].top)<1 &&
+            (!i || r.left>=controls[i-1].right)) &&
+          [...el.querySelectorAll('a svg:first-child')].every(svg=>svg.getBoundingClientRect().width>0);
+      });
+      assert.ok(ok,'Layout at '+width+'px, compact='+compact);
+    }
+    await check(false);
+    await press();
+    await check(true);
+    await page.reload();
+    await check(true);
+    await toggle.press('Enter');
+    await check(false);
+    await page.locator('header .mode').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    await check(false);
+    await press();
+    await check(true);
+    assert.deepEqual(errors,[]);
+    console.log(width+'px passed');
+    await page.close();
+  }
+});
