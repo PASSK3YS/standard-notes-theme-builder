@@ -37,12 +37,12 @@ GitHub Actions builds the published site in `_site/` from a clean directory on e
 To check the build locally with Node.js 24, run
 
 ```sh
-npm install --no-save --ignore-scripts --package-lock=false @napi-rs/canvas@1.2.1
+npm install --no-save --ignore-scripts --package-lock=false @napi-rs/canvas@1.2.1 @asamuzakjp/css-color@4.1.0
 node scripts/share.cjs
 node --test tests/spotlight.test.cjs
 ```
 
-Check the generated PNGs in `_site/assets/share/`. The preview template is `preview/index.html`. Keep the StyleKit foreground and background colours resolvable to six-digit hex values. The cards use palette colours and sample notes, so custom CSS effects can look different.
+Check the generated PNGs in `_site/assets/share/`. The preview template is `preview/index.html`. Use static CSS colours for the StyleKit foreground and background. The generator resolves variables and converts named colours, hex, RGB, HSL, HWB, Lab, LCH, OKLab, OKLCH, color() and color-mix() to sRGB hex, keeping transparency. The cards use palette colours and sample notes, so custom CSS effects can look different.
 
 ## Publish and check
 

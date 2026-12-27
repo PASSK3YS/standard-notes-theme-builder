@@ -146,10 +146,19 @@ function stageListing(entry,number,entries,listings) {
   publishFiles(item.id,number,[listingFile]);
 }
 
+function step(message,run) {
+  try { return run(); }
+  catch(error) {
+    if (error instanceof ReviewError) throw error;
+    console.error(error.message);
+    throw new ReviewError(message);
+  }
+}
+
 function publishFiles(id,number,files) {
-  command('npm',['install','--no-save','--ignore-scripts','--package-lock=false','--no-audit','--no-fund','@napi-rs/canvas@1.2.1']);
-  command('node',['scripts/share.cjs']);
-  command('node',['--test','tests/spotlight.test.cjs','tests/submission.test.cjs']);
+  step('Could not install the preview build dependencies. Check the npm output in the run log.',()=>command('npm',['install','--no-save','--ignore-scripts','--package-lock=false','--no-audit','--no-fund','@napi-rs/canvas@1.2.1','@asamuzakjp/css-color@4.1.0']));
+  step('Could not build the preview pages. Check the generator error in the run log.',()=>command('node',['scripts/share.cjs'],{SN_REVIEW:'1'}));
+  step('The automated checks failed. Check the failing test in the run log.',()=>command('node',['--test','tests/spotlight.test.cjs','tests/submission.test.cjs']));
   command('git',['add','--',...files]);
   command('git',['-c','user.name=github-actions[bot]','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com',
     'commit','-m','Publish Directory theme '+id+' from #'+number]);
@@ -195,9 +204,14 @@ async function run() {
       check(!repository.license,'GitHub reports a licence. Review it before choosing a submission form.');
       stageListing(entry,number,entries,listings);
     } else {
-      const css=await download(path,262144);
+      let css;
+      try { css=await download(path,262144); }
+      catch(error) {
+        if (error instanceof ReviewError) throw error;
+        throw new ReviewError('Could not download the theme CSS. Check the public file link.');
+      }
       screen(css);
-      const licence=resolveLicence(slug,api('repos/'+slug+'/license'));
+      const licence=resolveLicence(slug,step('Could not retrieve the repository licence. Check the licence file on GitHub.',()=>api('repos/'+slug+'/license')));
       entry.licence=licence.code;
       check(valid(entry),'Invalid catalogue entry.');
       const styles=[];
@@ -208,7 +222,7 @@ async function run() {
       stage(entry,css,licence.bytes,number,entries,styles);
     }
     confirm();
-    command('git',['-c','credential.helper=','-c','credential.helper=!gh auth git-credential','push','origin','HEAD:refs/heads/main'],{GH_TOKEN:env.GH_TOKEN});
+    step('The checks passed but the push to main failed. Check branch permissions and recent commits.',()=>command('git',['-c','credential.helper=','-c','credential.helper=!gh auth git-credential','push','origin','HEAD:refs/heads/main'],{GH_TOKEN:env.GH_TOKEN}));
   } else {
     if (listingOnly) check(Object.keys(entry).every(key=>entry[key]===previous[key]),'This issue already published different listing details.');
     check(previous.id===entry.id,'This issue has already published a different theme.');
@@ -260,7 +274,7 @@ if (require.main===module) run().catch(error=>{
   const path=env.RUNNER_TEMP+'/spotlight-error';
   if (!fs.existsSync(path)) {
     const reason=error instanceof ReviewError ? error.message :
-      'Could not complete the review. Check the source, licence, card colours, tests and branch permissions.';
+      'The review stopped unexpectedly. Open the run log for the failing step.';
     const next=reason.startsWith('Licence review required') ?
       ' Publication paused. A maintainer must review the full licence before retrying. Reapplying the label alone will not fix this.' :
       reason.startsWith('Manual review required') ?

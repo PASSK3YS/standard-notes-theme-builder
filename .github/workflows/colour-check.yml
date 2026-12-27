@@ -1,0 +1,42 @@
+name: Colour checks
+on:
+  push:
+    branches: [check/theme-colours]
+permissions:
+  contents: read
+jobs:
+  colours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --ignore-scripts --package-lock=false --no-audit --no-fund @napi-rs/canvas@1.2.1 @asamuzakjp/css-color@4.1.0 playwright-core@1.55.0
+      - run: |
+          node scripts/share.cjs
+          node --test tests/spotlight.test.cjs tests/submission.test.cjs tests/publish.test.cjs
+          CHROME_BIN=$(command -v google-chrome) node --test tests/layers.test.cjs
+      - name: Paper and diagnostic smoke test
+        if: always()
+        run: |
+          curl -fsS https://raw.githubusercontent.com/scharnkn/sn-theme-paper/main/main.css -o themes/paper.css
+          node <<'NODE'
+          const fs=require('fs');
+          const css=fs.readFileSync('themes/paper.css','utf8');
+          require('./scripts/theme-css.cjs').screen(css);
+          const p=require('./scripts/colour.cjs').palette(css,'paper');
+          console.log(p);
+          const themes=require('./themes/catalogue.json');
+          themes.push({id:'paper',name:'Paper',creator:'Katrin Scharnowski',appearance:'light',github:'scharnkn',source:'https://github.com/scharnkn/sn-theme-paper',description:'Temporary preview test',licence:'MIT'});
+          fs.writeFileSync('themes/catalogue.json',JSON.stringify(themes));
+          NODE
+          SN_REVIEW=1 node scripts/share.cjs
+          grep -q '#363430' _site/preview/paper/index.html
+          echo ':root{--sn-stylekit-background-color:white;--sn-stylekit-foreground-color:var(--missing)}' >themes/paper.css
+          if SN_REVIEW=1 node scripts/share.cjs; then exit 1; fi
+          grep -F -- '--sn-stylekit-foreground-color' "$RUNNER_TEMP/spotlight-error"
+          grep -F -- '--missing' "$RUNNER_TEMP/spotlight-error"

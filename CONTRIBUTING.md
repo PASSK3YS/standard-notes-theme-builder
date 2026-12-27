@@ -34,7 +34,7 @@ If a particular CSS rule triggers the problem, paste the smallest example that s
 Fork the repository and make your changes on a new branch. To try the site locally, run this from the repository folder and open [127.0.0.1:8080](http://127.0.0.1:8080/).
 
 ```sh
-npm install --no-save --ignore-scripts --package-lock=false @napi-rs/canvas@1.2.1
+npm install --no-save --ignore-scripts --package-lock=false @napi-rs/canvas@1.2.1 @asamuzakjp/css-color@4.1.0
 node scripts/share.cjs
 python3 -m http.server 8080 --bind 127.0.0.1 --directory _site
 ```

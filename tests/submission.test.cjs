@@ -153,3 +153,38 @@ test('listing-only requests require separate confirmation and exclude hosted ass
   assert.equal(gallery([],[request.entry])[0].listingOnly,true);
   assert.throws(()=>require('../scripts/submission.cjs').stageListing(request.entry,42,[request.entry],[]),/already exists/);
 });
+
+const {palette}=require('../scripts/colour.cjs');
+test('CSS colours convert to sRGB and preserve alpha',()=>{
+  for (const [input,expected] of [
+    ['#abc','#aabbcc'],['#abc8','#aabbcc88'],['#12345678','#12345678'],
+    ['rgb(255, 0, 0)','#ff0000'],['rgba(255,0,0,0.5)','#ff000080'],
+    ['rgb(237 222 22 / 35%)','#edde1659'],['rgb(100% 0% 0%)','#ff0000'],
+    ['hsl(36, 5%, 20%)','#363430'],['hsla(120,100%,50%,0.5)','#00ff0080'],
+    ['hsl(.5turn 100% 50% / 40%)','#00ffff66'],['rebeccapurple','#663399'],
+    ['transparent','#00000000'],['hwb(240 0% 0%)','#0000ff'],
+    ['color(display-p3 1 0 0)','#ff0000'],['color(srgb 0 1 0)','#00ff00'],
+    ['lab(100% 0 0)','#ffffff'],['lch(0% 0 0)','#000000'],
+    ['oklab(0 0 0)','#000000'],['oklch(100% 0 0)','#ffffff'],
+    ['color-mix(in srgb, red 100%, blue)','#ff0000']
+  ]) {
+    const css=':root{--sn-stylekit-background-color:white;--sn-stylekit-foreground-color:'+input+';}';
+    screen(css);
+    assert.equal(palette(css,'test').fg,expected,input);
+  }
+});
+test('palette resolves aliases, channels, fallbacks and ignores print colours',()=>{
+  const p=palette(':root{--ink:hsl(36,5%,20%);--channels:10 20 30;--sn-stylekit-foreground-color:var(--ink);--sn-stylekit-background-color:var(--missing, white);--sn-stylekit-info-color:rgb(var(--channels) / 50%)} @media print{ :root{--ink:black} }','sample');
+  assert.equal(p.fg,'#363430');
+  assert.equal(p.bg,'#ffffff');
+  assert.equal(p.accent,'#0a141e80');
+  assert.ok(p.swatches.some(s=>s.value==='#0A141E80'));
+});
+test('invalid required colours produce actionable, safe review errors',()=>{
+  const {ReviewError}=require('../scripts/theme-css.cjs');
+  for(const value of ['not-a-colour','var(--missing)','var(--loop)','currentColor','#12345','red"><img>']){
+    assert.throws(()=>palette(':root{--loop:var(--loop);--sn-stylekit-background-color:white;--sn-stylekit-foreground-color:'+value+'}','sample'),e=>
+      e instanceof ReviewError && e.message.includes('--sn-stylekit-foreground-color') && !e.message.includes('<'));
+  }
+  assert.throws(()=>palette(':root{--sn-stylekit-foreground-color:white;--sn-stylekit-background-color:var(--missing)}','sample'),/background-color.*--missing/);
+});
