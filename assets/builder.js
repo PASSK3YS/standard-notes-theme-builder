@@ -216,7 +216,6 @@ function setupThemeImport(el, maxLength, parseProject, apply) {
 async function initBuilder(app) {
   const { themes, fonts, defaults, channels, mix, luminance, ratio, ink, palette } = builderPalettes;
   const stylesheet = settings => builderPalettes.stylesheet(settings, slug());
-  const draftKey = "sn-builder-v2:draft";
   const el = (id) => document.getElementById(id);
   const source = document.querySelector(".theme-export textarea");
   const message = el("studio-message"),
@@ -421,6 +420,7 @@ async function initBuilder(app) {
     state = next;
     compare = false;
     render();
+    savedThemes.changed();
   }
   function travel(from, to) {
     if (!from.length) return;
@@ -429,6 +429,7 @@ async function initBuilder(app) {
     lastKey = null;
     compare = false;
     render();
+    savedThemes.changed();
   }
   el("undo").onclick = () => travel(undo, redo);
   el("redo").onclick = () => travel(redo, undo);
@@ -782,14 +783,6 @@ async function initBuilder(app) {
     if (lastKey === "customCSS") combined.scrollTop = combined.scrollHeight;
     el("custom-status").textContent = el("package-status").textContent = "";
     message.textContent = status.textContent = "";
-    try {
-      sessionStorage.setItem(draftKey, JSON.stringify(state));
-      el("draft-info").textContent =
-        "Draft saved in this tab. Export your project before closing it.";
-    } catch {
-      el("draft-info").textContent =
-        "Tab storage unavailable. Export your project to keep your changes.";
-    }
   }
   function valid() {
     const input = document.querySelector("#studio .paint input:invalid");
@@ -913,11 +906,7 @@ async function initBuilder(app) {
         "Could not create the ZIP. Reload the builder over HTTPS and try again.";
     }
   };
-  try {
-    const saved = sessionStorage.getItem(draftKey);
-    if (saved) state = parseProject(saved, true);
-  } catch {
-    /* A blocked or outdated draft should not disable the editor. */
-  }
+  const savedThemes = setupSavedThemes(el, parseProject, () => state, change, valid);
+  state = savedThemes.restore() || state;
   render();
 }

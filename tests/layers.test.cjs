@@ -196,3 +196,61 @@ test('builder support links, touch targets and saved compact view', {skip:!proce
     await page.close();
   }
 });
+
+test('local copies, draft restoration and deletion on desktop and touch screens', {skip:!process.env.CHROME_BIN},async t=>{
+  const {browser,origin}=await serveSite(t);
+  for (const width of [1440,768,430,390,360,320]) {
+    const phone=width<=430;
+    const page=await browser.newPage({viewport:{width,height:844},hasTouch:phone,isMobile:phone,reducedMotion:'reduce'});
+    page.setDefaultTimeout(8000);
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    const press=selector=>phone?page.tap(selector):page.click(selector);
+    const check=async()=>{
+      await page.evaluate(()=>document.fonts.ready);
+      const overflow=await page.evaluate(()=>[...document.querySelectorAll('.builder-privacy,.save-bar,.save-toggle,#show-saved,.save-sheet[open],.save-sheet[open] h2,#saved-list li')]
+        .filter(n=>n.clientWidth && (n.scrollWidth>n.clientWidth+1 || n.getBoundingClientRect().right>innerWidth+1))
+        .map(n=>n.id||n.className||n.tagName));
+      assert.deepEqual(overflow,[],'Overflow at '+width+'px: '+overflow);
+    };
+    await page.goto(origin+'/builder/');
+    if(width===390) await press('header .mode');
+    assert.ok(await page.isVisible('.builder-privacy'));
+    assert.ok(await page.isChecked('#auto-save'));
+    await check();
+    const title='M'.repeat(64);
+    await press('#show-saved');
+    await page.fill('#copy-name',title);
+    await press('#save-copy-form button');
+    assert.equal(await page.textContent('#saved-list strong'),title);
+    await check();
+    await press('.save-sheet #saved-list .remove-copy');
+    await check();
+    await press('#cancel-delete');
+    await press('#saved-list button:first-of-type');
+    assert.equal(await page.inputValue('#theme-name'),title);
+    await press('#undo');
+    assert.notEqual(await page.inputValue('#theme-name'),title);
+    await press('#redo');
+    await page.reload();
+    assert.equal(await page.inputValue('#theme-name'),title);
+    await press('.save-toggle');
+    assert.equal(await page.isChecked('#auto-save'),false);
+    await page.reload();
+    assert.notEqual(await page.inputValue('#theme-name'),title);
+    assert.equal(await page.textContent('#saved-count'),'1');
+    await press('#show-saved');
+    await press('#saved-list .remove-copy');
+    await press('#confirm-delete');
+    assert.equal(await page.textContent('#saved-count'),'0');
+    await press('#close-saved');
+    await press('.save-toggle');
+    await press('#show-saved');
+    await press('#clear-saved');
+    await press('#confirm-delete');
+    assert.ok(await page.isDisabled('#clear-saved'));
+    assert.deepEqual(errors,[]);
+    console.log('Saved themes passed at',width);
+    await page.close();
+  }
+});

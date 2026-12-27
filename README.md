@@ -14,7 +14,7 @@ Pick a starting palette and try changing the accent colour. You can switch betwe
 
 If you’ve already written some CSS, choose **Import**. You can paste a few rules or open a stylesheet. Imported rules come after the palette, so if changing a colour seems to have no effect, check the **CSS** tab for an override.
 
-The builder works in your browser. Before you close the tab, choose **Export → Export project**. That gives you a JSON file you can open again later. If you want to install the theme in Standard Notes, the **Files** tab explains how to prepare and host it.
+The builder works in your browser. Auto-save keeps your draft in this browser by default. Use **Saved themes** to keep separate copies. Turning off auto-save removes the draft and keeps those copies. For a backup, choose **Export → Export project**. That gives you a JSON file you can open again later. If you want to install the theme in Standard Notes, the **Files** tab explains how to prepare and host it.
 
 ## Sharing a theme
 

@@ -62,10 +62,10 @@ test("Support opens the creator’s coffee page without replacing the builder", 
   assert.ok(support && html.indexOf(support) > html.indexOf('</dialog>'));
   assert.ok(html.indexOf(support) < html.indexOf('<footer>'));
   assert.ok(support.includes('aria-label="Buy me a coffee (opens in a new tab)"'));
-  const button = support.match(/<a [^>]+>([\s\S]*?)<\/a>/)[1];
+  const button = support.match(/<a href="https:\/\/buymeacoffee\.com\/passkeys"[^>]+>([\s\S]*?)<\/a>/)[1];
   assert.equal(button.match(/<svg aria-hidden="true"/g).length, 2);
   assert.equal(button.replace(/<[^>]*>/g, "").trim(), "");
-  assert.ok(support.includes('If you found the theme builder helpful, please consider buying me a coffee.'));
+  assert.ok(support.includes('If you found the theme builder helpful, please consider starring it on GitHub or buying me a coffee.'));
   assert.ok(support.includes('href="https://buymeacoffee.com/passkeys" target="_blank" rel="noopener noreferrer"'));
 });
 

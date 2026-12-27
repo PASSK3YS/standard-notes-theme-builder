@@ -1392,3 +1392,77 @@ html:has(:is(#theme-import, #theme-publish)[open]) { overflow: hidden; }
   #studio .switcher { display: grid; grid-template-columns: repeat(3, 1fr); }
   #studio .switcher button { min-height: 44px; }
 }
+
+/* Local drafts and named copies */
+.save-bar, .save-toggle, .save-sheet header, #saved-confirm div {
+  display:flex; align-items:center; gap:10px;
+}
+.save-bar {
+  gap:14px; margin:16px 0 20px; padding:5px 8px 5px 15px; font-size:15px;
+  border:1px solid var(--line); background:var(--paper); border-radius:13px;
+}
+.save-toggle {cursor:pointer; min-height:44px; position:relative; font-weight:600}
+.save-toggle input {position:absolute; width:100%; height:100%; opacity:0; margin:0; cursor:pointer}
+.save-toggle span {width:36px; height:22px; background:var(--sub); padding:3px; border-radius:22px}
+.save-toggle span::after {content:"";display:block;width:16px;height:16px;background:white;border-radius:50%}
+.save-toggle input:checked + span {background:var(--link)}
+.save-toggle input:checked + span::after {transform:translateX(14px); background:var(--paper)}
+.save-toggle input:focus-visible + span {outline:3px solid var(--link); outline-offset:3px}
+#save-status {color:var(--sub); border-left:1px solid var(--line); padding-left:14px; font-size:14px; flex:1}
+#show-saved {background:var(--tint);color:var(--link);font-weight:600;padding:0 12px;border-radius:9px;min-height:44px}
+#saved-count {background:var(--paper);border-radius:6px;min-width:22px;padding:1px 5px;font-size:13px}
+#studio .save-sheet {
+  width:min(510px,calc(100% - 24px));max-width:none;max-height:85dvh;overflow:auto;
+  background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;
+  padding:20px 24px;box-shadow:0 16px 80px #081d3638;overscroll-behavior:contain;
+}
+.save-sheet::backdrop {background:#0e182960}
+html:has(.save-sheet[open]) {overflow:hidden}
+.save-sheet header {justify-content:space-between}
+.save-sheet h2 {font-size:23px;letter-spacing:-.7px;overflow-wrap:anywhere}
+.save-sheet p, .shelf-empty {margin:5px 0 16px;font-size:15px;color:var(--sub)}
+.save-sheet .shelf-info {font-size:14px;margin:16px 0 3px}
+.save-sheet a {color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.save-sheet button, #copy-name {border:1px solid var(--line);border-radius:9px;min-height:44px;padding:7px 12px;font:600 15px var(--font)}
+#close-saved {border:none;width:44px;font:24px var(--font);color:var(--sub)}
+#save-copy-form {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;margin-bottom:14px}
+#save-copy-form label {grid-column:1/-1;font-size:14px;font-weight:600}
+#copy-name {font-size:16px;font-weight:400;min-width:0;background:var(--page)}
+#save-copy-form button {color:var(--paper);background:var(--link);border:none}
+#shelf-note {color:var(--link);margin:8px 0}
+#shelf-note:empty {display:none}
+#saved-list {padding:0;list-style:none;margin:0;border-top:1px solid var(--line)}
+#saved-list li {display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:13px 0}
+#saved-list li > div {flex:1;min-width:0;overflow-wrap:anywhere}
+#saved-list small {display:block;font-size:13px;color:var(--sub);margin:1px 0 7px}
+.saved-palette {display:flex;gap:4px}
+.saved-palette i {width:19px;height:13px;border-radius:4px;box-shadow:inset 0 0 0 1px #8884}
+#saved-list .shelf-empty {margin:0;padding:20px 0}
+#studio .save-sheet .remove-copy, #save-status.problem {color:light-dark(#b3263b,#ff9eab)}
+#studio .save-sheet .remove-copy {border:none;padding-inline:7px}
+#studio #clear-saved {padding-left:0}
+.save-sheet button:disabled {opacity:.45}
+#saved-confirm div {justify-content:flex-end}
+#confirm-delete {background:#b3263b;color:white;border:0}
+@media(max-width:680px) {
+  .save-bar {display:grid;grid-template-columns:1fr auto;gap:0 4px;padding:6px 8px 8px 12px;margin:12px 0 15px;font-size:14px}
+  .save-toggle {gap:7px}
+  #show-saved {grid-area:1/2;padding-inline:8px;gap:5px}
+  #save-status {grid-column:1/-1;border:none;padding:4px 0 0}
+}
+@media(max-width:420px) {
+  #studio .save-sheet {padding:12px 14px}
+  #saved-list li {flex-wrap:wrap}
+  #saved-list li > div {flex-basis:100%}
+  #show-saved svg {display:none}
+  .save-sheet button {padding-inline:9px}
+}
+.save-toggle {white-space:nowrap}
+.save-toggle input {inset:0}
+#show-saved {white-space:nowrap}
+#saved-list small {overflow-wrap:anywhere}
+@media(max-width:359px) {
+  .save-bar {grid-template-columns:minmax(0,1fr)}
+  #show-saved {grid-area:3/1;margin-top:8px}
+  #save-status {padding:0}
+}
