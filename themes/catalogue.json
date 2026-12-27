@@ -167,5 +167,30 @@
     "install": "https://scharnkn.github.io/sn-theme-paper/ext.json",
     "licence": "MIT",
     "submission": 7
+  },
+  {
+    "id": "flexoki",
+    "name": "Flexoki",
+    "creator": "My",
+    "github": "myreli",
+    "appearance": "light",
+    "description": "Flexoki is an inky color scheme for prose and code.",
+    "source": "https://github.com/myreli/sn-flexoki",
+    "install": "https://cdn.jsdelivr.net/gh/myreli/sn-flexoki@main/ext.light.json",
+    "layers": [
+      {
+        "id": "layer-1",
+        "name": "Dark version",
+        "install": "https://cdn.jsdelivr.net/gh/myreli/sn-flexoki@main/ext.dark.json"
+      }
+    ],
+    "licence": "AGPL-3.0",
+    "upstream": {
+      "css": "light/theme.light.css",
+      "layers": {
+        "layer-1": "dark/theme.dark.css"
+      }
+    },
+    "submission": 8
   }
 ]
