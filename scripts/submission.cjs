@@ -20,7 +20,13 @@ function parse(issue) {
     check(parts[i].startsWith(field+'\n'),'Check the submission form headings.');
     return parts[i].slice(field.length).trim();
   });
-  check(/^- \[x\] I have permission to share this theme and allow SN Themes to host its CSS in the public repository for previews under the linked licence\.$/i.test(permission),'Confirm permission to share the stylesheet.');
+  const accepted = [
+    'I confirm that the linked licence allows me to share this theme as described above.',
+    // Submissions created before the permission wording changed.
+    'I have permission to share this theme and allow SN Themes to host its CSS in the public repository for previews under the linked licence.'
+  ];
+  check(/^- \[x\] /i.test(permission) && accepted.includes(permission.slice(6)),
+    'Confirm permission to share the stylesheet.');
   const author = credit.match(/^(.{1,80}) \(@([a-z\d-]{1,39})\)$/i);
   check(author,'Use Display Name (@username) for the creator.');
   const name = issue.title.trim();

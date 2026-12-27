@@ -38,3 +38,12 @@ test('duplicate IDs cannot overwrite a theme',()=>{
   const {entry}=parse(issue);
   assert.throws(()=>stage(entry,'','','1',[entry]),/already exists/);
 });
+
+test('require the checked permission from the current GitHub form',()=>{
+  const form=require('node:fs').readFileSync('.github/ISSUE_TEMPLATE/theme.yml','utf8');
+  const label=form.split('id: permission')[1].match(/- label: (.+)/)[1];
+  const body=issue.body.split('### Permission')[0]+'### Permission\n\n- [x] '+label;
+  assert.equal(parse({...issue,body}).entry.id,'ocean-blue');
+  for(const invalid of [body.replace('[x]','[ ]'),body.replace(label,'Unrelated text')])
+    assert.throws(()=>parse({...issue,body:invalid}),/Confirm permission/);
+});
