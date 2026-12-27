@@ -24,12 +24,12 @@
   <header class="site-header">
     <nav aria-label="Site">
       <a class="site-logo" href="./"><img src="assets/favicon.svg?v=2" width="30" height="30" alt="">SN Themes</a>
-      <div class="site-links"><a href="./">Home</a><a href="spotlight/">Theme Spotlight</a><a href="builder/" aria-current="page">Builder</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a></div>
-      <a class="mobile-link" href="spotlight/">Spotlight</a>
+      <div class="site-links"><a href="./">Home</a><a href="directory/">Directory</a><a href="builder/" aria-current="page">Builder</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a></div>
+      <a class="mobile-link" href="directory/">Directory</a>
       <button type="button" class="menu-toggle" popovertarget="site-menu" aria-label="Site menu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
-      <div id="site-menu" popover><a href="./">Home</a><a href="spotlight/">Theme Spotlight</a><a href="builder/" aria-current="page">Builder</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a></div>
+      <div id="site-menu" popover><a href="./">Home</a><a href="directory/">Directory</a><a href="builder/" aria-current="page">Builder</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a></div>
         <button type="button" class="mode" aria-label="Switch theme">
           <svg
             aria-hidden="true"
@@ -216,17 +216,17 @@
       <h2 id="publish-heading">Publish theme</h2>
       <button type="button" id="close-publish" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </header>
-    <p>You’ll need a GitHub account. A maintainer reviews each public submission before it appears on Theme Spotlight.</p>
+    <p>You’ll need a GitHub account. A maintainer reviews each public submission before it appears in the Theme Directory.</p>
     <label for="publish-name">Theme name</label>
     <input id="publish-name" type="text" maxlength="64" required>
     <label for="publish-description">Description</label>
     <textarea id="publish-description" rows="3" maxlength="240" required placeholder="A dark theme with mint accents and a deep green sidebar."></textarea>
     <p>Based on your editor colour, try <strong id="publish-appearance"></strong> under Appearance on GitHub.</p>
     <p>Choose <strong>Export theme</strong> to download theme.css. Upload it and your licence to a public GitHub repository. You’ll need links to both files. For an optional install link, use <strong>Export</strong> to prepare the hosting ZIP.</p>
-    <p>Submit to Spotlight opens GitHub in a new tab with your theme name and description. You’ll finish the form there.</p>
+    <p>Submit to directory opens GitHub in a new tab with your theme name and description. You’ll finish the form there.</p>
     <div class="import-actions">
       <button type="button" id="publish-export">Export theme</button>
-      <button type="button" id="publish-submit" class="primary">Submit to Spotlight</button>
+      <button type="button" id="publish-submit" class="primary">Submit to directory</button>
     </div>
   </dialog>
   <dialog id="theme-import" aria-labelledby="import-heading">

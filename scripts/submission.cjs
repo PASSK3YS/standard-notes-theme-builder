@@ -152,7 +152,7 @@ function publishFiles(id,number,files) {
   command('node',['--test','tests/spotlight.test.cjs','tests/submission.test.cjs']);
   command('git',['add','--',...files]);
   command('git',['-c','user.name=github-actions[bot]','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com',
-    'commit','-m','Publish Spotlight theme '+id+' from #'+number]);
+    'commit','-m','Publish Directory theme '+id+' from #'+number]);
 }
 // A repository name or licence heading alone is never enough.
 function resolveLicence(slug, file) {
@@ -178,7 +178,7 @@ async function run() {
   }
   if (decision!=='approved') {
     const revise=decision==='changes requested';
-    comment(revise?'Please update the original submission with the requested corrections and reply when it is ready for another review.':'Thanks for submitting your theme. This submission has been declined for Spotlight.');
+    comment(revise?'Please update the original submission with the requested corrections and reply when it is ready for another review.':'Thanks for submitting your theme. This submission has been declined for the Theme Directory.');
     api(url,'PATCH',revise?{state:'open'}:{state:'closed',state_reason:'not_planned'});
     return;
   }
@@ -227,7 +227,7 @@ async function run() {
       if (listingOnly) {
         const live=JSON.parse(await download('https://snthemes.colfer.net/'+listingFile+query,2000000));
         if (!live.some(t=>t.submission===number && t.id===entry.id && t.source===entry.source)) continue;
-        const html=await download('https://snthemes.colfer.net/spotlight/'+query,2000000);
+        const html=await download('https://snthemes.colfer.net/directory/'+query,2000000);
         if (!html.includes('data-listing="'+entry.id+'"')) continue;
       } else {
         const live=JSON.parse(await download('https://snthemes.colfer.net/themes/catalogue.json'+query,2000000));
@@ -248,8 +248,8 @@ async function run() {
       }
     } catch { continue; }
     confirm();
-    comment(listingOnly ? 'Listed on [Theme Spotlight](https://snthemes.colfer.net/spotlight/#listing-'+entry.id+'). The theme remains on its original repository.' :
-      'Published on [Theme Spotlight](https://snthemes.colfer.net/spotlight/). [Preview the theme]('+preview+').');
+    comment(listingOnly ? 'Listed on [Theme Directory](https://snthemes.colfer.net/directory/#listing-'+entry.id+'). The theme remains on its original repository.' :
+      'Published on [Theme Directory](https://snthemes.colfer.net/directory/). [Preview the theme]('+preview+').');
     api(url,'PATCH',{state:'closed',state_reason:'completed'});
     return;
   }

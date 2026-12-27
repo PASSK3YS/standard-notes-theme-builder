@@ -1,5 +1,5 @@
 name: Submit a theme
-description: Share a Standard Notes theme for review on Theme Spotlight.
+description: Share a Standard Notes theme for review in the Theme Directory.
 labels: ["theme submission"]
 body:
   - type: markdown

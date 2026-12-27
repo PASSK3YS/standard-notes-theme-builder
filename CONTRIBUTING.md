@@ -2,13 +2,13 @@
 
 ## Suggest a theme without a licence
 
-Choose **Submit a theme → Listing only** on Spotlight or [open the listing form](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=listing.yml). Use the theme name as the issue title. Credit the original creator, select Light or Dark, write your own description and link the public repository. Leave out CSS, screenshots and install links. After review the card links to GitHub and shows **No licence specified**. There is no hosted preview or direct installation.
+Choose **Submit a theme → Listing only** in the Theme Directory or [open the listing form](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=listing.yml). Use the theme name as the issue title. Credit the original creator, select Light or Dark, write your own description and link the public repository. Leave out CSS, screenshots and install links. After review the card links to GitHub and shows **No licence specified**. There is no hosted preview or direct installation.
 
 ## Share a theme with a preview
 
 You’ll need a GitHub account and a public repository containing your CSS and its licence. If you’re using [Theme Builder](https://snthemes.colfer.net/builder/), **Publish theme → Export theme** downloads `theme.css` for you to upload. For an install link, follow the [hosting guide](https://docs.colfer.net/docs/create-a-standard-notes-theme/).
 
-Choose **Publish theme**, check the name and enter a short description. **Submit to Spotlight** opens GitHub in a new tab with those two fields filled in. You can also [open the theme submission form directly](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=theme.yml).
+Choose **Publish theme**, check the name and enter a short description. **Submit to directory** opens GitHub in a new tab with those two fields filled in. You can also [open the theme submission form directly](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=theme.yml).
 
 1. In **Add a title**, check that you’ve entered just your theme’s name (up to 64 characters), for example `Midnight Blue`. GitHub adds the `theme submission` label automatically.
 2. Give the original creator’s display name and GitHub username.
@@ -17,7 +17,7 @@ Choose **Publish theme**, check the name and enter a short description. **Submit
 5. If your theme includes optional layers, enter one per line in **Optional layers**. Use up to six separate compiled stylesheets from the same repository, all covered by the linked licence. For example, enter `Soft glow | https://github.com/username/theme/blob/main/glow.css | https://example.org/glow/ext.json`. Omit the last separator and install link for a preview-only layer. Leave this field blank for a standalone theme. Each layer must work on top of the base theme without requiring another layer.
 6. Confirm you have permission to share the theme and let SN Themes host its CSS and any layers under the linked licence. Submit the form. The issue will be public, so leave out personal information.
 
-Spotlight uses sample notes, so you don’t need screenshots or testing notes. A maintainer reviews each submission before it appears on Spotlight. To correct a credit or request removal, [contact me privately](https://kieran.colfer.net/contact/) with a link to the listing.
+The directory uses sample notes, so you don’t need screenshots or testing notes. A maintainer reviews each submission before it appears in the Theme Directory. To correct a credit or request removal, [contact me privately](https://kieran.colfer.net/contact/) with a link to the listing.
 
 ## Report a bug
 
@@ -40,7 +40,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory _site
 ```
 
 - **Home** uses `index.html`, `assets/home.css` and `assets/home.js`.
-- **Theme Spotlight** uses `spotlight/index.html` and `assets/spotlight.js`.
+- **Theme Directory** uses `directory/index.html` and `assets/spotlight.js`.
 - **Theme Builder** uses `builder/index.html` and `assets/builder.js`.
 - **Live previews** share `assets/sample.js`. Edit `preview/index.html` for the standalone preview layout and [regenerate the theme pages](MAINTAINERS.md#link-previews). Keep imported CSS inside the sandboxed preview.
 

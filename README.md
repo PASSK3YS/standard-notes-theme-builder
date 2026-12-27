@@ -6,7 +6,7 @@ I originally made this for [my docs site](https://docs.colfer.net/). I wanted to
 
 I’ve given the builder its own home so other people can share their themes and help improve it.
 
-[Home](https://snthemes.colfer.net/) · [Browse Theme Spotlight](https://snthemes.colfer.net/spotlight/) · [Open the builder](https://snthemes.colfer.net/builder/)
+[Home](https://snthemes.colfer.net/) · [Browse Theme Directory](https://snthemes.colfer.net/directory/) · [Open the builder](https://snthemes.colfer.net/builder/)
 
 ## Making a theme
 
@@ -18,7 +18,7 @@ The builder works in your browser. Before you close the tab, choose **Export →
 
 ## Sharing a theme
 
-[Submit your theme on GitHub](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=theme.yml). I’ll check the stylesheet and the credits before it goes on Spotlight. You don’t need to open a pull request to submit a theme.
+[Submit your theme on GitHub](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=theme.yml). I’ll check the stylesheet and the credits before it goes in the Theme Directory. You don’t need to open a pull request to submit a theme.
 
 Found a bug? [Open an issue](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new) and let me know which browser you used and what happened. If you include a screenshot, please use sample notes.
 

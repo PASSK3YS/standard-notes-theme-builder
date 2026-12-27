@@ -1,4 +1,4 @@
-// Use only built-in palettes. Community submissions belong on Spotlight.
+// Use only built-in palettes. Community submissions belong in the Theme Directory.
 const frame = document.querySelector("#sample-frame");
 const nameLabel = document.querySelector("#palette-name");
 const buttons = document.querySelectorAll(".dots button");

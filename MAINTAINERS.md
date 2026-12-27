@@ -4,7 +4,7 @@ For submissions, bug reports and website contributions, see [Contributing](CONTR
 
 ## Review a listing-only submission
 
-Check that the public GitHub repository belongs to the credited creator or documents their authorship, and that it really is a Standard Notes theme. Check the repository, README, package metadata and stylesheet for licence terms. If the licence is ambiguous, request clarification. Confirm that the description is original and contains no links or media. Apply the usual decision labels. Approval for this form adds metadata to themes/listings.json only. The bot checks the live entry and Spotlight card before closing the issue.
+Check that the public GitHub repository belongs to the credited creator or documents their authorship, and that it really is a Standard Notes theme. Check the repository, README, package metadata and stylesheet for licence terms. If the licence is ambiguous, request clarification. Confirm that the description is original and contains no links or media. Apply the usual decision labels. Approval for this form adds metadata to themes/listings.json only. The bot checks the live entry and Directory card before closing the issue.
 
 A listing has no preview page, stylesheet, share image or installation link. If a licence is added later, review a full submission and remove the old listing as part of a manual upgrade.
 
@@ -32,7 +32,7 @@ Check the entry against [the catalogue loader](assets/catalogue.js). One invalid
 
 ## Link previews
 
-GitHub Actions builds the published site in `_site/` from a clean directory on each deployment. Commit only source changes. The generator builds a page at `preview/<id>/` and one PNG with a stable filename and a content-based version query per theme, plus the homepage, Spotlight and builder cards. It copies the public files and excludes the repository's scripts, tests and old share directory.
+GitHub Actions builds the published site in `_site/` from a clean directory on each deployment. Commit only source changes. The generator builds a page at `preview/<id>/` and one PNG with a stable filename and a content-based version query per theme, plus the homepage, Directory and builder cards. It copies the public files and excludes the repository's scripts, tests and old share directory.
 
 To check the build locally with Node.js 24, run
 
@@ -47,13 +47,13 @@ Check the generated PNGs in `_site/assets/share/`. The preview template is `prev
 ## Publish and check
 
 1. Run `node --test tests/*.test.cjs` with Node.js 24. Start the [local site](CONTRIBUTING.md#contribute-to-the-website) and check that the theme appears under the correct light or dark filter.
-2. Check the creator, source and licence on the Spotlight card. Open **Preview** and check the creator credit and sample notes. If there’s an install link, check that **Install** offers the correct link. Otherwise, the card should say **Preview only**.
+2. Check the creator, source and licence on the directory card. Open **Preview** and check the creator credit and sample notes. If there’s an install link, check that **Install** offers the correct link. Otherwise, the card should say **Preview only**.
 3. Link the pull request to the submission. Merging into `main` starts the Publish SN Themes workflow. Run it manually on main to rebuild without changing source.
-4. After deployment, open the theme from [Spotlight](https://snthemes.colfer.net/) and share its permanent preview link in the submission issue.
+4. After deployment, open the theme from [Theme Directory](https://snthemes.colfer.net/directory/) and share its permanent preview link in the submission issue.
 
 ## Review from GitHub Issues
 
-Keep the Pages source set to GitHub Actions. The Spotlight submissions workflow creates missing labels on installation. Run it manually on main to restore missing labels. Only PASSK3YS can trigger decisions on issues labelled `theme submission`.
+Keep the Pages source set to GitHub Actions. The Theme Directory submissions workflow creates missing labels on installation. Run it manually on main to restore missing labels. Only PASSK3YS can trigger decisions on issues labelled `theme submission`.
 
 - Add **changes requested** after leaving specific feedback. The issue stays open or reopens.
 - Add **rejected** to decline and close without publication.

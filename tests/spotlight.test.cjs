@@ -5,7 +5,7 @@ const { runInNewContext } = require("node:vm");
 const catalogue = require("../themes/catalogue.json");
 const read = name => readFileSync(require.resolve("../_site/" + name), "utf8");
 const valid = runInNewContext(read("assets/catalogue.js") + "\nvalidEntry");
-test("each Spotlight entry has a unique ID, attribution and a local stylesheet", () => {
+test("each Directory entry has a unique ID, attribution and a local stylesheet", () => {
   assert.equal(new Set(catalogue.map(t => t.id)).size, catalogue.length);
   for (const entry of catalogue) {
     assert.ok(valid(entry), entry.id);
@@ -21,42 +21,51 @@ test("reject invalid paths, broken credits and unsafe URLs", () => {
   }
 });
 test("all pages have local assets and all inline scripts parse", () => {
-  for (const page of ["index.html", "spotlight/index.html", "builder/index.html", "preview/index.html"]) {
+  for (const page of ["index.html", "directory/index.html", "builder/index.html", "preview/index.html"]) {
     const html = read(page);
     for (const [,file] of html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)) assert.ok(read(file.split("?")[0]));
     for (const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(code);
   }
 });
 
-test("Homepage, Spotlight and builder links work on both domain and project URLs", () => {
+test("Homepage, Directory and builder links work on both domain and project URLs", () => {
   const home = read("index.html");
   const builder = read("builder/index.html");
   assert.match(home, /<title>Standard Notes Themes &amp; Free Theme Builder \| SN Themes<\/title>/);
-  const spotlight = read("spotlight/index.html");
-  assert.match(spotlight, /<h1>Theme Spotlight<\/h1>/);
+  const spotlight = read("directory/index.html");
+  assert.match(spotlight, /<h1>Theme Directory<\/h1>/);
   assert.ok(spotlight.includes('<base href="../">'));
-  assert.ok(home.includes('href="spotlight/">Browse themes'));
+  assert.ok(home.includes('href="directory/">Browse themes'));
   assert.match(home, /<iframe[^>]* inert tabindex="-1"/);
-  assert.ok(read("spotlight.html").includes("location.replace('spotlight/'"));
+  assert.ok(read("spotlight.html").includes("location.replace('directory/'"));
   for (const path of ["preview/index.html", ...catalogue.map(t => "preview/" + t.id + "/index.html")]) {
-    assert.ok(read(path).includes('href="spotlight/" aria-label="Theme Spotlight"'));
+    assert.ok(read(path).includes('href="directory/" aria-label="Theme Directory"'));
   }
   assert.match(builder, /<base href="\.\.\/">/);
   for (const page of [home, spotlight, builder, read("privacy/index.html")]) {
-    assert.ok(page.includes('href="spotlight/"'));
+    assert.ok(page.includes('href="directory/"'));
     assert.match(page, /class="site-logo" href="\.\/".*SN Themes<\/a>/);
     assert.doesNotMatch(page, /href="[^"]*\.html[?#"]?/);
     assert.match(page, /href="builder\/"/);
   }
   assert.ok(read("assets/spotlight.js").includes('"preview/" + item.id + "/"'));
-  assert.match(read("spotlight.html"), /location\.replace/);
+  for (const legacy of ['spotlight.html', 'spotlight/index.html']) {
+    const html = read(legacy);
+    const script = html.match(/<script>(.*?)<\/script>/)[1];
+    for (const base of ['https://example.org/', 'https://example.org/project/']) {
+      const url = new URL(legacy+'?ref=test#listing-aqua-light', base);
+      runInNewContext(script, { location: { search:url.search, hash:url.hash,
+        replace: target => assert.equal(new URL(target,url).href,base+'directory/'+url.search+url.hash) } });
+      assert.equal(new URL(html.match(/url=([^"]+)/)[1],url).href,base+'directory/');
+    }
+  }
   for (const root of ["https://example.org/", "https://example.org/project/"]) {
     const base = new URL("../", new URL("preview/?theme=coffee", root));
     assert.equal(new URL("themes/coffee.css", base).href, root + "themes/coffee.css");
   }
 });
 
-test("Spotlight previews cannot open a theme in the editor", () => {
+test("Directory previews cannot open a theme in the editor", () => {
   const page = read("preview/index.html");
   assert.match(page, /sandbox="allow-same-origin"/);
   assert.doesNotMatch(page, /builder\.js|custom-css|id="studio"/);
@@ -99,7 +108,7 @@ test("each shared page has a unique 1200 × 630 card in the original HTML", () =
   const origin = "https://snthemes.colfer.net/";
   const seen = new Set();
   for (const item of [null, null, null, ...catalogue]) {
-    const path = item ? "preview/" + item.id + "/" : ["", "builder/", "spotlight/"][seen.size];
+    const path = item ? "preview/" + item.id + "/" : ["", "builder/", "directory/"][seen.size];
     const html = read(path + "index.html");
     const tags = Object.fromEntries([...html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)"/g)].map(m => [m[1],m[2]]));
     assert.equal(tags["og:url"], origin + path);
@@ -127,7 +136,7 @@ test("each shared page has a unique 1200 × 630 card in the original HTML", () =
   assert.equal(files.length, seen.size, "Only referenced thumbnails belong in the deployment");
 });
 
-test("the preview template and every theme keep the Spotlight footer", () => {
+test("the preview template and every theme keep the Directory footer", () => {
   const footer = read("index.html").match(/<footer>[\s\S]*?<\/footer>/)[0];
   for (const path of ["preview/index.html", ...catalogue.map(t => "preview/" + t.id + "/index.html")]) {
     const html = read(path);
@@ -192,15 +201,15 @@ test("Homepage links to four accessible FAQ disclosures below the intro", () => 
   assert.equal(new Set(rows.map(row => row[1])).size, 4);
   assert.ok(rows.every(row => row[2].trim()));
   assert.match(block, /SN Themes is an independent project\./);
-  assert.ok(block.includes('href="spotlight/"') && block.includes('href="builder/"'));
+  assert.ok(block.includes('href="directory/"') && block.includes('href="builder/"'));
 });
 
 test("each canonical page is in the sitemap with matching search and share metadata", () => {
   const origin = 'https://snthemes.colfer.net/';
-  const paths = ['', 'spotlight/', 'builder/', ...catalogue.map(t=>'preview/'+t.id+'/')];
+  const paths = ['', 'directory/', 'builder/', ...catalogue.map(t=>'preview/'+t.id+'/')];
   const urls = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
   assert.deepEqual(urls,paths.map(p=>origin+p));
-  const gallery = read('spotlight/index.html');
+  const gallery = read('directory/index.html');
   const titles = new Set(), descriptions = new Set();
   for (const path of paths) {
     const html = read(path+'index.html');
@@ -302,7 +311,7 @@ test("each dedicated preview has a palette, source, licence and no appearance sw
 test('link-only listings show the disclaimer and repository without preview assets',()=>{
   const fs=require('node:fs');
   const listings=require('../themes/listings.json');
-  const html=read('spotlight/index.html');
+  const html=read('directory/index.html');
   assert.ok(html.includes('template=listing.yml'));
   assert.ok(html.includes('template=theme.yml'));
   const cards=html.match(/<article class="listing-only".*?<\/article>/gs)||[];

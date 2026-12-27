@@ -4,7 +4,7 @@ async function showPreview() {
     const id = document.body.dataset.preview || new URLSearchParams(location.search).get("theme");
     const item = (await catalogue()).find(entry => entry.id === id);
     if (!item) {
-      details.textContent = "Theme not found. Choose another theme on Spotlight.";
+      details.textContent = "Theme not found. Choose another theme in the Theme Directory.";
       return;
     }
     if (!document.body.dataset.preview) {

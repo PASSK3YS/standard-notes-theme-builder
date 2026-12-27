@@ -1,4 +1,4 @@
-name: Spotlight submissions
+name: Theme Directory submissions
 on:
   push:
     branches: [main]
@@ -24,7 +24,7 @@ jobs:
             gh label list -R "$GITHUB_REPOSITORY" --limit 1000 --json name --jq '.[].name' | grep -Fxiq "$1" ||
               gh label create "$1" -R "$GITHUB_REPOSITORY" --color "$2" --description "$3"
           }
-          ensure_label 'theme submission' 3676ae 'Submitted for Theme Spotlight'
+          ensure_label 'theme submission' 3676ae 'Submitted for Theme Directory'
           ensure_label approved 238636 'Publish this reviewed theme'
           ensure_label 'changes requested' d99520 'Ask the submitter to revise this theme'
           ensure_label rejected b62324 'Decline this submission'

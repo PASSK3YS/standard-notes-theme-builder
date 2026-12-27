@@ -1,6 +1,7 @@
 const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
-const themes = require('../themes/catalogue.json');
+const hosted = require('../themes/catalogue.json');
+const themes = require('../scripts/listings.cjs').gallery(hosted,require('../themes/listings.json'));
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROME_BIN || '/usr/bin/google-chrome'});
   try {
@@ -11,7 +12,14 @@ const themes = require('../themes/catalogue.json');
       const errors = [];
       page.on('pageerror',e=>errors.push(e.message));
       const press = selector => mobile ? page.locator(selector).tap() : page.locator(selector).click();
-      await page.goto((process.env.SPOTLIGHT_URL || 'http://127.0.0.1:8080/spotlight/')+'?check='+Date.now());
+      await page.goto((process.env.DIRECTORY_URL || process.env.SPOTLIGHT_URL || 'http://127.0.0.1:8080/directory/')+'?check='+Date.now());
+      const root = new URL('../',page.url());
+      for (const old of ['spotlight/', 'spotlight.html', 'spotlight/index.html']) {
+        const suffix = '?from=test#listing-aqua-light';
+        await page.goto(new URL(old+suffix,root).href,{waitUntil:'commit'});
+        await page.waitForURL(new URL('directory/'+suffix,root).href);
+        assert.equal(await page.locator('h1').innerText(),'Theme Directory');
+      }
       await page.waitForSelector('#cards iframe.ready');
       await page.evaluate(()=>document.fonts.ready);
       assert.equal(await page.locator('#cards h2').first().textContent(),themes.at(-1).name);
@@ -26,7 +34,7 @@ const themes = require('../themes/catalogue.json');
           assert.equal(await page.locator('#count').innerText(),list.length+' theme'+(list.length===1?'':'s'));
           assert.equal(await page.locator('[data-order][aria-pressed=true]').getAttribute('data-order'),order);
           assert.equal(await page.locator('[data-filter][aria-pressed=true]').getAttribute('data-filter'),kind);
-          assert.equal(await page.locator('#cards article:visible a.preview').first().getAttribute('href'),'preview/'+list[0].id+'/');
+          assert.equal(await page.locator('#cards article:visible a.preview').first().getAttribute('href'),'preview/'+list.find(t=>!t.listingOnly).id+'/');
           const issues=await page.evaluate(()=>{
             const problems=[];
             if(document.documentElement.scrollWidth>innerWidth) problems.push('page overflow');
@@ -41,12 +49,18 @@ const themes = require('../themes/catalogue.json');
           assert.deepEqual(issues,[],width+'px '+issues);
         }
       }
-      await page.waitForFunction(n=>document.querySelectorAll('#cards iframe.ready').length===n,themes.length);
+      await page.waitForFunction(n=>document.querySelectorAll('#cards iframe.ready').length===n,hosted.length);
+      await press('.submit');
+      assert.ok(await page.locator('#submit-options[open]').isVisible());
+      await press('#submit-options button');
       await press('.mode');
       await press('[data-order="alpha"]');
-      await press('#cards article:first-child .install');
+      await page.locator('#cards .install:enabled').first().click();
       assert.ok(await page.locator('dialog[open]').isVisible());
       await page.keyboard.press('Escape');
+      await page.locator("#cards a.preview").first().click();
+      await press("a.back");
+      await page.waitForURL(new URL("directory/",root).href);
       assert.deepEqual(errors,[]);
       console.log(width+'px passed');
       await page.close();

@@ -5,7 +5,7 @@ const root = resolve(__dirname, '..');
 const output = resolve(root, '_site');
 rmSync(output, {recursive:true, force:true});
 for (const path of ['CNAME','LICENSE','index.html','spotlight.html','builder','privacy',
-                    'spotlight','themes','preview/index.html','assets']) {
+                    'spotlight','directory','themes','preview/index.html','assets']) {
   cpSync(resolve(root, path), resolve(output, path), {
     recursive:true,
     filter: file => file !== resolve(root, 'assets/share')
@@ -28,7 +28,7 @@ const existingCards = {
   "preview/standard-blue/": "0c0f5dbb96783bb5",
   "preview/standard-notes-obsidian-glass/": "95b7403f67f7c1dc",
   "preview/standard-notes-terminal/": "dae1db7f640b39c2",
-  "spotlight/": "39b67a5a14e02874"
+  "directory/": "39b67a5a14e02874"
 };
 const digest = value => createHash('sha256').update(value).digest('hex').slice(0,16);
 const themes = require('../themes/catalogue.json');
@@ -299,9 +299,9 @@ async function generate() {
     if(path) mkdirSync(path,{recursive:true});
     writeFileSync(path+'index.html',html);
   }
-  for (const [path,heading] of [['','Make Standard Notes your own.'],['spotlight/','Theme Spotlight'],['builder/','Theme Builder']]) {
+  for (const [path,heading] of [['','Make Standard Notes your own.'],['directory/','Theme Directory'],['builder/','Theme Builder']]) {
     let html = read(path+'index.html');
-    if (path === 'spotlight/') {
+    if (path === 'directory/') {
       html = html.replace('<div class="collection" id="cards"></div>', () =>
         '<div class="collection" id="cards">'+[...gallery].reverse().map(listing).join('')+'</div>')
         .replace('Loading themes…', gallery.length+(gallery.length===1?' theme':' themes'));
