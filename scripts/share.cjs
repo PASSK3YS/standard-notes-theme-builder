@@ -229,7 +229,16 @@ function credit(item) {
     (item.experimental ? ' · Experimental' : '')+'</div>';
 }
 
+const gallery = require('./listings.cjs').gallery(themes,require('../themes/listings.json'));
 function listing(item) {
+  if (item.listingOnly) {
+    return '<article class="listing-only" data-kind="'+item.appearance+'" id="listing-'+item.id+'" data-listing="'+item.id+'">'+
+      '<div class="repo-mark"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M12 5h26v36H12a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5Zm-5 31a5 5 0 0 1 5-5h26M19 13l-5 5 5 5m8-10 5 5-5 5"/></svg><span>Without a stated licence, SN Themes can’t show a live preview of the theme. Visit the original GitHub repository to learn more.</span></div>'+
+      '<div class="theme-title"><h2>'+escape(item.name)+'</h2><span class="badge">'+item.appearance+'</span></div>'+
+      credit(item)+'<p>'+escape(item.description)+'</p>'+
+      '<div class="card-actions"><a class="repository" href="'+escape(item.source)+'" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a></div>'+
+      '<div class="meta"><span class="badge">No licence specified</span></div></article>';
+  }
   const url = 'preview/'+item.id+'/';
   return '<article data-kind="'+escape(item.appearance)+'">'+
     '<div class="theme-title"><h2><a href="'+url+'">'+escape(item.name)+'</a></h2>'+
@@ -294,8 +303,8 @@ async function generate() {
     let html = read(path+'index.html');
     if (path === 'spotlight/') {
       html = html.replace('<div class="collection" id="cards"></div>', () =>
-        '<div class="collection" id="cards">'+[...themes].reverse().map(listing).join('')+'</div>')
-        .replace('Loading themes…', themes.length+(themes.length===1?' theme':' themes'));
+        '<div class="collection" id="cards">'+[...gallery].reverse().map(listing).join('')+'</div>')
+        .replace('Loading themes…', gallery.length+(gallery.length===1?' theme':' themes'));
     }
     const title = html.match(/<title>(.*?)<\/title>/)[1].replaceAll('&amp;', '&');
     page(path,html,title,html.match(/<meta name="description" content="([^"]+)"/)[1],heading);

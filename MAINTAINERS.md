@@ -2,6 +2,12 @@
 
 For submissions, bug reports and website contributions, see [Contributing](CONTRIBUTING.md).
 
+## Review a listing-only submission
+
+Check that the public GitHub repository belongs to the credited creator or documents their authorship, and that it really is a Standard Notes theme. Check the repository, README, package metadata and stylesheet for licence terms. If the licence is ambiguous, request clarification. Confirm that the description is original and contains no links or media. Apply the usual decision labels. Approval for this form adds metadata to themes/listings.json only. The bot checks the live entry and Spotlight card before closing the issue.
+
+A listing has no preview page, stylesheet, share image or installation link. If a licence is added later, review a full submission and remove the old listing as part of a manual upgrade.
+
 ## Review a submission with optional layers
 
 Check each layer’s licence, CSS, install manifest and package independently. Try the base alone, each layer separately and the combination on desktop and mobile. Verify that effects do not cover controls or ignore reduced motion. Reject external assets. The automatic checks allow decorative rules without a full base palette. Animations, overlays and complex graphics still need manual review.

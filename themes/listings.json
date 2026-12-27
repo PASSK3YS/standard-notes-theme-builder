@@ -1,0 +1,12 @@
+[
+  {
+    "id": "aqua-light",
+    "name": "Aqua Light",
+    "creator": "Sandra",
+    "github": "sandraor",
+    "appearance": "light",
+    "description": "A bright writing space with teal accents on the selected note, tags and toolbar.",
+    "source": "https://github.com/sandraor/sn-aqua-light-theme",
+    "after": 11
+  }
+]

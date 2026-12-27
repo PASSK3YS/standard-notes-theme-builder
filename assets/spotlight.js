@@ -1,3 +1,4 @@
+document.querySelector('.submit').onclick=()=>document.getElementById('submit-options').showModal();
 const cards = document.querySelector("#cards");
 const filters = document.querySelectorAll("[data-filter]");
 const count = document.querySelector("#count");
@@ -86,6 +87,16 @@ function show(kind) {
   count.textContent = n === 1 ? "1 theme" : n + " themes";
 }
 catalogue().then(entries => {
+  // Listing-only cards are rendered locally at build time. Keep their position
+  // among the hosted themes, without creating a thumbnail or fetching CSS.
+  const listingNodes=new Map();
+  const initial=[...cards.children].reverse();
+  for (const [position,node] of initial.entries()) {
+    const id=node.dataset.listing;
+    if (!id) continue;
+    listingNodes.set(id,node);
+    entries.splice(position,0,{id,name:node.querySelector('h2').textContent});
+  }
   const orders = document.querySelectorAll("[data-order]");
   const alphabet = new Intl.Collator("en-GB", {sensitivity:"base", numeric:true});
   let kind = "all";
@@ -104,7 +115,7 @@ catalogue().then(entries => {
       for (const item of list) cards.moveBefore(nodes.get(item.id), null);
     } else {
       cards.replaceChildren(...list.map(item => {
-        const node = card(item);
+        const node = listingNodes.get(item.id) || card(item);
         nodes.set(item.id, node);
         return node;
       }));
@@ -114,6 +125,7 @@ catalogue().then(entries => {
   for (const button of filters) button.onclick = () => { kind = button.dataset.filter; show(kind); };
   for (const button of orders) button.onclick = () => sort(button.dataset.order);
   sort("latest");
+  if (location.hash.startsWith('#listing-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }).catch(() => {
   count.textContent = cards.children.length ? "Offline list" : "Themes unavailable";
   document.getElementById("feedback").textContent = "Live samples and filters could not load. Please refresh the page.";

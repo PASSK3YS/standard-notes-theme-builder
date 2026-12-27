@@ -134,3 +134,22 @@ test('unclassified Slate licence requires all notices and exact reviewed terms',
   assert.throws(()=>resolveLicence('someone/else',file),/Licence review required/);
   assert.equal(resolveLicence('someone/else',{...file,license:{spdx_id:'GPL-3.0-only'}}).code,'GPL-3.0-only');
 });
+
+test('listing-only requests require separate confirmation and exclude hosted assets',()=>{
+  const form=require('node:fs').readFileSync('.github/ISSUE_TEMPLATE/listing.yml','utf8');
+  const label=form.split('id: listing')[1].match(/- label: (.+)/)[1];
+  const body=issue.body.split('### Link to the CSS file')[0]+'### Listing only\n\n- [x] '+label;
+  const request=parse({...issue,body});
+  assert.equal(request.listingOnly,true);
+  assert.equal(request.entry.source,'https://github.com/alex/theme');
+  assert.equal(request.path,undefined);
+  for(const bad of [body.replace('[x]','[ ]'),body.replace(label,'Yes'),body.replace('github.com','example.org'),
+    body+'\n\n### Licence\n\nMIT',body.replace('Deep blue.','![image](https://example.org/image.png)')])
+    assert.throws(()=>parse({...issue,body:bad}));
+  const {validListing,gallery}=require('../scripts/listings.cjs');
+  for(const key of ['install','layers','css','licence','thumbnail','screenshot'])
+    assert.equal(validListing({...request.entry,[key]:'forbidden'}),false);
+  assert.throws(()=>gallery([request.entry],[request.entry]),/duplicate/);
+  assert.equal(gallery([],[request.entry])[0].listingOnly,true);
+  assert.throws(()=>require('../scripts/submission.cjs').stageListing(request.entry,42,[request.entry],[]),/already exists/);
+});

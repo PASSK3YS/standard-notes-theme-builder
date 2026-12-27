@@ -192,3 +192,20 @@ article input { width: 100%; background: var(--band); border: 1px solid var(--li
   .layer-row, .layer-intro { width: 100%; }
   .layer-toggle { flex: 1 1 0; }
 }
+
+/* Link-only cards use the site's own repository illustration. */
+.listing-only .repo-mark {
+  min-height: 202px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; color: var(--sub); text-align: center; font-size: 14px;
+  background: var(--band); border: 1px solid var(--line); border-radius: 10px;
+}
+.repo-mark svg { width: 38px; height: 38px; color: var(--sub); stroke-linejoin: round; }
+.listing-only .meta .badge { text-transform: none; font-weight: 500; }
+.listing-only .repository { color: var(--link); border: 1px solid var(--line); }
+.listing-only .repository:hover { background: var(--tint); }
+@media(max-width:740px) { .listing-only .repo-mark { min-height: 0; padding: 12px; text-align: left; flex-direction: row; } .repo-mark svg { flex: none; width: 26px; height: 26px; } }
+button.submit { border: none; font-family: inherit; }
+#submit-options form { display: flex; align-items: center; justify-content: space-between; }
+#submit-options button { background: none; border: none; color: var(--sub); font-size: 24px; width: 44px; height: 44px; }
+#submit-options a { display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 12px; padding: 15px; margin: 12px 0; text-decoration: none; }
+#submit-options a:hover { border-color: var(--link); background: var(--tint); }
+#submit-options span, #submit-options small { color: var(--sub); font-size: 14px; }

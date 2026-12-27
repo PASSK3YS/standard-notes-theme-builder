@@ -1,6 +1,10 @@
 # Contributing
 
-## Share a theme
+## Suggest a theme without a licence
+
+Choose **Submit a theme → Listing only** on Spotlight or [open the listing form](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=listing.yml). Use the theme name as the issue title. Credit the original creator, select Light or Dark, write your own description and link the public repository. Leave out CSS, screenshots and install links. After review the card links to GitHub and shows **No licence specified**. There is no hosted preview or direct installation.
+
+## Share a theme with a preview
 
 You’ll need a GitHub account and a public repository containing your CSS and its licence. If you’re using [Theme Builder](https://snthemes.colfer.net/builder/), **Publish theme → Export theme** downloads `theme.css` for you to upload. For an install link, follow the [hosting guide](https://docs.colfer.net/docs/create-a-standard-notes-theme/).
 

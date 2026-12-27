@@ -1,0 +1,46 @@
+name: Suggest a theme without a licence
+description: List the original repository without hosting the theme or a preview.
+labels: ["theme submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Enter only the theme name in the issue title. Without a stated licence, SN Themes can’t show a live preview of the theme. Visitors will see your description and a link to the original GitHub repository. Leave out screenshots, code and installation links.
+  - type: input
+    id: creator
+    attributes:
+      label: Original creator
+      description: Use the format Display Name (@username).
+      placeholder: "Alex Smith (@alexsmith)"
+    validations:
+      required: true
+  - type: dropdown
+    id: appearance
+    attributes:
+      label: Appearance
+      options:
+        - Light
+        - Dark
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Describe the theme in your own words in one or two sentences.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Public GitHub repository
+      placeholder: https://github.com/username/theme
+    validations:
+      required: true
+  - type: checkboxes
+    id: listing
+    attributes:
+      label: Listing only
+      options:
+        - label: I wrote the description and am requesting a link to the original repository only.
+          required: true

@@ -298,3 +298,24 @@ test("each dedicated preview has a palette, source, licence and no appearance sw
     for (const id of ['desktop','mobile','full']) assert.ok(page.includes('id="'+id+'"'));
   }
 });
+
+test('link-only listings show the disclaimer and repository without preview assets',()=>{
+  const fs=require('node:fs');
+  const listings=require('../themes/listings.json');
+  const html=read('spotlight/index.html');
+  assert.ok(html.includes('template=listing.yml'));
+  assert.ok(html.includes('template=theme.yml'));
+  const cards=html.match(/<article class="listing-only".*?<\/article>/gs)||[];
+  assert.equal(cards.length,listings.length);
+  for(const item of listings) {
+    const card=cards.find(c=>c.includes('data-listing="'+item.id+'"'));
+    assert.ok(card.includes('No licence specified'));
+    assert.ok(card.includes('SN Themes can’t show a live preview of the theme'));
+    assert.ok(card.includes('href="'+item.source+'"'));
+    assert.doesNotMatch(card,/<iframe|<img|href="preview\/|>Install/);
+    assert.ok(!catalogue.some(t=>t.id===item.id));
+    for(const file of ['preview/'+item.id,'themes/'+item.id+'.css','themes/'+item.id+'.LICENSE.txt'])
+      assert.ok(!fs.existsSync(__dirname+'/../_site/'+file));
+    assert.ok(!read('sitemap.xml').includes('/preview/'+item.id+'/'));
+  }
+});
