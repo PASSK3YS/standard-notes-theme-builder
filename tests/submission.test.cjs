@@ -120,3 +120,17 @@ test('custom domains and extensionless manifest paths work for themes and layers
     assert.throws(()=>parse(withLayers(grain+' | '+bad)));
   }
 });
+
+test('unclassified Slate licence requires all notices and exact reviewed terms',()=>{
+  const {resolveLicence}=require('../scripts/submission.cjs');
+  const bytes=require('node:fs').readFileSync('scripts/reviewed-licences/yithian-slate-theme.txt');
+  const slug='yithian/slate-theme';
+  const file={path:'LICENSE',license:{spdx_id:'NOASSERTION'},content:bytes.toString('base64')};
+  assert.deepEqual(resolveLicence(slug,file),{code:'MIT',bytes});
+  for(const patch of [{path:'other'},{content:''},{content:Buffer.from('MIT License').toString('base64')},
+    {content:Buffer.from(bytes+'Additional conditions').toString('base64')},
+    {content:Buffer.from(bytes.toString().replace(/Copyright.*Sven.*\n/,'')).toString('base64')}])
+    assert.throws(()=>resolveLicence(slug,{...file,...patch}),/Licence review required/);
+  assert.throws(()=>resolveLicence('someone/else',file),/Licence review required/);
+  assert.equal(resolveLicence('someone/else',{...file,license:{spdx_id:'GPL-3.0-only'}}).code,'GPL-3.0-only');
+});

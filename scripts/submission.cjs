@@ -127,6 +127,17 @@ function stage(entry,css,license,number,entries,styles=[]) {
   command('git',['-c','user.name=github-actions[bot]','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com',
     'commit','-m','Publish Spotlight theme '+id+' from #'+number]);
 }
+// A repository name or licence heading alone is never enough.
+function resolveLicence(slug, file) {
+  const code=file?.license?.spdx_id;
+  const bytes=Buffer.from(file?.content || '', 'base64');
+  check(bytes.length && bytes.toString('utf8').trim(), 'Licence review required. GitHub returned no licence text.');
+  if (code && !['NOASSERTION','NONE'].includes(code)) return {code,bytes};
+  if (slug.toLowerCase()==='yithian/slate-theme' && file.path==='LICENSE' &&
+      bytes.equals(fs.readFileSync('scripts/reviewed-licences/yithian-slate-theme.txt')))
+    return {code:'MIT',bytes};
+  throw new ReviewError('Licence review required. GitHub could not classify this file and it does not match a reviewed copy.');
+}
 async function run() {
   const event=JSON.parse(read(env.GITHUB_EVENT_PATH));
   const number=event.issue.number, decision=event.label.name;
@@ -150,18 +161,15 @@ async function run() {
   if (!previous) {
     const css=await download(path,262144);
     screen(css);
-    const license=api('repos/'+slug+'/license');
-    const code=license.license?.spdx_id;
-    check(code && !['NOASSERTION','NONE'].includes(code) && license.content,
-      'GitHub could not identify the repository licence. Please check the licence file.');
-    entry.licence=code;
+    const licence=resolveLicence(slug,api('repos/'+slug+'/license'));
+    entry.licence=licence.code;
     check(valid(entry),'Invalid catalogue entry.');
     const styles=[];
     for (const url of layerPaths) {
       try { styles.push(await download(url,262144)); }
       catch { throw new ReviewError('Check the CSS link for layer '+(styles.length+1)+'.'); }
     }
-    stage(entry,css,Buffer.from(license.content,'base64'),number,entries,styles);
+    stage(entry,css,licence.bytes,number,entries,styles);
     confirm();
     command('git',['-c','credential.helper=','-c','credential.helper=!gh auth git-credential','push','origin','HEAD:refs/heads/main'],{GH_TOKEN:env.GH_TOKEN});
   } else {
@@ -201,13 +209,15 @@ async function run() {
   }
   throw Error('Timed out waiting for Pages');
 }
-module.exports={parse,screen,current,stage};
+module.exports={parse,screen,current,stage,resolveLicence};
 if (require.main===module) run().catch(error=>{
   const path=env.RUNNER_TEMP+'/spotlight-error';
   if (!fs.existsSync(path)) {
     const reason=error instanceof ReviewError ? error.message :
       'Could not complete the review. Check the source, licence, card colours, tests and branch permissions.';
-    const next=reason.startsWith('Manual review required') ?
+    const next=reason.startsWith('Licence review required') ?
+      ' Publication paused. A maintainer must review the full licence before retrying. Reapplying the label alone will not fix this.' :
+      reason.startsWith('Manual review required') ?
       ' Publication paused. A maintainer can inspect the stylesheet and follow the [manual review steps](https://github.com/'+repo+'/blob/main/MAINTAINERS.md).' :
       ' Review the issue and remove and reapply the decision label to retry.';
     fs.writeFileSync(path,reason+next);
