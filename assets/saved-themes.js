@@ -111,13 +111,19 @@ function setupSavedThemes(el, parse, current, open, valid) {
   function refresh() {
     const n=shelf.count();
     count.textContent=n;
-    el("clear-saved").disabled=!n && !shelf.hasDraft();
+    const clear=el("clear-saved"), hasDraft=shelf.hasDraft();
+    el("copy-hint").hidden=el("save-copy-form").hidden=false;
+    el("shelf-help").textContent=conflict ? "Auto-save paused because another tab changed the draft." : auto.checked
+      ? "Auto-save keeps your latest changes in one draft."
+      : "Auto-save is off. Your changes won’t be saved automatically.";
+    clear.hidden=clear.disabled=!n && !hasDraft;
+    clear.textContent=hasDraft ? (n ? "Delete draft and copies" : "Delete draft") : "Delete all copies";
     if (!panel.open) return;
     list.replaceChildren();
     if (!n) {
       const empty=document.createElement("li");
       empty.className="shelf-empty";
-      empty.textContent="No saved copies yet. Save your current design above.";
+      empty.textContent="No saved copies yet.";
       list.append(empty);
     }
     for (const {key,state,time} of shelf.list()) {
@@ -147,10 +153,10 @@ function setupSavedThemes(el, parse, current, open, valid) {
       load.onclick=()=>{
         panel.close();
         open(state);
-        el("studio-message").textContent="Opened a copy. Undo restores your previous design.";
+        el("studio-message").textContent="You’re editing a copy. The saved version won’t change.";
       };
       del.onclick=()=>confirmAction("Delete “"+title.textContent+"”?",
-        "Only this saved copy will be removed. Your working draft stays in the editor.",()=>{
+        "This deletes only this copy. Your draft stays open.",()=>{
           shelf.remove(key);
           note.textContent="Saved copy deleted.";
           refresh();
@@ -171,19 +177,26 @@ function setupSavedThemes(el, parse, current, open, valid) {
     confirm.showModal();
   }
   el("cancel-delete").onclick=()=>confirm.close();
-  el("clear-saved").onclick=()=>confirmAction("Clear all saved themes?",
-    "This deletes every saved copy and the auto-saved draft in this browser. Your design stays open. Auto-save will resume on your next edit if enabled.",()=>{
+  el("clear-saved").onclick=()=>confirmAction(el("clear-saved").textContent+"?",
+    "This can’t be undone. Your design will stay open." + (auto.checked ? " Your next edit will start a new draft." : ""),()=>{
       shelf.clear();
       conflict=false;
       say("Browser saves cleared");
-      note.textContent="All copies and the draft were deleted.";
+      note.textContent="Saved data deleted. Your design is still open.";
       refresh();
     });
   el("show-saved").onclick=()=>{
     note.textContent="";
     name.value=current().name;
     panel.showModal();
-    try { refresh(); } catch { failed(); }
+    panel.scrollTop=0;
+    try { refresh(); } catch {
+      el("shelf-help").textContent="Browser storage is unavailable.";
+      el("copy-hint").hidden=el("save-copy-form").hidden=true;
+      el("clear-saved").hidden=el("clear-saved").disabled=true;
+      list.replaceChildren();
+      note.textContent="Export your project to keep a copy.";
+    }
   };
   el("close-saved").onclick=()=>panel.close();
   form.onsubmit=e=>{
@@ -222,6 +235,10 @@ function setupSavedThemes(el, parse, current, open, valid) {
   };
   window.addEventListener("storage",e=>{
     if(e.key!==null && !e.key.startsWith(shelf.scope)) return;
+    if(confirm.open) {
+      confirm.close();
+      note.textContent="Saved themes changed in another tab. Review them before deleting.";
+    }
     try {
       auto.checked=shelf.enabled();
       if (!auto.checked || e.key===null || e.key===shelf.draftKey || e.key===shelf.scope+"off") {

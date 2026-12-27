@@ -208,7 +208,7 @@ test('local copies, draft restoration and deletion on desktop and touch screens'
     const press=selector=>phone?page.tap(selector):page.click(selector);
     const check=async()=>{
       await page.evaluate(()=>document.fonts.ready);
-      const overflow=await page.evaluate(()=>[...document.querySelectorAll('.builder-privacy,.save-bar,.save-toggle,#show-saved,.save-sheet[open],.save-sheet[open] h2,#saved-list li')]
+      const overflow=await page.evaluate(()=>[...document.querySelectorAll('.builder-privacy,.save-bar,.save-toggle,#show-saved,.save-sheet[open],.save-sheet[open] h2,#saved-list li,#save-copy-form,.shelf-links,.shelf-info,#saved-themes header')]
         .filter(n=>n.clientWidth && (n.scrollWidth>n.clientWidth+1 || n.getBoundingClientRect().right>innerWidth+1))
         .map(n=>n.id||n.className||n.tagName));
       assert.deepEqual(overflow,[],'Overflow at '+width+'px: '+overflow);
@@ -220,10 +220,19 @@ test('local copies, draft restoration and deletion on desktop and touch screens'
     await check();
     const title='M'.repeat(64);
     await press('#show-saved');
+    assert.ok(await page.isHidden('#clear-saved'));
+    assert.match(await page.textContent('#shelf-help'),/one draft/);
+    assert.ok(await page.isVisible('#copies-heading'));
+    await check();
+    const field=await page.locator('#copy-name').boundingBox();
+    const save=await page.locator('#save-copy-form button').boundingBox();
+    assert.ok(save.height>=44 && field.height>=44);
+    if(width<=380) assert.ok(save.y>=field.y+field.height);
     await page.fill('#copy-name',title);
     await press('#save-copy-form button');
     assert.equal(await page.textContent('#saved-list strong'),title);
     await check();
+    assert.equal(await page.textContent('#clear-saved'),'Delete all copies');
     await press('.save-sheet #saved-list .remove-copy');
     await check();
     await press('#cancel-delete');
@@ -232,6 +241,13 @@ test('local copies, draft restoration and deletion on desktop and touch screens'
     await press('#undo');
     assert.notEqual(await page.inputValue('#theme-name'),title);
     await press('#redo');
+    await press('#show-saved');
+    assert.equal(await page.textContent('#clear-saved'),'Delete draft and copies');
+    await check();
+    await press('#clear-saved');
+    assert.equal(await page.textContent('#confirm-title'),'Delete draft and copies?');
+    await press('#cancel-delete');
+    await press('#close-saved');
     await page.reload();
     assert.equal(await page.inputValue('#theme-name'),title);
     await press('.save-toggle');
@@ -240,14 +256,17 @@ test('local copies, draft restoration and deletion on desktop and touch screens'
     assert.notEqual(await page.inputValue('#theme-name'),title);
     assert.equal(await page.textContent('#saved-count'),'1');
     await press('#show-saved');
+    assert.match(await page.textContent('#shelf-help'),/Auto-save is off/);
     await press('#saved-list .remove-copy');
     await press('#confirm-delete');
     assert.equal(await page.textContent('#saved-count'),'0');
     await press('#close-saved');
     await press('.save-toggle');
     await press('#show-saved');
+    assert.equal(await page.textContent('#clear-saved'),'Delete draft');
     await press('#clear-saved');
     await press('#confirm-delete');
+    assert.ok(await page.isHidden('#clear-saved'));
     assert.ok(await page.isDisabled('#clear-saved'));
     assert.deepEqual(errors,[]);
     console.log('Saved themes passed at',width);

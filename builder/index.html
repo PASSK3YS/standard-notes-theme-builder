@@ -17,7 +17,7 @@
   <script src="assets/sample.js?v=3"></script>
   <script src="assets/theme.js?v=2"></script>
   <link rel="stylesheet" href="assets/site.css?v=2">
-  <link rel="stylesheet" href="assets/builder.css?v=15">
+  <link rel="stylesheet" href="assets/builder.css?v=16">
 
 </head>
 <body>
@@ -78,16 +78,20 @@
   <div id="save-feedback" aria-hidden="true" hidden></div>
   <dialog id="saved-themes" class="save-sheet" aria-labelledby="saved-heading">
     <header><h2 id="saved-heading">Saved themes</h2><button type="button" id="close-saved" aria-label="Close saved themes" autofocus>×</button></header>
-    <p>Auto-save updates your working draft. The count shows only copies you save here. Editing a copy leaves the original unchanged.</p>
+    <p><span id="shelf-help"></span> <span id="copy-hint"><strong>Save a copy</strong> to keep this version for later.</span></p>
     <form id="save-copy-form">
-      <label for="copy-name">Save current design</label>
+      <label for="copy-name">Theme name</label>
       <input type="text" id="copy-name" maxlength="64" placeholder="Theme name" required autocomplete="off">
       <button type="submit">Save a copy</button>
     </form>
     <p id="shelf-note" role="status"></p>
-    <ul id="saved-list" aria-label="Saved copies"></ul>
-    <p class="shelf-info">Only in this browser. Turning off auto-save removes the draft and keeps your saved copies. Export a project for a backup. <a href="privacy/" target="_blank" rel="noopener">Privacy policy ↗</a></p>
-    <button type="button" id="clear-saved" class="remove-copy">Clear all saved themes</button>
+    <h3 id="copies-heading">Saved copies</h3>
+    <ul id="saved-list" aria-labelledby="copies-heading"></ul>
+    <p class="shelf-info">Themes stay in this browser. To back up a theme, choose <strong>Export → Export project</strong>.</p>
+    <div class="shelf-links">
+      <a href="privacy/" target="_blank" rel="noopener">Privacy policy ↗</a>
+      <button type="button" id="clear-saved" class="remove-copy" hidden disabled>Delete draft and copies</button>
+    </div>
   </dialog>
   <dialog id="saved-confirm" class="save-sheet" aria-labelledby="confirm-title" aria-describedby="confirm-description">
     <h2 id="confirm-title"></h2><p id="confirm-description"></p>
@@ -282,7 +286,7 @@
 <script src="assets/fflate.js"></script>
 <script src="assets/palettes.js?v=1"></script>
 <script src="assets/layers.js?v=1"></script>
-<script src="assets/saved-themes.js?v=2"></script>
+<script src="assets/saved-themes.js?v=3"></script>
 <script src="assets/builder.js?v=14"></script>
 <script>
 mountSample(document.getElementById("snKC"), initBuilder);

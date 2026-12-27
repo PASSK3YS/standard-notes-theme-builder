@@ -137,3 +137,43 @@ test('show feedback only after a successful write, and dismiss after the last ed
   assert.equal(feedback.hidden,true);
   assert.equal(shelf(w,JSON.parse).hasDraft(),false);
 });
+test('dialog distinguishes the draft from saved copies and names what will be deleted',()=>{
+  const {el,ctrl}=ui();
+  el('show-saved').onclick();
+  const clear=el('clear-saved');
+  assert.equal(clear.hidden,true);
+  assert.match(el('shelf-help').textContent,/one draft/);
+  ctrl.changed();
+  el('show-saved').onclick();
+  assert.equal(clear.textContent,'Delete draft');
+  el('copy-name').value='Sea';
+  el('save-copy-form').onsubmit({preventDefault(){}});
+  assert.equal(clear.textContent,'Delete draft and copies');
+  el('auto-save').checked=false;
+  el('auto-save').onchange();
+  assert.match(el('shelf-help').textContent,/off/);
+  assert.equal(clear.textContent,'Delete all copies');
+  clear.onclick();
+  assert.equal(el('confirm-title').textContent,'Delete all copies?');
+  el('confirm-delete').onclick();
+  assert.equal(clear.hidden,true);
+});
+test('dialog explains blocked storage and does not offer unusable actions',()=>{
+  const w=browser();
+  Object.defineProperty(w,'localStorage',{get(){throw Error('blocked')}});
+  const {el}=ui(w);
+  el('show-saved').onclick();
+  assert.match(el('shelf-help').textContent,/unavailable/);
+  assert.equal(el('save-copy-form').hidden,true);
+  assert.equal(el('clear-saved').hidden,true);
+});
+test('a draft edit in another tab cancels deletion and explains the pause',()=>{
+  const {el,w,ctrl}=ui();
+  ctrl.changed();
+  el('show-saved').onclick();
+  el('clear-saved').onclick();
+  w.receive({key:shelf(w,JSON.parse).draftKey});
+  assert.equal(el('saved-confirm').open,false);
+  assert.match(el('shelf-help').textContent,/paused/);
+  assert.equal(shelf(w,JSON.parse).hasDraft(),true);
+});
