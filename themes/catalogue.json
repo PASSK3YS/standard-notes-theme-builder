@@ -106,5 +106,17 @@
     "install": "https://nienow.github.io/sn-theme-overcast/ext.json",
     "licence": "MIT",
     "submission": 2
+  },
+  {
+    "id": "cypherpunk",
+    "name": "Cypherpunk",
+    "creator": "Nicholas Truglia",
+    "github": "nickstruglia",
+    "appearance": "dark",
+    "description": "A green-phosphor cypherpunk theme for Standard Notes, with an optional digital-rain layer.",
+    "source": "https://github.com/nickstruglia/standard-notes-cypherpunk",
+    "install": "https://nickstruglia.github.io/standard-notes-cypherpunk/ext.json",
+    "licence": "MIT",
+    "submission": 3
   }
 ]
