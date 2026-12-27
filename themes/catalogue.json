@@ -143,5 +143,17 @@
     "install": "https://blog.yuggoth.space/p/QElhOTJ7gH",
     "licence": "MIT",
     "submission": 4
+  },
+  {
+    "id": "dark-green",
+    "name": "Dark Green",
+    "creator": "lelandsanders",
+    "github": "lelandsanders",
+    "appearance": "dark",
+    "description": "Green-tinted surfaces instead of flat grey, a moss-and-fern accent palette, and a tag list where you can always tell which row is selected.",
+    "source": "https://github.com/lelandsanders/SN-theme-dark-green",
+    "install": "https://cdn.jsdelivr.net/gh/lelandsanders/SN-theme-dark-green@main/ext.json",
+    "licence": "MIT",
+    "submission": 6
   }
 ]
