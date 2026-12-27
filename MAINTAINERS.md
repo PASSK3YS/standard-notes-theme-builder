@@ -65,4 +65,6 @@ The workflow tests before pushing, sends the `spotlight-approved` repository dis
 
 ## Unclassified licences
 
-When GitHub cannot classify a licence, compare the full text with the original terms and check all copyright notices before retrying. A heading alone does not establish the terms. For yithian/slate-theme, the bot accepts an unclassified LICENSE only when it matches the reviewed file in scripts/reviewed-licences byte for byte. It retains both Nord and Slate notices. Review any change before replacing the reference copy.
+When GitHub cannot classify a licence, compare the full licence text with the original terms. A heading alone is insufficient. Check and preserve all copyright notices, including those for any work the theme builds on.
+
+The bot accepts an unclassified licence only if the repository and licence file path are explicitly approved and the file matches the reviewed copy in `scripts/reviewed-licences/` byte for byte. If the file changes, review the differences before updating the reference copy and retrying the submission.
