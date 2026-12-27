@@ -131,5 +131,17 @@
         "install": "https://nickstruglia.github.io/standard-notes-cypherpunk/scanlines/ext.json"
       }
     ]
+  },
+  {
+    "id": "slate",
+    "name": "Slate",
+    "creator": "Alex Chvatal",
+    "github": "yithian",
+    "appearance": "dark",
+    "description": "A theme with shady grey and mossy green highlights.",
+    "source": "https://github.com/yithian/slate-theme",
+    "install": "https://blog.yuggoth.space/p/QElhOTJ7gH",
+    "licence": "MIT",
+    "submission": 4
   }
 ]
