@@ -78,3 +78,30 @@ test('accept a static path icon only and reject external resources',()=>{
     'a{position:fixed}', 'a{opacity:0}', 'a{pointer-events:none}', 'a{visibility:hidden}'])
     assert.throws(()=>screen(base+rule));
 });
+
+const withLayers = rows => ({...issue,body:issue.body.replace('### Permission',
+  '### Optional layers\n\n'+rows+'\n\n### Permission')});
+const glow = 'Glow | https://github.com/alex/theme/blob/main/glow.css | https://example.org/glow/ext.json';
+const grain = 'Grain | https://github.com/alex/theme/blob/main/grain.css';
+test('layer rows are optional and have independent sources and manifests',()=>{
+  assert.deepEqual(parse(withLayers('_No response_')),parse(issue));
+  const {entry,layerPaths}=parse(withLayers(glow+'\n'+grain));
+  assert.deepEqual(entry.layers.map(l=>l.name),['Glow','Grain']);
+  assert.equal(entry.layers[0].install,'https://example.org/glow/ext.json');
+  assert.equal(entry.layers[1].install,undefined);
+  assert.deepEqual(layerPaths,['glow','grain'].map(n=>'https://raw.githubusercontent.com/alex/theme/main/'+n+'.css'));
+  for (const row of [glow.replace('alex','other'),glow.replace('glow.css','../glow.css'),
+      glow.replace('glow.css','theme.css'),glow.replace('https://example','http://example'),
+      glow+'\n'+grain.replace('Grain','Glow'),glow+'\n'+grain.replace('grain.css','glow.css'),
+      glow+'\n'+grain+' | https://example.org/glow/ext.json',grain+' | | extra',Array(8).fill(grain).join('\n')])
+    assert.throws(()=>parse(withLayers(row)));
+});
+test('layers need no base palette but still require independent CSS review',()=>{
+  const style='h2 {text-shadow:0 0 2px #abc}';
+  screen(style,{layer:true});
+  assert.throws(()=>screen(style),/foreground/);
+  const {entry}=parse(withLayers(glow+'\n'+grain));
+  assert.throws(()=>stage(entry,base,'MIT',4,[],[style, 'a {background:url(other)}']),/Layer 2/);
+  assert.throws(()=>stage(entry,base,'MIT',4,[],[style]),/layer stylesheets/);
+  assert.throws(()=>screen('@keyframes rain {from {opacity:1}}',{layer:true}),/Manual review/);
+});

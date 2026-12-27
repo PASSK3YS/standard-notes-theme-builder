@@ -15,11 +15,15 @@ function parse(issue) {
   const parts = issue.body.replaceAll('\r','').trim().split(/^### /m);
   const fields = ['Original creator','Appearance','Description','Public GitHub repository',
     'Link to the CSS file','Licence','Install link (optional)','Permission'];
+  const hasLayers = parts[parts.length-2]?.startsWith('Optional layers\n');
+  if (hasLayers) fields.splice(-1,0,'Optional layers');
   check(!parts.shift() && parts.length === fields.length,'Use the original submission form headings.');
-  const [credit,mode,desc,source,file,licence,install,permission] = fields.map((field,i)=>{
+  const values = fields.map((field,i)=>{
     check(parts[i].startsWith(field+'\n'),'Check the submission form headings.');
     return parts[i].slice(field.length).trim();
   });
+  const permission = values.pop();
+  const [credit,mode,desc,source,file,licence,install,layers] = values;
   const accepted = [
     'I confirm that the linked licence allows me to share this theme as described above.',
     // Submissions created before the permission wording changed.
@@ -47,7 +51,27 @@ function parse(issue) {
     entry.install = install;
   }
   check(valid({...entry,licence:'pending'}),'Check the name (up to 64 characters), creator, appearance and description.');
-  return {entry,path,slug};
+  const layerPaths=[];
+  if (layers && layers !== '_No response_') {
+    const rows=layers.split('\n').map(s=>s.trim()).filter(Boolean);
+    check(rows.length<=6,'Submit up to six optional layers.');
+    entry.layers=rows.map((row,i)=>{
+      const fields=row.split('|').map(x=>x.trim());
+      const [name,sourceURL,manifest]=fields;
+      check(fields.length>=2 && fields.length<=3 && name && sourceURL,
+        'Layer '+(i+1)+': enter name | CSS link | optional install link.');
+      const url=sourceURL.replace('https://github.com/'+slug+'/blob/',prefix);
+      check(url.startsWith(prefix) && /^[\w.-]+\/[\w./-]+\.css$/i.test(url.slice(prefix.length)) &&
+        !url.split('/').includes('..') && !url.split('/').includes('.') && url!==path && !layerPaths.includes(url),
+        'Layer '+(i+1)+': use a separate compiled CSS file in the same GitHub repository.');
+      layerPaths.push(url);
+      const layer={id:'layer-'+(i+1),name};
+      if (manifest) layer.install=manifest;
+      return layer;
+    });
+    check(valid({...entry,licence:'pending'}),'Use unique layer names (up to 48 characters) and distinct HTTPS .json install links.');
+  }
+  return {entry,path,slug,layerPaths};
 }
 function current(event,issue) {
   return event.sender.id===54213179 && event.repository.full_name===repo &&
@@ -75,12 +99,23 @@ function command(cmd,args,extra={}) {
   const {GH_TOKEN,...safe} = env;
   return execFileSync(cmd,args,{env:{...safe,...extra},encoding:'utf8',timeout:150000,stdio:cmd==='git'?['ignore','pipe','pipe']:['ignore','inherit','inherit']})?.trim();
 }
-function stage(entry,css,license,number,entries) {
+function stage(entry,css,license,number,entries,styles=[]) {
   const {id}=entry;
   check(!entries.some(t=>t.id===id || t.name.toLowerCase()===entry.name.toLowerCase() ||
     (entry.install && t.install===entry.install) || read('themes/'+t.id+'.css').trim()===css.trim()),
     'A theme with this name, install link or stylesheet already exists.');
   check(!fs.existsSync('preview/'+id) && !fs.existsSync('themes/'+id+'.css'),'This theme ID is reserved.');
+  check(styles.length===(entry.layers?.length || 0),'Check all layer stylesheets before publishing.');
+  const files=styles.map((style,i)=>{
+    try { screen(style,{layer:true}); }
+    catch(error) {
+      if (error instanceof ReviewError) error.message+=' (Layer '+(i+1)+')';
+      throw error;
+    }
+    return 'themes/layers/'+id+'/'+entry.layers[i].id+'.css';
+  });
+  if (files.length) fs.mkdirSync('themes/layers/'+id,{recursive:true});
+  files.forEach((file,i)=>fs.writeFileSync(file,styles[i],{flag:'wx'}));
   entry.submission=number;
   fs.writeFileSync('themes/'+id+'.css',css,{flag:'wx'});
   fs.writeFileSync('themes/'+id+'.LICENSE.txt',license,{flag:'wx'});
@@ -88,7 +123,7 @@ function stage(entry,css,license,number,entries) {
   command('npm',['install','--no-save','--ignore-scripts','--package-lock=false','--no-audit','--no-fund','@napi-rs/canvas@1.2.1']);
   command('node',['scripts/share.cjs']);
   command('node',['--test','tests/spotlight.test.cjs','tests/submission.test.cjs']);
-  command('git',['add','--','themes/catalogue.json','themes/'+id+'.css','themes/'+id+'.LICENSE.txt']);
+  command('git',['add','--','themes/catalogue.json','themes/'+id+'.css','themes/'+id+'.LICENSE.txt',...files]);
   command('git',['-c','user.name=github-actions[bot]','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com',
     'commit','-m','Publish Spotlight theme '+id+' from #'+number]);
 }
@@ -109,7 +144,7 @@ async function run() {
     api(url,'PATCH',revise?{state:'open'}:{state:'closed',state_reason:'not_planned'});
     return;
   }
-  const {entry,path,slug}=parse(event.issue);
+  const {entry,path,slug,layerPaths}=parse(event.issue);
   const entries=JSON.parse(read('themes/catalogue.json'));
   const previous=entries.find(t=>t.submission===number);
   if (!previous) {
@@ -121,11 +156,19 @@ async function run() {
       'GitHub could not identify the repository licence. Please check the licence file.');
     entry.licence=code;
     check(valid(entry),'Invalid catalogue entry.');
-    stage(entry,css,Buffer.from(license.content,'base64'),number,entries);
+    const styles=[];
+    for (const url of layerPaths) {
+      try { styles.push(await download(url,262144)); }
+      catch { throw new ReviewError('Check the CSS link for layer '+(styles.length+1)+'.'); }
+    }
+    stage(entry,css,Buffer.from(license.content,'base64'),number,entries,styles);
     confirm();
     command('git',['-c','credential.helper=','-c','credential.helper=!gh auth git-credential','push','origin','HEAD:refs/heads/main'],{GH_TOKEN:env.GH_TOKEN});
   } else {
     check(previous.id===entry.id,'This issue has already published a different theme.');
+    check(!entry.layers || JSON.stringify(previous.layers)===JSON.stringify(entry.layers),
+      'This theme was already published. A maintainer must review layer changes separately.');
+    entry.layers=previous.layers;
   }
   const preview='https://snthemes.colfer.net/preview/'+entry.id+'/';
   fs.writeFileSync(env.RUNNER_TEMP+'/spotlight-error','Theme committed. Pages publication or issue update remains unconfirmed. Check Pages and reapply approved to retry.');
@@ -136,7 +179,13 @@ async function run() {
     try {
       const query='?build='+env.GITHUB_RUN_ID+'-'+i;
       const live=JSON.parse(await download('https://snthemes.colfer.net/themes/catalogue.json'+query,2000000));
-      if (!live.some(t=>t.id===entry.id && t.submission===number)) continue;
+      const published=live.find(t=>t.id===entry.id && t.submission===number);
+      if (!published || JSON.stringify(published.layers)!==JSON.stringify(entry.layers)) continue;
+      for (const layer of entry.layers || []) {
+        const file='themes/layers/'+entry.id+'/'+layer.id+'.css';
+        if ((await download('https://snthemes.colfer.net/'+file+query,262144)).trim()!==read(file).trim())
+          throw Error('Layer not deployed');
+      }
       const html=await download(preview+query,500000);
       if (!html.includes('data-preview="'+entry.id+'"')) continue;
       const card=html.match(/property="og:image" content="(https:\/\/snthemes\.colfer\.net\/assets\/share\/[a-f0-9]{16}\.png\?v=[a-f0-9]{16})"/);

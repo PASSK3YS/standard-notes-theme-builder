@@ -17,9 +17,10 @@ function byline(item) {
   return author;
 }
 
-function installButton(item) {
+function installButton(item, isLayer = false) {
   const button = element("button", item.install ? "Install" : "Preview only", "install");
   button.type = "button";
+  if (isLayer && item.install) button.setAttribute("aria-label", "Install " + item.name);
   button.disabled = !item.install;
   if (!item.install) return button;
   button.setAttribute("aria-haspopup", "dialog");
@@ -38,6 +39,10 @@ function installButton(item) {
       <div role="status"></div>
       <div class="card-actions"><button class="install">Close</button><button class="preview">Copy install link</button></div>`;
     dialog.querySelector("h2").textContent = "Install " + item.name;
+    if (isLayer) {
+      dialog.querySelector("li:last-child").textContent =
+        "In Quick settings → Appearance, switch this layer on alongside your theme.";
+    }
     const field = dialog.querySelector("input");
     field.value = item.install;
     field.onclick = () => field.select();

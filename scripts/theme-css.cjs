@@ -18,12 +18,13 @@ function staticIcon(value) {
   return /^<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg' viewBox='[0-9. -]+'><path d='[MmLlHhVvCcSsQqTtAaZz0-9., +\-]+'(?: (?:fill|stroke)='(?:none|currentColor|#[a-fA-F0-9]{3,8})'| stroke-width='[0-9.]+'| stroke-linecap='(?:round|square|butt)')*\/><\/svg>$/.test(svg);
 }
 
-function screen(css) {
+function screen(css,{layer=false}={}) {
   if (!css.trim() || css.length>65536) throw new ReviewError('Use a non-empty stylesheet up to 65,536 characters.');
   // Preserve offsets for diagnostics. Do not treat comment markers in strings as comments.
   const clean=css.replace(/"[^"\r\n]*"|'[^'\r\n]*'|\/\*[\s\S]*?\*\//g,
     m=>m.startsWith('/*') ? m.replace(/[^\r\n]/g,' ') : m);
   const groups=[], colours=new Set();
+  let hasDeclarations=false;
   function fail(at,message,manual=false) {
     const line=clean.slice(0,at).split(/\r\n?|\n/).length;
     throw new ReviewError((manual?'Manual review required':'Blocked')+' at CSS line '+line+': '+message.slice(0,200));
@@ -61,7 +62,7 @@ function screen(css) {
       fail(at,'Unbalanced quotes or a delimiter in a string.',true);
     if (inRule) {
       if (token[0]==='{') fail(at,'Nested style selectors are unsupported.',true);
-      if (text) declaration(text,at);
+      if (text) { declaration(text,at); hasDeclarations=true; }
       if (token[0]==='}') inRule=false;
       continue;
     }
@@ -78,7 +79,8 @@ function screen(css) {
     if (groups.length>8) fail(at,'Too many nested conditions.',true);
   }
   if (groups.length || inRule || clean.slice(start).trim()) fail(start,'Incomplete CSS block.');
-  if (!colours.has('--sn-stylekit-foreground-color') || !colours.has('--sn-stylekit-background-color'))
+  if (layer && !hasDeclarations) throw new ReviewError('Include CSS rules for the layer.');
+  if (!layer && (!colours.has('--sn-stylekit-foreground-color') || !colours.has('--sn-stylekit-background-color')))
     throw new ReviewError('Include unconditional StyleKit foreground and background colours.');
 }
 

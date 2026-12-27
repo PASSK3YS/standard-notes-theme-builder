@@ -85,8 +85,8 @@ test("Install offers the selected theme link and handles preview-only submission
   const navigator = { clipboard: { writeText: text => copied = text } };
   const install = runInNewContext(read("assets/install.js") + "\ninstallButton", { document, navigator });
   assert.equal(install({}).disabled, true);
-  for (const item of catalogue.filter(t => t.install)) {
-    const button = install(item);
+  for (const item of catalogue.flatMap(t => [t,...(t.layers || [])]).filter(t => t.install)) {
+    const button = install(item, !item.appearance);
     assert.equal(button.textContent, "Install");
     button.onclick();
     assert.equal(controls.input.value, item.install);
@@ -220,4 +220,58 @@ test("each canonical page is in the sitemap with matching search and share metad
   }
   assert.equal(titles.size,paths.length);
   assert.equal(descriptions.size,paths.length);
+});
+
+test("only valid reviewed files can be requested as layers", async () => {
+  const item=catalogue.find(t=>t.id==="cypherpunk");
+  assert.deepEqual(item.layers.map(l=>l.name),["Digital Rain","Scanlines"]);
+  const requests=[];
+  const css=runInNewContext(read("assets/catalogue.js")+"\nthemeCSS",{
+    fetch:async path=>{requests.push(path);return {ok:true,text:()=>read(path)};}
+  });
+  await assert.rejects(css(item,{id:"../other"}));
+  assert.equal(requests.length,0);
+  for(const patch of [{id:"../other"},{id:""},{name:""},{install:"http://example.org/a.json"},{install:item.install}])
+    assert.equal(valid({...item,layers:[{...item.layers[0],...patch}]}),false);
+  for (const theme of catalogue) for (const l of theme.layers||[]) {
+    const source=await css(theme,l);
+    assert.doesNotMatch(source,/@import\b|url\(\s*['"]?(?:https?:|inline:|\/\/)/i);
+    assert.equal(requests.at(-1),"themes/layers/"+theme.id+"/"+l.id+".css");
+  }
+  const rain=await css(item,item.layers[0]);
+  assert.equal(rain.match(/url\("data:image\/svg\+xml,/g).length,2);
+  assert.match(rain,/prefers-reduced-motion/);
+});
+test("layers toggle independently in stable order on desktop and phone, with retry after failure",async()=>{
+  const item=catalogue.find(t=>t.id==="cypherpunk");
+  for(const width of [1280,360]){
+    const elements=[],styles=[],classes=new Set();
+    const element=(tag,textContent,className)=>{
+      const el={tag,textContent,className,append(){},setAttribute(k,v){this[k]=v;}};
+      elements.push(el);return el;
+    };
+    const app={ownerDocument:{createElement:()=>({textContent:""}),head:{append:s=>styles.push(s)}},
+      classList:{add:n=>classes.add(n),remove:n=>classes.delete(n)},querySelector:()=>null};
+    const frame={clientWidth:width,before(){}};
+    let resolve,attempts=0;
+    const themeCSS=async (theme,layer)=>{
+      if(layer.id==="rain")return new Promise(r=>{resolve=r;});
+      if(!attempts++)throw Error("offline");
+      return layer.id;
+    };
+    const code=read("assets/preview.js").replace("\nshowPreview();","\n");
+    runInNewContext(code+"\nshowLayers",{themeCSS,element,installButton:()=>({})})(item,frame,app);
+    const [rain,lines]=elements.filter(e=>e.className==="layer-toggle");
+    assert.deepEqual(styles.map(s=>s.textContent),["",""]);
+    const pending=rain.onclick();
+    await rain.onclick();
+    resolve("rain"); await pending;
+    assert.equal(styles[0].textContent,"");
+    await lines.onclick(); assert.equal(lines["aria-pressed"],"false");
+    await lines.onclick(); await rain.onclick();
+    assert.deepEqual(styles.map(s=>s.textContent),["rain","scanlines"]);
+    assert.equal(classes.has("showlist"),width===360);
+    await rain.onclick(); assert.deepEqual(styles.map(s=>s.textContent),["","scanlines"]);
+    await lines.onclick(); assert.deepEqual(styles.map(s=>s.textContent),["",""]);
+  }
 });

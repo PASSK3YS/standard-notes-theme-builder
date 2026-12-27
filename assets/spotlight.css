@@ -137,3 +137,58 @@ article input { width: 100%; background: var(--band); border: 1px solid var(--li
 .theme-info summary { cursor: pointer; color: var(--link); font-weight: 600; width: fit-content; padding: 4px 0; }
 .theme-info p { margin: 4px 0; max-width: 80ch; }
 .theme-info a { color: var(--link); }
+
+.layer-bar, .layer-row, .layer-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.layer-bar { flex-wrap: wrap; margin: 0 0 14px; }
+.layer-intro { margin-right: auto; }
+.layer-intro h2 { font-size: 17px; margin: 0; }
+.layer-intro p, .layer-status { color: var(--sub); font-size: 14px; margin: 0; }
+.layer-row {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.layer-row button {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.layer-toggle { flex: 1 1 auto; min-width: 0; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.layer-toggle::before {
+  content: "";
+  flex: none;
+  width: 32px;
+  height: 19px;
+  background: radial-gradient(circle at 10px center, var(--paper) 6px, transparent 7px) no-repeat var(--sub);
+  border-radius: 20px;
+}
+.layer-toggle[aria-pressed=true] { color: var(--link); background: var(--tint); }
+.layer-toggle[aria-pressed=true]::before { background-image: radial-gradient(circle at 22px center, var(--paper) 6px, transparent 7px); background-color: var(--link); }
+.showcase .layer-row .install { background: transparent; border-left: 1px solid var(--line); color: var(--link); border-radius: 0 11px 11px 0; }
+.layer-row button:enabled:hover { background-color: var(--band); }
+.layer-row button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.layer-status:not(:empty) { flex-basis: 100%; padding: 4px 12px 8px; }
+@media(forced-colors:active) {
+  .layer-toggle::before { content: "Off"; width: auto; }
+  .layer-toggle[aria-pressed=true]::before { content: "On"; }
+}
+@media(max-width:650px) {
+  .layer-bar { gap: 7px; }
+  .layer-row, .layer-intro { width: 100%; }
+  .layer-toggle { flex: 1 1 0; }
+}

@@ -2,6 +2,14 @@
 
 For submissions, bug reports and website contributions, see [Contributing](CONTRIBUTING.md).
 
+## Review a submission with optional layers
+
+Check each layer’s licence, CSS, install manifest and package independently. Try the base alone, each layer separately and the combination on desktop and mobile. Verify that effects do not cover controls or ignore reduced motion. Reject external assets. The automatic checks allow decorative rules without a full base palette. Animations, overlays and complex graphics still need manual review.
+
+For manual listings, add a layers array to the theme in themes/catalogue.json. Each object needs a short unique id and display name, with an optional HTTPS install link. Save the reviewed files under themes/layers/THEME-ID/LAYER-ID.css. Keep each file below 65,536 characters. The optional target value "list" opens the notes list when enabled on narrow phones. The catalogue order is also the CSS order.
+
+Cypherpunk uses Nicholas Truglia’s MIT-licensed layers from nickstruglia/standard-notes-cypherpunk at 37d86e72ed579c7c8c9c47fc80c8896331b9ce83. The rain preview embeds the two tiles from scripts/rain-svg.mjs and adapts stacking and the mobile pause selector for the sample. Preserve themes/cypherpunk.LICENSE.txt. The install links point to the author’s original packages.
+
 ## Review a submission
 
 1. Check the source, authorship, permission to redistribute and licence. Keep the copyright notices and include the licence text. If there’s an install link, open the hosted manifest and check its CSS and ZIP against the reviewed source.

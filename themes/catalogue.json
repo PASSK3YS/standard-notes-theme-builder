@@ -113,10 +113,23 @@
     "creator": "Nicholas Truglia",
     "github": "nickstruglia",
     "appearance": "dark",
-    "description": "A green-phosphor cypherpunk theme for Standard Notes, with an optional digital-rain layer.",
+    "description": "A green-on-black terminal theme with optional digital rain and CRT scanlines.",
     "source": "https://github.com/nickstruglia/standard-notes-cypherpunk",
     "install": "https://nickstruglia.github.io/standard-notes-cypherpunk/ext.json",
     "licence": "MIT",
-    "submission": 3
+    "submission": 3,
+    "layers": [
+      {
+        "id": "rain",
+        "name": "Digital Rain",
+        "target": "list",
+        "install": "https://nickstruglia.github.io/standard-notes-cypherpunk/rain/ext.json"
+      },
+      {
+        "id": "scanlines",
+        "name": "Scanlines",
+        "install": "https://nickstruglia.github.io/standard-notes-cypherpunk/scanlines/ext.json"
+      }
+    ]
   }
 ]

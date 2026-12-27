@@ -69,7 +69,7 @@ function card(item) {
   heading.append(link(item.name, previewURL));
   title.append(heading, element("span", item.appearance, "badge"));
   const actions = element("div", "", "card-actions");
-  actions.append(link("Preview", previewURL, "preview"), installButton(item));
+  actions.append(link(item.layers?.length ? "Preview + layers" : "Preview", previewURL, "preview"), installButton(item));
   const meta = element("div", "", "meta");
   meta.append(link("Source ↗", item.source), element("span", item.licence));
   article.append(preview, title, byline(item), element("p", item.description), actions, meta);

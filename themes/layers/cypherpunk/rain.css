@@ -1,0 +1,251 @@
+/* Nicholas Truglia, MIT. See ../../cypherpunk.LICENSE.txt */
+/*
+  Cypherpunk Rain: digital rain behind the Standard Notes sidebar and note list.
+  A layer theme: it stacks over Cypherpunk or any other theme and only borrows
+  that theme's colors.
+
+  Elements this layer draws on (the Scanlines layer uses html::after):
+    html::before            far rain, wide screens
+    body::before            near rain, wide screens
+    #items-column::before   rain on phones, inside the note list
+    #items-column::after    static fade over it on phones
+
+  Standard Notes loads the same stylesheet in every editor iframe. Everything
+  here is keyed to #items-column, which exists only in the main app, so nothing
+  draws inside editors, and the editor column itself stays solid.
+
+  Each rain field is one tile taller than the viewport and slides down by
+  exactly one tile height, so the loop is seamless and only `transform`
+  animates (the compositor runs it without repainting). The tiles come from
+  scripts/rain-svg.mjs; the pixel heights below must match tileSize() there
+  (rain.test.mjs checks them).
+*/
+
+@media screen {
+  @supports (background: color-mix(in srgb, red 50%, transparent)) {
+    body:has(#items-column) {
+      /* How much of each panel's own color stays over the rain. */
+      --cp-rain-panel: 72%;
+    }
+
+    /* Each tile is inlined once. Without `content` these generate nothing;
+       the rules below decide which elements draw. */
+    html:has(#items-column)::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='630' viewBox='0 0 320 504' fill='none' stroke='%2322d957' stroke-width='.8' stroke-dasharray='.8 .2'%3E%3Cdefs%3E%3Cpath id='a' d='M0 0h5M4 1h1M3 2h1M2 3h2M2 4h1M1 5h1M0 6h1'/%3E%3Cpath id='b' d='M2 0h1M0 1h5M2 2h1M1 3h3M0 4h1M2 4h1M4 4h1M2 5h1M2 6h1'/%3E%3Cpath id='c' d='M0 0h5M0 1h1M4 1h1M0 2h1M4 2h1M1 3h1M3 3h1M2 4h1M1 5h1M3 5h1M0 6h1M4 6h1'/%3E%3Cpath id='d' d='M0 0h1M2 0h1M4 0h1M0 1h1M2 1h1M4 1h1M4 2h1M3 3h1M2 4h1M1 5h1M0 6h1'/%3E%3Cpath id='e' d='M0 0h4M3 1h1M3 2h1M0 3h5M3 4h1M3 5h1M2 6h1'/%3E%3Cpath id='f' d='M1 0h1M0 1h5M1 2h1M4 2h1M1 3h1M4 3h1M1 4h1M3 4h1M1 5h1M1 6h1'/%3E%3Cpath id='g' d='M0 0h5M4 1h1M1 2h2M4 2h1M1 3h1M4 3h1M1 4h4M0 6h5'/%3E%3Cpath id='h' d='M0 0h1M0 1h1M2 1h3M0 2h1M0 3h1M2 3h3M0 4h1M0 5h1M0 6h5'/%3E%3Cpath id='i' d='M0 0h1M4 0h1M1 1h1M3 1h1M2 2h1M0 3h5M2 4h1M1 5h1M3 5h1M0 6h1M4 6h1'/%3E%3Cpath id='j' d='M4 0h1M3 1h2M2 2h1M4 2h1M1 3h1M4 3h1M0 4h1M4 4h1M4 5h1M4 6h1'/%3E%3Cpath id='k' d='M0 0h5M0 1h1M4 1h1M0 2h1M2 2h1M4 2h1M0 3h1M4 3h1M0 4h5M0 5h1M0 6h1'/%3E%3Cpath id='l' d='M2 0h1M2 1h1M0 2h5M2 3h1M2 4h1M2 5h2M2 6h1M4 6h1'/%3E%3Cpath id='m' d='M0 0h3M0 1h1M0 2h1M2 2h1M4 2h1M0 3h1M3 3h1M0 4h1M2 4h1M4 4h1M0 5h1M0 6h3'/%3E%3Cpath id='n' d='M0 0h5M3 1h1M2 2h1M1 3h4M2 4h1M1 5h1M0 6h1'/%3E%3Cpath id='o' d='M0 0h5M1 1h1M3 1h1M1 2h1M3 2h1M1 3h1M3 3h1M1 4h1M3 4h1M0 5h1M3 5h1M3 6h2'/%3E%3Cpath id='p' d='M0 0h1M2 0h1M1 1h1M0 2h1M2 2h3M4 3h1M3 4h1M2 5h1M1 6h1'/%3E%3Cpath id='q' d='M0 1h4M0 2h1M3 2h1M0 3h4M3 4h1M3 5h1M3 6h2'/%3E%3Cpath id='r' d='M0 0h1M4 0h1M1 1h1M3 1h1M0 2h1M2 2h1M4 2h1M1 3h1M3 3h1M2 4h1M2 5h1M1 6h2'/%3E%3Cpath id='s' d='M0 0h5M0 1h1M1 2h1M1 3h2M2 4h1M3 5h1M4 6h1'/%3E%3Cpath id='t' d='M0 0h1M2 0h1M4 0h1M0 1h1M2 1h1M4 1h1M0 2h1M1 3h1M2 4h1M3 5h1M4 6h1'/%3E%3Cpath id='u' d='M1 0h4M1 1h1M1 2h1M0 3h5M1 4h1M1 5h1M2 6h1'/%3E%3Cpath id='v' d='M3 0h1M0 1h5M0 2h1M3 2h1M0 3h1M3 3h1M1 4h1M3 4h1M3 5h1M3 6h1'/%3E%3Cpath id='w' d='M0 0h1M0 1h2M0 2h1M2 2h1M0 3h1M3 3h1M0 4h1M4 4h1M0 5h1M0 6h1'/%3E%3Cpath id='x' d='M0 0h5M1 1h1M2 2h1M0 3h4M2 4h1M3 5h1M4 6h1'/%3E%3Cpath id='y' d='M2 0h1M4 0h1M3 1h1M0 2h3M4 2h1M0 3h1M1 4h1M2 5h1M3 6h1'/%3E%3Cpath id='z' d='M1 1h4M1 2h1M4 2h1M1 3h4M1 4h1M1 5h1M0 6h2'/%3E%3Cpath id='A' d='M0 0h5M0 1h1M4 1h1M0 2h1M3 2h2M0 3h1M2 3h1M4 3h1M0 4h2M4 4h1M0 5h1M4 5h1M0 6h5'/%3E%3Cpath id='B' d='M1 0h2M2 1h1M2 2h1M2 3h1M2 4h1M2 5h1M1 6h3'/%3E%3Cpath id='C' d='M0 0h5M4 1h1M4 2h1M0 3h5M0 4h1M0 5h1M0 6h5'/%3E%3Cpath id='D' d='M0 0h5M4 1h1M4 2h1M1 3h4M4 4h1M4 5h1M0 6h5'/%3E%3Cpath id='E' d='M0 0h1M4 0h1M0 1h1M4 1h1M0 2h1M4 2h1M0 3h5M4 4h1M4 5h1M4 6h1'/%3E%3Cpath id='F' d='M0 0h5M0 1h1M0 2h1M0 3h5M4 4h1M4 5h1M0 6h5'/%3E%3Cpath id='G' d='M0 0h1M0 1h1M0 2h1M0 3h5M0 4h1M4 4h1M0 5h1M4 5h1M0 6h5'/%3E%3Cpath id='H' d='M0 0h5M4 1h1M4 2h1M3 3h1M2 4h1M2 5h1M2 6h1'/%3E%3Cpath id='I' d='M0 0h5M0 1h1M4 1h1M0 2h1M4 2h1M1 3h3M0 4h1M4 4h1M0 5h1M4 5h1M0 6h5'/%3E%3Cpath id='J' d='M0 0h5M0 1h1M4 1h1M0 2h1M4 2h1M0 3h5M4 4h1M4 5h1M4 6h1'/%3E%3Cpath id='K' d='M2 1h1M2 2h1M0 3h5M2 4h1M2 5h1'/%3E%3Cpath id='L' d='M0 1h5M0 3h5M0 5h5'/%3E%3Cpath id='M' d='M2 1h1M1 2h1M3 2h1M0 3h1M4 3h1M1 4h1M3 4h1M2 5h1'/%3E%3Cpath id='N' d='M0 0h1M1 1h1M2 2h1M3 3h1M2 4h1M1 5h1M0 6h1'/%3E%3C/defs%3E%3Cg stroke-opacity='.85'%3E%3Cuse href='%23B' x='1' y='100'/%3E%3Cuse href='%23A' x='57' y='145'/%3E%3Cuse href='%23q' x='97' y='28'/%3E%3Cuse href='%23F' x='153' y='154'/%3E%3Cuse href='%23x' x='161' y='469'/%3E%3Cuse href='%23G' x='201' y='154'/%3E%3Cuse href='%23y' x='305' y='46'/%3E%3C/g%3E%3Cg stroke-opacity='.84'%3E%3Cuse href='%23t' x='1' y='379'/%3E%3Cuse href='%23l' x='33' y='55'/%3E%3Cuse href='%23p' x='129' y='379'/%3E%3Cuse href='%23q' x='145' y='181'/%3E%3Cuse href='%23m' x='169' y='46'/%3E%3Cuse href='%23A' x='257' y='334'/%3E%3Cuse href='%23w' x='281' y='1'/%3E%3C/g%3E%3Cg stroke-opacity='.83'%3E%3Cuse href='%23m' x='33' y='316'/%3E%3Cuse href='%23H' x='89' y='64'/%3E%3Cuse href='%23r' x='153' y='388'/%3E%3Cuse href='%23f' x='281' y='208'/%3E%3C/g%3E%3Cg stroke-opacity='.82'%3E%3Cuse href='%23j' x='297' y='235'/%3E%3C/g%3E%3Cg stroke-opacity='.81'%3E%3Cuse href='%23D' x='41' y='271'/%3E%3Cuse href='%23D' x='105' y='46'/%3E%3Cuse href='%23o' x='121' y='145'/%3E%3Cuse href='%23F' x='137' y='154'/%3E%3Cuse href='%23r' x='177' y='442'/%3E%3Cuse href='%23s' x='209' y='397'/%3E%3Cuse href='%23g' x='225' y='370'/%3E%3C/g%3E%3Cg stroke-opacity='.8'%3E%3Cuse href='%23o' x='9' y='109'/%3E%3Cuse href='%23G' x='201' y='460'/%3E%3Cuse href='%23J' x='273' y='181'/%3E%3Cuse href='%23e' x='289' y='406'/%3E%3C/g%3E%3Cg stroke-opacity='.78'%3E%3Cuse href='%23D' x='1' y='91'/%3E%3Cuse href='%23I' x='57' y='136'/%3E%3Cuse href='%23x' x='73' y='19'/%3E%3Cuse href='%23x' x='97' y='19'/%3E%3Cuse href='%23f' x='153' y='145'/%3E%3Cuse href='%23K' x='161' y='460'/%3E%3Cuse href='%23G' x='201' y='145'/%3E%3Cuse href='%23y' x='257' y='118'/%3E%3Cuse href='%23r' x='305' y='37'/%3E%3C/g%3E%3Cg stroke-opacity='.77'%3E%3Cuse href='%23m' x='129' y='370'/%3E%3Cuse href='%23e' x='145' y='172'/%3E%3Cuse href='%23q' x='161' y='244'/%3E%3Cuse href='%23J' x='169' y='37'/%3E%3Cuse href='%23l' x='257' y='325'/%3E%3Cuse href='%23H' x='281' y='496'/%3E%3Cuse href='%23k' x='313' y='73'/%3E%3C/g%3E%3Cg stroke-opacity='.76'%3E%3Cuse href='%23l' x='1' y='370'/%3E%3Cuse href='%23y' x='33' y='46'/%3E%3C/g%3E%3Cg stroke-opacity='.75'%3E%3Cuse href='%23l' x='9' y='235'/%3E%3Cuse href='%23d' x='33' y='307'/%3E%3Cuse href='%23H' x='89' y='55'/%3E%3Cuse href='%23D' x='153' y='379'/%3E%3C/g%3E%3Cg stroke-opacity='.73'%3E%3Cuse href='%23n' x='281' y='199'/%3E%3C/g%3E%3Cg stroke-opacity='.72'%3E%3Cuse href='%23z' x='25' y='172'/%3E%3Cuse href='%23f' x='169' y='307'/%3E%3Cuse href='%23u' x='241' y='235'/%3E%3Cuse href='%23p' x='297' y='226'/%3E%3C/g%3E%3Cg stroke-opacity='.71'%3E%3Cuse href='%23q' x='1' y='82'/%3E%3Cuse href='%23k' x='57' y='127'/%3E%3Cuse href='%23p' x='97' y='10'/%3E%3Cuse href='%23c' x='153' y='136'/%3E%3Cuse href='%23f' x='161' y='451'/%3E%3Cuse href='%23f' x='201' y='136'/%3E%3Cuse href='%23z' x='305' y='28'/%3E%3C/g%3E%3Cg stroke-opacity='.7'%3E%3Cuse href='%23J' x='41' y='262'/%3E%3Cuse href='%23N' x='105' y='37'/%3E%3Cuse href='%23J' x='121' y='136'/%3E%3Cuse href='%23v' x='129' y='361'/%3E%3Cuse href='%23s' x='137' y='145'/%3E%3Cuse href='%23F' x='145' y='163'/%3E%3Cuse href='%23M' x='169' y='28'/%3E%3Cuse href='%23c' x='177' y='433'/%3E%3Cuse href='%23j' x='209' y='388'/%3E%3Cuse href='%23E' x='225' y='361'/%3E%3Cuse href='%23A' x='257' y='316'/%3E%3Cuse href='%23m' x='281' y='487'/%3E%3C/g%3E%3Cg stroke-opacity='.68'%3E%3Cuse href='%23M' x='1' y='361'/%3E%3Cuse href='%23k' x='9' y='100'/%3E%3Cuse href='%23j' x='33' y='37'/%3E%3Cuse href='%23o' x='89' y='181'/%3E%3Cuse href='%23m' x='145' y='1'/%3E%3Cuse href='%23G' x='201' y='451'/%3E%3Cuse href='%23I' x='233' y='163'/%3E%3Cuse href='%23n' x='249' y='19'/%3E%3Cuse href='%23o' x='273' y='172'/%3E%3Cuse href='%23r' x='289' y='397'/%3E%3Cuse href='%23N' x='297' y='343'/%3E%3C/g%3E%3Cg stroke-opacity='.66'%3E%3Cuse href='%23m' x='33' y='298'/%3E%3Cuse href='%23r' x='73' y='10'/%3E%3Cuse href='%23o' x='89' y='46'/%3E%3Cuse href='%23J' x='153' y='370'/%3E%3Cuse href='%23J' x='257' y='109'/%3E%3C/g%3E%3Cg stroke-opacity='.65'%3E%3Cuse href='%23o' x='281' y='190'/%3E%3C/g%3E%3Cg stroke-opacity='.64'%3E%3Cuse href='%23r' x='1' y='73'/%3E%3Cuse href='%23r' x='57' y='118'/%3E%3Cuse href='%23t' x='97' y='1'/%3E%3Cuse href='%23x' x='153' y='127'/%3E%3Cuse href='%23K' x='161' y='442'/%3E%3Cuse href='%23t' x='201' y='127'/%3E%3Cuse href='%23s' x='305' y='19'/%3E%3C/g%3E%3Cg stroke-opacity='.62'%3E%3Cuse href='%23p' x='129' y='352'/%3E%3Cuse href='%23d' x='145' y='154'/%3E%3Cuse href='%23B' x='161' y='235'/%3E%3Cuse href='%23b' x='169' y='19'/%3E%3Cuse href='%23v' x='257' y='307'/%3E%3Cuse href='%23v' x='281' y='478'/%3E%3Cuse href='%23F' x='297' y='217'/%3E%3Cuse href='%23C' x='313' y='64'/%3E%3C/g%3E%3Cg stroke-opacity='.61'%3E%3Cuse href='%23y' x='1' y='352'/%3E%3Cuse href='%23N' x='33' y='28'/%3E%3C/g%3E%3Cg stroke-opacity='.6'%3E%3Cuse href='%23o' x='41' y='253'/%3E%3Cuse href='%23i' x='105' y='28'/%3E%3Cuse href='%23n' x='121' y='127'/%3E%3Cuse href='%23c' x='137' y='136'/%3E%3Cuse href='%23b' x='177' y='424'/%3E%3Cuse href='%23y' x='209' y='379'/%3E%3Cuse href='%23m' x='225' y='352'/%3E%3C/g%3E%3Cg stroke-opacity='.58'%3E%3Cuse href='%23H' x='9' y='226'/%3E%3Cuse href='%23n' x='33' y='289'/%3E%3Cuse href='%23s' x='89' y='37'/%3E%3Cuse href='%23H' x='153' y='361'/%3E%3C/g%3E%3Cg stroke-opacity='.57'%3E%3Cuse href='%23l' x='1' y='64'/%3E%3Cuse href='%23v' x='9' y='91'/%3E%3Cuse href='%23s' x='57' y='109'/%3E%3Cuse href='%23D' x='97' y='496'/%3E%3Cuse href='%23g' x='153' y='118'/%3E%3Cuse href='%23B' x='161' y='433'/%3E%3Cuse href='%23e' x='201' y='118'/%3E%3Cuse href='%23l' x='201' y='442'/%3E%3Cuse href='%23A' x='273' y='163'/%3E%3Cuse href='%23I' x='289' y='388'/%3E%3Cuse href='%23q' x='305' y='10'/%3E%3C/g%3E%3Cg stroke-opacity='.56'%3E%3Cuse href='%23l' x='281' y='181'/%3E%3C/g%3E%3Cg stroke-opacity='.55'%3E%3Cuse href='%23C' x='129' y='343'/%3E%3Cuse href='%23r' x='145' y='145'/%3E%3Cuse href='%23t' x='169' y='10'/%3E%3Cuse href='%23b' x='257' y='298'/%3E%3Cuse href='%23u' x='281' y='469'/%3E%3C/g%3E%3Cg stroke-opacity='.53'%3E%3Cuse href='%23x' x='1' y='343'/%3E%3Cuse href='%23G' x='25' y='163'/%3E%3Cuse href='%23c' x='33' y='19'/%3E%3Cuse href='%23A' x='73' y='1'/%3E%3Cuse href='%23K' x='169' y='298'/%3E%3Cuse href='%23f' x='241' y='226'/%3E%3Cuse href='%23j' x='257' y='100'/%3E%3C/g%3E%3Cg stroke-opacity='.51'%3E%3Cuse href='%23J' x='1' y='55'/%3E%3Cuse href='%23C' x='33' y='280'/%3E%3Cuse href='%23E' x='89' y='28'/%3E%3Cuse href='%23t' x='97' y='487'/%3E%3Cuse href='%23D' x='153' y='109'/%3E%3Cuse href='%23s' x='161' y='424'/%3E%3Cuse href='%23f' x='201' y='109'/%3E%3Cuse href='%23F' x='305' y='1'/%3E%3C/g%3E%3Cg stroke-opacity='.5'%3E%3Cuse href='%23a' x='105' y='19'/%3E%3Cuse href='%23i' x='121' y='118'/%3E%3Cuse href='%23o' x='137' y='127'/%3E%3Cuse href='%23a' x='177' y='415'/%3E%3Cuse href='%23H' x='209' y='370'/%3E%3Cuse href='%23E' x='225' y='343'/%3E%3C/g%3E%3Cg stroke-opacity='.49'%3E%3Cuse href='%23I' x='129' y='334'/%3E%3Cuse href='%23u' x='145' y='136'/%3E%3Cuse href='%23J' x='169' y='1'/%3E%3Cuse href='%23l' x='257' y='289'/%3E%3Cuse href='%23f' x='313' y='55'/%3E%3C/g%3E%3Cg stroke-opacity='.48'%3E%3Cuse href='%23M' x='281' y='172'/%3E%3C/g%3E%3Cg stroke-opacity='.46'%3E%3Cuse href='%23o' x='1' y='334'/%3E%3Cuse href='%23a' x='9' y='82'/%3E%3Cuse href='%23A' x='89' y='172'/%3E%3Cuse href='%23N' x='145' y='496'/%3E%3Cuse href='%23l' x='201' y='433'/%3E%3Cuse href='%23v' x='233' y='154'/%3E%3Cuse href='%23o' x='249' y='10'/%3E%3Cuse href='%23t' x='273' y='154'/%3E%3Cuse href='%23K' x='297' y='334'/%3E%3C/g%3E%3Cg stroke-opacity='.45'%3E%3Cuse href='%23s' x='1' y='46'/%3E%3Cuse href='%23w' x='57' y='91'/%3E%3Cuse href='%23i' x='97' y='478'/%3E%3Cuse href='%23K' x='153' y='100'/%3E%3Cuse href='%23a' x='161' y='415'/%3E%3Cuse href='%23r' x='201' y='100'/%3E%3Cuse href='%23J' x='305' y='496'/%3E%3C/g%3E%3Cg stroke-opacity='.44'%3E%3Cuse href='%23L' x='297' y='199'/%3E%3C/g%3E%3Cg stroke-opacity='.43'%3E%3Cuse href='%23o' x='9' y='217'/%3E%3Cuse href='%23p' x='33' y='271'/%3E%3Cuse href='%23m' x='89' y='19'/%3E%3Cuse href='%23u' x='153' y='343'/%3E%3C/g%3E%3Cg stroke-opacity='.42'%3E%3Cuse href='%23c' x='73' y='496'/%3E%3Cuse href='%23p' x='129' y='325'/%3E%3Cuse href='%23d' x='145' y='127'/%3E%3Cuse href='%23N' x='169' y='496'/%3E%3Cuse href='%23e' x='257' y='280'/%3E%3Cuse href='%23u' x='257' y='91'/%3E%3Cuse href='%23J' x='281' y='451'/%3E%3C/g%3E%3Cg stroke-opacity='.41'%3E%3Cuse href='%23l' x='41' y='235'/%3E%3Cuse href='%23A' x='105' y='10'/%3E%3Cuse href='%23u' x='121' y='109'/%3E%3Cuse href='%23J' x='137' y='118'/%3E%3Cuse href='%23m' x='177' y='406'/%3E%3Cuse href='%23t' x='209' y='361'/%3E%3C/g%3E%3Cg stroke-opacity='.4'%3E%3Cuse href='%23K' x='281' y='163'/%3E%3C/g%3E%3Cg stroke-opacity='.39'%3E%3Cuse href='%23k' x='1' y='325'/%3E%3Cuse href='%23u' x='57' y='82'/%3E%3Cuse href='%23m' x='97' y='469'/%3E%3Cuse href='%23N' x='153' y='91'/%3E%3Cuse href='%23M' x='161' y='406'/%3E%3Cuse href='%23m' x='201' y='91'/%3E%3Cuse href='%23u' x='305' y='487'/%3E%3C/g%3E%3Cg stroke-opacity='.36'%3E%3Cuse href='%23a' x='25' y='154'/%3E%3Cuse href='%23H' x='33' y='262'/%3E%3Cuse href='%23a' x='89' y='10'/%3E%3Cuse href='%23K' x='129' y='316'/%3E%3Cuse href='%23B' x='145' y='118'/%3E%3Cuse href='%23b' x='153' y='334'/%3E%3Cuse href='%23s' x='161' y='217'/%3E%3Cuse href='%23m' x='169' y='487'/%3E%3Cuse href='%23I' x='169' y='289'/%3E%3Cuse href='%23c' x='201' y='424'/%3E%3Cuse href='%23z' x='241' y='217'/%3E%3Cuse href='%23l' x='257' y='271'/%3E%3Cuse href='%23l' x='273' y='145'/%3E%3Cuse href='%23p' x='281' y='442'/%3E%3Cuse href='%23i' x='289' y='370'/%3E%3Cuse href='%23D' x='297' y='190'/%3E%3Cuse href='%23q' x='313' y='46'/%3E%3C/g%3E%3Cg stroke-opacity='.33'%3E%3Cuse href='%23I' x='1' y='316'/%3E%3Cuse href='%23E' x='33' y='496'/%3E%3Cuse href='%23H' x='57' y='73'/%3E%3Cuse href='%23c' x='97' y='460'/%3E%3Cuse href='%23w' x='153' y='82'/%3E%3Cuse href='%23p' x='161' y='397'/%3E%3Cuse href='%23M' x='201' y='82'/%3E%3C/g%3E%3Cg stroke-opacity='.32'%3E%3Cuse href='%23o' x='41' y='226'/%3E%3Cuse href='%23r' x='105' y='1'/%3E%3Cuse href='%23N' x='121' y='100'/%3E%3Cuse href='%23o' x='137' y='109'/%3E%3Cuse href='%23q' x='177' y='397'/%3E%3Cuse href='%23K' x='209' y='352'/%3E%3Cuse href='%23L' x='225' y='325'/%3E%3Cuse href='%23z' x='281' y='154'/%3E%3C/g%3E%3Cg stroke-opacity='.31'%3E%3Cuse href='%23j' x='73' y='487'/%3E%3Cuse href='%23F' x='257' y='82'/%3E%3C/g%3E%3Cg stroke-opacity='.3'%3E%3Cuse href='%23a' x='129' y='307'/%3E%3Cuse href='%23b' x='145' y='109'/%3E%3Cuse href='%23C' x='169' y='478'/%3E%3Cuse href='%23s' x='257' y='262'/%3E%3Cuse href='%23o' x='281' y='433'/%3E%3C/g%3E%3Cg stroke-opacity='.29'%3E%3Cuse href='%23M' x='9' y='208'/%3E%3Cuse href='%23c' x='33' y='253'/%3E%3Cuse href='%23i' x='89' y='1'/%3E%3Cuse href='%23v' x='153' y='325'/%3E%3C/g%3E%3Cg stroke-opacity='.28'%3E%3Cuse href='%23B' x='1' y='19'/%3E%3Cuse href='%23C' x='57' y='64'/%3E%3Cuse href='%23g' x='153' y='73'/%3E%3Cuse href='%23p' x='161' y='388'/%3E%3Cuse href='%23g' x='201' y='73'/%3E%3Cuse href='%23N' x='297' y='181'/%3E%3Cuse href='%23I' x='305' y='469'/%3E%3C/g%3E%3Cg stroke-opacity='.27'%3E%3Cuse href='%23J' x='1' y='307'/%3E%3Cuse href='%23J' x='9' y='64'/%3E%3Cuse href='%23A' x='33' y='487'/%3E%3Cuse href='%23v' x='145' y='487'/%3E%3Cuse href='%23C' x='201' y='415'/%3E%3Cuse href='%23A' x='233' y='145'/%3E%3Cuse href='%23q' x='249' y='1'/%3E%3Cuse href='%23a' x='273' y='136'/%3E%3Cuse href='%23v' x='289' y='361'/%3E%3Cuse href='%23L' x='297' y='325'/%3E%3C/g%3E%3Cg stroke-opacity='.25'%3E%3Cuse href='%23L' x='281' y='145'/%3E%3C/g%3E%3Cg stroke-opacity='.24'%3E%3Cuse href='%23t' x='129' y='298'/%3E%3Cuse href='%23K' x='145' y='100'/%3E%3Cuse href='%23J' x='161' y='208'/%3E%3Cuse href='%23t' x='169' y='469'/%3E%3Cuse href='%23J' x='257' y='253'/%3E%3Cuse href='%23E' x='281' y='424'/%3E%3Cuse href='%23J' x='313' y='37'/%3E%3C/g%3E%3Cg stroke-opacity='.23'%3E%3Cuse href='%23h' x='1' y='10'/%3E%3Cuse href='%23x' x='41' y='217'/%3E%3Cuse href='%23s' x='57' y='55'/%3E%3Cuse href='%23o' x='105' y='496'/%3E%3Cuse href='%23F' x='121' y='91'/%3E%3Cuse href='%23a' x='137' y='100'/%3E%3Cuse href='%23L' x='153' y='316'/%3E%3Cuse href='%23u' x='161' y='379'/%3E%3Cuse href='%23n' x='177' y='388'/%3E%3Cuse href='%23s' x='201' y='64'/%3E%3Cuse href='%23p' x='209' y='343'/%3E%3Cuse href='%23x' x='225' y='316'/%3E%3Cuse href='%23H' x='305' y='460'/%3E%3C/g%3E%3Cg stroke-opacity='.21'%3E%3Cuse href='%23w' x='1' y='298'/%3E%3Cuse href='%23N' x='25' y='145'/%3E%3Cuse href='%23c' x='33' y='478'/%3E%3Cuse href='%23l' x='73' y='478'/%3E%3Cuse href='%23C' x='169' y='280'/%3E%3Cuse href='%23y' x='241' y='208'/%3E%3Cuse href='%23l' x='257' y='73'/%3E%3Cuse href='%23r' x='297' y='172'/%3E%3C/g%3E%3Cg stroke-opacity='.19'%3E%3Cuse href='%23t' x='129' y='289'/%3E%3Cuse href='%23d' x='145' y='91'/%3E%3Cuse href='%23E' x='169' y='460'/%3E%3Cuse href='%23f' x='257' y='244'/%3E%3Cuse href='%23L' x='281' y='136'/%3E%3Cuse href='%23M' x='281' y='415'/%3E%3C/g%3E%3Cg stroke-opacity='.18'%3E%3Cuse href='%23M' x='1' y='1'/%3E%3Cuse href='%23d' x='9' y='55'/%3E%3Cuse href='%23I' x='57' y='46'/%3E%3Cuse href='%23a' x='97' y='433'/%3E%3Cuse href='%23N' x='153' y='55'/%3E%3Cuse href='%23z' x='161' y='370'/%3E%3Cuse href='%23G' x='201' y='55'/%3E%3Cuse href='%23L' x='201' y='406'/%3E%3Cuse href='%23b' x='273' y='127'/%3E%3Cuse href='%23q' x='289' y='352'/%3E%3Cuse href='%23e' x='305' y='451'/%3E%3C/g%3E%3Cg stroke-opacity='.17'%3E%3Cuse href='%23C' x='9' y='199'/%3E%3Cuse href='%23e' x='33' y='235'/%3E%3Cuse href='%23h' x='89' y='487'/%3E%3Cuse href='%23y' x='153' y='307'/%3E%3C/g%3E%3Cg stroke-opacity='.16'%3E%3Cuse href='%23g' x='41' y='208'/%3E%3Cuse href='%23a' x='105' y='487'/%3E%3Cuse href='%23G' x='121' y='82'/%3E%3Cuse href='%23f' x='137' y='91'/%3E%3Cuse href='%23y' x='209' y='334'/%3E%3Cuse href='%23p' x='225' y='307'/%3E%3C/g%3E%3Cg stroke-opacity='.15'%3E%3Cuse href='%23L' x='1' y='289'/%3E%3Cuse href='%23u' x='33' y='469'/%3E%3C/g%3E%3Cg stroke-opacity='.14'%3E%3Cuse href='%23C' x='129' y='280'/%3E%3Cuse href='%23f' x='145' y='82'/%3E%3Cuse href='%23I' x='161' y='199'/%3E%3Cuse href='%23G' x='169' y='451'/%3E%3Cuse href='%23m' x='257' y='235'/%3E%3Cuse href='%23M' x='281' y='406'/%3E%3Cuse href='%23a' x='297' y='163'/%3E%3Cuse href='%23g' x='313' y='28'/%3E%3C/g%3E%3Cg stroke-opacity='.13'%3E%3Cuse href='%23q' x='1' y='496'/%3E%3Cuse href='%23L' x='57' y='37'/%3E%3Cuse href='%23L' x='97' y='424'/%3E%3Cuse href='%23c' x='153' y='46'/%3E%3Cuse href='%23a' x='161' y='361'/%3E%3Cuse href='%23h' x='201' y='46'/%3E%3Cuse href='%23I' x='281' y='127'/%3E%3Cuse href='%23a' x='305' y='442'/%3E%3C/g%3E%3Cg stroke-opacity='.12'%3E%3Cuse href='%23j' x='73' y='469'/%3E%3Cuse href='%23M' x='257' y='64'/%3E%3C/g%3E%3Cg stroke-opacity='.11'%3E%3Cuse href='%23w' x='89' y='478'/%3E%3Cuse href='%23b' x='153' y='298'/%3E%3C/g%3E%3Cg stroke-opacity='.1'%3E%3Cuse href='%23v' x='1' y='280'/%3E%3Cuse href='%23r' x='9' y='46'/%3E%3Cuse href='%23D' x='33' y='460'/%3E%3Cuse href='%23l' x='89' y='154'/%3E%3Cuse href='%23H' x='145' y='73'/%3E%3Cuse href='%23H' x='145' y='478'/%3E%3Cuse href='%23z' x='169' y='442'/%3E%3Cuse href='%23w' x='201' y='397'/%3E%3Cuse href='%23B' x='233' y='136'/%3E%3Cuse href='%23e' x='249' y='496'/%3E%3Cuse href='%23J' x='257' y='226'/%3E%3Cuse href='%23j' x='273' y='118'/%3E%3Cuse href='%23j' x='281' y='397'/%3E%3Cuse href='%23K' x='289' y='343'/%3E%3Cuse href='%23d' x='297' y='316'/%3E%3C/g%3E%3Cg stroke-opacity='.09'%3E%3Cuse href='%23n' x='1' y='487'/%3E%3Cuse href='%23B' x='41' y='199'/%3E%3Cuse href='%23g' x='57' y='28'/%3E%3Cuse href='%23H' x='121' y='73'/%3E%3Cuse href='%23J' x='137' y='82'/%3E%3Cuse href='%23b' x='153' y='37'/%3E%3Cuse href='%23i' x='161' y='352'/%3E%3Cuse href='%23M' x='177' y='370'/%3E%3Cuse href='%23u' x='201' y='37'/%3E%3Cuse href='%23r' x='209' y='325'/%3E%3Cuse href='%23o' x='225' y='298'/%3E%3Cuse href='%23J' x='305' y='433'/%3E%3C/g%3E%3Cg stroke-opacity='.08'%3E%3Cuse href='%23t' x='169' y='271'/%3E%3Cuse href='%23A' x='241' y='199'/%3E%3Cuse href='%23r' x='297' y='154'/%3E%3C/g%3E%3Cg stroke-opacity='.07'%3E%3Cuse href='%23r' x='9' y='190'/%3E%3Cuse href='%23l' x='33' y='217'/%3E%3Cuse href='%23q' x='89' y='469'/%3E%3Cuse href='%23k' x='153' y='289'/%3E%3Cuse href='%23C' x='281' y='118'/%3E%3C/g%3E%3Cg stroke-opacity='.06'%3E%3Cuse href='%23i' x='1' y='271'/%3E%3Cuse href='%23L' x='33' y='451'/%3E%3Cuse href='%23a' x='129' y='262'/%3E%3Cuse href='%23x' x='145' y='64'/%3E%3Cuse href='%23I' x='161' y='190'/%3E%3Cuse href='%23A' x='169' y='433'/%3E%3Cuse href='%23A' x='257' y='217'/%3E%3Cuse href='%23C' x='313' y='19'/%3E%3C/g%3E%3Cg stroke-opacity='.05'%3E%3Cuse href='%23g' x='1' y='478'/%3E%3Cuse href='%23j' x='1' y='469'/%3E%3Cuse href='%23u' x='1' y='262'/%3E%3Cuse href='%23u' x='9' y='37'/%3E%3Cuse href='%23c' x='33' y='442'/%3E%3Cuse href='%23x' x='33' y='208'/%3E%3Cuse href='%23d' x='41' y='190'/%3E%3Cuse href='%23E' x='57' y='19'/%3E%3Cuse href='%23J' x='57' y='10'/%3E%3Cuse href='%23x' x='73' y='460'/%3E%3Cuse href='%23e' x='89' y='460'/%3E%3Cuse href='%23u' x='97' y='406'/%3E%3Cuse href='%23C' x='97' y='397'/%3E%3Cuse href='%23C' x='105' y='469'/%3E%3Cuse href='%23E' x='121' y='64'/%3E%3Cuse href='%23A' x='129' y='253'/%3E%3Cuse href='%23e' x='137' y='73'/%3E%3Cuse href='%23t' x='145' y='55'/%3E%3Cuse href='%23E' x='153' y='280'/%3E%3Cuse href='%23M' x='153' y='28'/%3E%3Cuse href='%23E' x='153' y='19'/%3E%3Cuse href='%23I' x='161' y='343'/%3E%3Cuse href='%23D' x='161' y='334'/%3E%3Cuse href='%23F' x='201' y='28'/%3E%3Cuse href='%23I' x='201' y='19'/%3E%3Cuse href='%23L' x='201' y='388'/%3E%3Cuse href='%23M' x='209' y='316'/%3E%3Cuse href='%23f' x='225' y='289'/%3E%3Cuse href='%23p' x='257' y='208'/%3E%3Cuse href='%23x' x='257' y='55'/%3E%3Cuse href='%23I' x='281' y='109'/%3E%3Cuse href='%23j' x='281' y='379'/%3E%3Cuse href='%23H' x='289' y='334'/%3E%3Cuse href='%23G' x='297' y='145'/%3E%3Cuse href='%23n' x='305' y='424'/%3E%3Cuse href='%23s' x='305' y='415'/%3E%3C/g%3E%3Cg stroke='%23c8f5d6'%3E%3Cuse href='%23j' x='1' y='109'/%3E%3Cuse href='%23v' x='1' y='388'/%3E%3Cuse href='%23p' x='9' y='244'/%3E%3Cuse href='%23x' x='9' y='118'/%3E%3Cuse href='%23z' x='25' y='181'/%3E%3Cuse href='%23h' x='33' y='64'/%3E%3Cuse href='%23m' x='33' y='325'/%3E%3Cuse href='%23E' x='41' y='280'/%3E%3Cuse href='%23g' x='57' y='154'/%3E%3Cuse href='%23m' x='73' y='28'/%3E%3Cuse href='%23F' x='89' y='190'/%3E%3Cuse href='%23b' x='89' y='73'/%3E%3Cuse href='%23N' x='97' y='37'/%3E%3Cuse href='%23d' x='105' y='55'/%3E%3Cuse href='%23k' x='121' y='154'/%3E%3Cuse href='%23n' x='129' y='388'/%3E%3Cuse href='%23f' x='137' y='163'/%3E%3Cuse href='%23C' x='145' y='190'/%3E%3Cuse href='%23r' x='145' y='10'/%3E%3Cuse href='%23z' x='153' y='397'/%3E%3Cuse href='%23d' x='153' y='163'/%3E%3Cuse href='%23j' x='161' y='478'/%3E%3Cuse href='%23p' x='161' y='253'/%3E%3Cuse href='%23e' x='169' y='55'/%3E%3Cuse href='%23o' x='169' y='316'/%3E%3Cuse href='%23u' x='177' y='451'/%3E%3Cuse href='%23u' x='201' y='163'/%3E%3Cuse href='%23H' x='201' y='469'/%3E%3Cuse href='%23J' x='209' y='406'/%3E%3Cuse href='%23N' x='225' y='379'/%3E%3Cuse href='%23g' x='233' y='172'/%3E%3Cuse href='%23m' x='241' y='244'/%3E%3Cuse href='%23n' x='249' y='28'/%3E%3Cuse href='%23u' x='257' y='343'/%3E%3Cuse href='%23n' x='257' y='127'/%3E%3Cuse href='%23u' x='273' y='190'/%3E%3Cuse href='%23i' x='281' y='217'/%3E%3Cuse href='%23M' x='281' y='10'/%3E%3Cuse href='%23I' x='289' y='415'/%3E%3Cuse href='%23G' x='297' y='352'/%3E%3Cuse href='%23i' x='297' y='244'/%3E%3Cuse href='%23K' x='305' y='55'/%3E%3Cuse href='%23E' x='313' y='82'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    body:has(#items-column)::before,
+    #items-column::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='720' viewBox='0 0 320 360' fill='none' stroke='%232bff62' stroke-width='.8' stroke-dasharray='.8 .2'%3E%3Cdefs%3E%3Cpath id='a' d='M0 0h5M4 1h1M3 2h1M2 3h2M2 4h1M1 5h1M0 6h1'/%3E%3Cpath id='b' d='M2 0h1M0 1h5M2 2h1M1 3h3M0 4h1M2 4h1M4 4h1M2 5h1M2 6h1'/%3E%3Cpath id='c' d='M0 0h5M0 1h1M4 1h1M0 2h1M4 2h1M1 3h1M3 3h1M2 4h1M1 5h1M3 5h1M0 6h1M4 6h1'/%3E%3Cpath id='d' d='M0 0h1M2 0h1M4 0h1M0 1h1M2 1h1M4 1h1M4 2h1M3 3h1M2 4h1M1 5h1M0 6h1'/%3E%3Cpath id='e' d='M0 0h4M3 1h1M3 2h1M0 3h5M3 4h1M3 5h1M2 6h1'/%3E%3Cpath id='f' d='M1 0h1M0 1h5M1 2h1M4 2h1M1 3h1M4 3h1M1 4h1M3 4h1M1 5h1M1 6h1'/%3E%3Cpath id='g' d='M0 0h5M4 1h1M1 2h2M4 2h1M1 3h1M4 3h1M1 4h4M0 6h5'/%3E%3Cpath id='h' d='M0 0h1M0 1h1M2 1h3M0 2h1M0 3h1M2 3h3M0 4h1M0 5h1M0 6h5'/%3E%3Cpath id='i' d='M0 0h1M4 0h1M1 1h1M3 1h1M2 2h1M0 3h5M2 4h1M1 5h1M3 5h1M0 6h1M4 6h1'/%3E%3Cpath id='j' d='M4 0h1M3 1h2M2 2h1M4 2h1M1 3h1M4 3h1M0 4h1M4 4h1M4 5h1M4 6h1'/%3E%3Cpath id='k' d='M0 0h5M0 1h1M4 1h1M0 2h1M2 2h1M4 2h1M0 3h1M4 3h1M0 4h5M0 5h1M0 6h1'/%3E%3Cpath id='l' d='M2 0h1M2 1h1M0 2h5M2 3h1M2 4h1M2 5h2M2 6h1M4 6h1'/%3E%3Cpath id='m' d='M0 0h3M0 1h1M0 2h1M2 2h1M4 2h1M0 3h1M3 3h1M0 4h1M2 4h1M4 4h1M0 5h1M0 6h3'/%3E%3Cpath id='n' d='M0 0h5M3 1h1M2 2h1M1 3h4M2 4h1M1 5h1M0 6h1'/%3E%3Cpath id='o' d='M0 0h5M1 1h1M3 1h1M1 2h1M3 2h1M1 3h1M3 3h1M1 4h1M3 4h1M0 5h1M3 5h1M3 6h2'/%3E%3Cpath id='p' d='M0 0h1M2 0h1M1 1h1M0 2h1M2 2h3M4 3h1M3 4h1M2 5h1M1 6h1'/%3E%3Cpath id='q' d='M0 1h4M0 2h1M3 2h1M0 3h4M3 4h1M3 5h1M3 6h2'/%3E%3Cpath id='r' d='M0 0h1M4 0h1M1 1h1M3 1h1M0 2h1M2 2h1M4 2h1M1 3h1M3 3h1M2 4h1M2 5h1M1 6h2'/%3E%3Cpath id='s' d='M0 0h5M0 1h1M1 2h1M1 3h2M2 4h1M3 5h1M4 6h1'/%3E%3Cpath id='t' d='M0 0h1M2 0h1M4 0h1M0 1h1M2 1h1M4 1h1M0 2h1M1 3h1M2 4h1M3 5h1M4 6h1'/%3E%3Cpath id='u' d='M1 0h4M1 1h1M1 2h1M0 3h5M1 4h1M1 5h1M2 6h1'/%3E%3Cpath id='v' d='M3 0h1M0 1h5M0 2h1M3 2h1M0 3h1M3 3h1M1 4h1M3 4h1M3 5h1M3 6h1'/%3E%3Cpath id='w' d='M0 0h1M0 1h2M0 2h1M2 2h1M0 3h1M3 3h1M0 4h1M4 4h1M0 5h1M0 6h1'/%3E%3Cpath id='x' d='M0 0h5M1 1h1M2 2h1M0 3h4M2 4h1M3 5h1M4 6h1'/%3E%3Cpath id='y' d='M2 0h1M4 0h1M3 1h1M0 2h3M4 2h1M0 3h1M1 4h1M2 5h1M3 6h1'/%3E%3Cpath id='z' d='M1 1h4M1 2h1M4 2h1M1 3h4M1 4h1M1 5h1M0 6h2'/%3E%3Cpath id='A' d='M0 0h5M0 1h1M4 1h1M0 2h1M3 2h2M0 3h1M2 3h1M4 3h1M0 4h2M4 4h1M0 5h1M4 5h1M0 6h5'/%3E%3Cpath id='B' d='M1 0h2M2 1h1M2 2h1M2 3h1M2 4h1M2 5h1M1 6h3'/%3E%3Cpath id='C' d='M0 0h5M4 1h1M4 2h1M0 3h5M0 4h1M0 5h1M0 6h5'/%3E%3Cpath id='D' d='M0 0h5M4 1h1M4 2h1M1 3h4M4 4h1M4 5h1M0 6h5'/%3E%3Cpath id='E' d='M0 0h1M4 0h1M0 1h1M4 1h1M0 2h1M4 2h1M0 3h5M4 4h1M4 5h1M4 6h1'/%3E%3Cpath id='F' d='M0 0h5M0 1h1M0 2h1M0 3h5M4 4h1M4 5h1M0 6h5'/%3E%3Cpath id='G' d='M0 0h1M0 1h1M0 2h1M0 3h5M0 4h1M4 4h1M0 5h1M4 5h1M0 6h5'/%3E%3Cpath id='H' d='M0 0h5M4 1h1M4 2h1M3 3h1M2 4h1M2 5h1M2 6h1'/%3E%3Cpath id='I' d='M0 0h5M0 1h1M4 1h1M0 2h1M4 2h1M1 3h3M0 4h1M4 4h1M0 5h1M4 5h1M0 6h5'/%3E%3Cpath id='J' d='M0 0h5M0 1h1M4 1h1M0 2h1M4 2h1M0 3h5M4 4h1M4 5h1M4 6h1'/%3E%3Cpath id='K' d='M2 1h1M2 2h1M0 3h5M2 4h1M2 5h1'/%3E%3Cpath id='L' d='M0 1h5M0 3h5M0 5h5'/%3E%3Cpath id='M' d='M2 1h1M1 2h1M3 2h1M0 3h1M4 3h1M1 4h1M3 4h1M2 5h1'/%3E%3Cpath id='N' d='M0 0h1M1 1h1M2 2h1M3 3h1M2 4h1M1 5h1M0 6h1'/%3E%3C/defs%3E%3Cg stroke-opacity='.86'%3E%3Cuse href='%23o' x='97' y='199'/%3E%3Cuse href='%23A' x='289' y='64'/%3E%3C/g%3E%3Cg stroke-opacity='.85'%3E%3Cuse href='%23B' x='33' y='307'/%3E%3Cuse href='%23f' x='145' y='316'/%3E%3Cuse href='%23E' x='281' y='118'/%3E%3Cuse href='%23f' x='313' y='37'/%3E%3C/g%3E%3Cg stroke-opacity='.84'%3E%3Cuse href='%23z' x='241' y='235'/%3E%3C/g%3E%3Cg stroke-opacity='.83'%3E%3Cuse href='%23v' x='57' y='55'/%3E%3Cuse href='%23f' x='137' y='172'/%3E%3Cuse href='%23D' x='225' y='199'/%3E%3C/g%3E%3Cg stroke-opacity='.82'%3E%3Cuse href='%23y' x='297' y='235'/%3E%3C/g%3E%3Cg stroke-opacity='.81'%3E%3Cuse href='%23c' x='17' y='73'/%3E%3Cuse href='%23p' x='113' y='343'/%3E%3C/g%3E%3Cg stroke-opacity='.8'%3E%3Cuse href='%23y' x='25' y='19'/%3E%3Cuse href='%23N' x='185' y='163'/%3E%3C/g%3E%3Cg stroke-opacity='.79'%3E%3Cuse href='%23k' x='97' y='190'/%3E%3Cuse href='%23G' x='289' y='55'/%3E%3C/g%3E%3Cg stroke-opacity='.78'%3E%3Cuse href='%23r' x='33' y='298'/%3E%3Cuse href='%23N' x='81' y='262'/%3E%3Cuse href='%23I' x='145' y='307'/%3E%3Cuse href='%23z' x='209' y='271'/%3E%3Cuse href='%23A' x='257' y='37'/%3E%3Cuse href='%23C' x='281' y='109'/%3E%3Cuse href='%23t' x='313' y='28'/%3E%3C/g%3E%3Cg stroke-opacity='.77'%3E%3Cuse href='%23A' x='9' y='334'/%3E%3Cuse href='%23g' x='241' y='226'/%3E%3C/g%3E%3Cg stroke-opacity='.75'%3E%3Cuse href='%23f' x='57' y='46'/%3E%3Cuse href='%23E' x='81' y='109'/%3E%3Cuse href='%23F' x='137' y='163'/%3E%3Cuse href='%23K' x='145' y='109'/%3E%3C/g%3E%3Cg stroke-opacity='.73'%3E%3Cuse href='%23d' x='97' y='181'/%3E%3Cuse href='%23H' x='225' y='190'/%3E%3Cuse href='%23D' x='289' y='46'/%3E%3C/g%3E%3Cg stroke-opacity='.72'%3E%3Cuse href='%23l' x='297' y='226'/%3E%3Cuse href='%23e' x='313' y='19'/%3E%3C/g%3E%3Cg stroke-opacity='.71'%3E%3Cuse href='%23o' x='33' y='289'/%3E%3Cuse href='%23c' x='145' y='298'/%3E%3Cuse href='%23x' x='281' y='100'/%3E%3C/g%3E%3Cg stroke-opacity='.7'%3E%3Cuse href='%23l' x='17' y='64'/%3E%3Cuse href='%23L' x='113' y='334'/%3E%3Cuse href='%23c' x='241' y='217'/%3E%3C/g%3E%3Cg stroke-opacity='.68'%3E%3Cuse href='%23z' x='25' y='10'/%3E%3Cuse href='%23F' x='185' y='154'/%3E%3C/g%3E%3Cg stroke-opacity='.67'%3E%3Cuse href='%23v' x='97' y='172'/%3E%3Cuse href='%23J' x='289' y='37'/%3E%3C/g%3E%3Cg stroke-opacity='.66'%3E%3Cuse href='%23d' x='57' y='37'/%3E%3Cuse href='%23J' x='81' y='253'/%3E%3Cuse href='%23K' x='137' y='154'/%3E%3Cuse href='%23s' x='209' y='262'/%3E%3Cuse href='%23E' x='257' y='28'/%3E%3Cuse href='%23i' x='313' y='10'/%3E%3C/g%3E%3Cg stroke-opacity='.65'%3E%3Cuse href='%23k' x='225' y='181'/%3E%3C/g%3E%3Cg stroke-opacity='.64'%3E%3Cuse href='%23N' x='33' y='280'/%3E%3Cuse href='%23B' x='145' y='289'/%3E%3Cuse href='%23y' x='281' y='91'/%3E%3C/g%3E%3Cg stroke-opacity='.62'%3E%3Cuse href='%23m' x='9' y='325'/%3E%3Cuse href='%23L' x='297' y='217'/%3E%3C/g%3E%3Cg stroke-opacity='.61'%3E%3Cuse href='%23r' x='97' y='163'/%3E%3Cuse href='%23j' x='289' y='28'/%3E%3C/g%3E%3Cg stroke-opacity='.59'%3E%3Cuse href='%23c' x='313' y='1'/%3E%3C/g%3E%3Cg stroke-opacity='.58'%3E%3Cuse href='%23M' x='57' y='28'/%3E%3Cuse href='%23w' x='81' y='100'/%3E%3Cuse href='%23l' x='137' y='145'/%3E%3Cuse href='%23d' x='145' y='100'/%3E%3C/g%3E%3Cg stroke-opacity='.57'%3E%3Cuse href='%23C' x='25' y='1'/%3E%3Cuse href='%23u' x='33' y='271'/%3E%3Cuse href='%23g' x='145' y='280'/%3E%3Cuse href='%23k' x='185' y='145'/%3E%3C/g%3E%3Cg stroke-opacity='.56'%3E%3Cuse href='%23F' x='225' y='172'/%3E%3C/g%3E%3Cg stroke-opacity='.55'%3E%3Cuse href='%23p' x='97' y='154'/%3E%3Cuse href='%23r' x='241' y='199'/%3E%3Cuse href='%23N' x='289' y='19'/%3E%3C/g%3E%3Cg stroke-opacity='.53'%3E%3Cuse href='%23x' x='81' y='244'/%3E%3Cuse href='%23k' x='209' y='253'/%3E%3Cuse href='%23z' x='257' y='19'/%3E%3Cuse href='%23a' x='297' y='208'/%3E%3Cuse href='%23J' x='313' y='352'/%3E%3C/g%3E%3Cg stroke-opacity='.51'%3E%3Cuse href='%23l' x='33' y='262'/%3E%3Cuse href='%23q' x='57' y='19'/%3E%3Cuse href='%23o' x='137' y='136'/%3E%3Cuse href='%23C' x='145' y='271'/%3E%3Cuse href='%23n' x='281' y='73'/%3E%3C/g%3E%3Cg stroke-opacity='.5'%3E%3Cuse href='%23u' x='17' y='46'/%3E%3Cuse href='%23k' x='113' y='316'/%3E%3C/g%3E%3Cg stroke-opacity='.49'%3E%3Cuse href='%23w' x='9' y='316'/%3E%3Cuse href='%23q' x='97' y='145'/%3E%3Cuse href='%23g' x='241' y='190'/%3E%3Cuse href='%23n' x='289' y='10'/%3E%3C/g%3E%3Cg stroke-opacity='.48'%3E%3Cuse href='%23H' x='225' y='163'/%3E%3C/g%3E%3Cg stroke-opacity='.47'%3E%3Cuse href='%23p' x='313' y='343'/%3E%3C/g%3E%3Cg stroke-opacity='.46'%3E%3Cuse href='%23e' x='25' y='352'/%3E%3Cuse href='%23N' x='185' y='136'/%3E%3C/g%3E%3Cg stroke-opacity='.45'%3E%3Cuse href='%23j' x='33' y='253'/%3E%3Cuse href='%23B' x='145' y='262'/%3E%3Cuse href='%23w' x='281' y='64'/%3E%3C/g%3E%3Cg stroke-opacity='.44'%3E%3Cuse href='%23I' x='97' y='136'/%3E%3Cuse href='%23e' x='289' y='1'/%3E%3Cuse href='%23D' x='297' y='199'/%3E%3C/g%3E%3Cg stroke-opacity='.43'%3E%3Cuse href='%23i' x='57' y='10'/%3E%3Cuse href='%23v' x='137' y='127'/%3E%3Cuse href='%23t' x='145' y='91'/%3E%3C/g%3E%3Cg stroke-opacity='.42'%3E%3Cuse href='%23y' x='81' y='235'/%3E%3Cuse href='%23m' x='209' y='244'/%3E%3Cuse href='%23x' x='241' y='181'/%3E%3Cuse href='%23v' x='257' y='10'/%3E%3Cuse href='%23d' x='313' y='334'/%3E%3C/g%3E%3Cg stroke-opacity='.41'%3E%3Cuse href='%23L' x='17' y='37'/%3E%3Cuse href='%23l' x='113' y='307'/%3E%3C/g%3E%3Cg stroke-opacity='.4'%3E%3Cuse href='%23r' x='225' y='154'/%3E%3C/g%3E%3Cg stroke-opacity='.39'%3E%3Cuse href='%23b' x='33' y='244'/%3E%3Cuse href='%23m' x='97' y='127'/%3E%3Cuse href='%23z' x='145' y='253'/%3E%3Cuse href='%23r' x='281' y='55'/%3E%3Cuse href='%23n' x='289' y='352'/%3E%3C/g%3E%3Cg stroke-opacity='.36'%3E%3Cuse href='%23N' x='9' y='307'/%3E%3Cuse href='%23p' x='25' y='343'/%3E%3Cuse href='%23B' x='57' y='1'/%3E%3Cuse href='%23N' x='137' y='118'/%3E%3Cuse href='%23d' x='185' y='127'/%3E%3Cuse href='%23C' x='241' y='172'/%3E%3Cuse href='%23n' x='297' y='190'/%3E%3Cuse href='%23M' x='313' y='325'/%3E%3C/g%3E%3Cg stroke-opacity='.34'%3E%3Cuse href='%23B' x='97' y='118'/%3E%3Cuse href='%23c' x='289' y='343'/%3E%3C/g%3E%3Cg stroke-opacity='.33'%3E%3Cuse href='%23m' x='33' y='235'/%3E%3Cuse href='%23u' x='145' y='244'/%3E%3C/g%3E%3Cg stroke-opacity='.32'%3E%3Cuse href='%23h' x='225' y='145'/%3E%3C/g%3E%3Cg stroke-opacity='.31'%3E%3Cuse href='%23o' x='81' y='226'/%3E%3Cuse href='%23j' x='209' y='235'/%3E%3Cuse href='%23c' x='257' y='1'/%3E%3Cuse href='%23d' x='313' y='316'/%3E%3C/g%3E%3Cg stroke-opacity='.3'%3E%3Cuse href='%23p' x='241' y='163'/%3E%3C/g%3E%3Cg stroke-opacity='.29'%3E%3Cuse href='%23k' x='57' y='352'/%3E%3Cuse href='%23e' x='81' y='82'/%3E%3Cuse href='%23e' x='97' y='109'/%3E%3Cuse href='%23o' x='137' y='109'/%3E%3Cuse href='%23A' x='145' y='82'/%3E%3Cuse href='%23f' x='289' y='334'/%3E%3C/g%3E%3Cg stroke-opacity='.28'%3E%3Cuse href='%23l' x='33' y='226'/%3E%3Cuse href='%23f' x='145' y='235'/%3E%3Cuse href='%23v' x='297' y='181'/%3E%3C/g%3E%3Cg stroke-opacity='.27'%3E%3Cuse href='%23A' x='25' y='334'/%3E%3Cuse href='%23y' x='185' y='118'/%3E%3C/g%3E%3Cg stroke-opacity='.26'%3E%3Cuse href='%23e' x='313' y='307'/%3E%3C/g%3E%3Cg stroke-opacity='.25'%3E%3Cuse href='%23l' x='225' y='136'/%3E%3C/g%3E%3Cg stroke-opacity='.24'%3E%3Cuse href='%23A' x='9' y='298'/%3E%3Cuse href='%23G' x='97' y='100'/%3E%3Cuse href='%23i' x='241' y='154'/%3E%3Cuse href='%23H' x='289' y='325'/%3E%3C/g%3E%3Cg stroke-opacity='.23'%3E%3Cuse href='%23d' x='17' y='19'/%3E%3Cuse href='%23z' x='33' y='217'/%3E%3Cuse href='%23u' x='57' y='343'/%3E%3Cuse href='%23b' x='113' y='289'/%3E%3Cuse href='%23l' x='137' y='100'/%3E%3Cuse href='%23c' x='145' y='226'/%3E%3Cuse href='%23u' x='281' y='28'/%3E%3C/g%3E%3Cg stroke-opacity='.21'%3E%3Cuse href='%23o' x='81' y='217'/%3E%3Cuse href='%23f' x='209' y='226'/%3E%3Cuse href='%23H' x='257' y='352'/%3E%3Cuse href='%23j' x='297' y='172'/%3E%3Cuse href='%23D' x='313' y='298'/%3E%3C/g%3E%3Cg stroke-opacity='.19'%3E%3Cuse href='%23a' x='97' y='91'/%3E%3Cuse href='%23t' x='225' y='127'/%3E%3Cuse href='%23a' x='241' y='145'/%3E%3Cuse href='%23v' x='289' y='316'/%3E%3C/g%3E%3Cg stroke-opacity='.18'%3E%3Cuse href='%23B' x='25' y='325'/%3E%3Cuse href='%23j' x='33' y='208'/%3E%3Cuse href='%23v' x='145' y='217'/%3E%3Cuse href='%23A' x='185' y='109'/%3E%3Cuse href='%23m' x='281' y='19'/%3E%3C/g%3E%3Cg stroke-opacity='.17'%3E%3Cuse href='%23K' x='57' y='334'/%3E%3Cuse href='%23k' x='81' y='73'/%3E%3Cuse href='%23K' x='137' y='91'/%3E%3Cuse href='%23K' x='145' y='73'/%3E%3C/g%3E%3Cg stroke-opacity='.16'%3E%3Cuse href='%23J' x='17' y='10'/%3E%3Cuse href='%23F' x='113' y='280'/%3E%3Cuse href='%23h' x='313' y='289'/%3E%3C/g%3E%3Cg stroke-opacity='.15'%3E%3Cuse href='%23p' x='97' y='82'/%3E%3Cuse href='%23E' x='289' y='307'/%3E%3C/g%3E%3Cg stroke-opacity='.14'%3E%3Cuse href='%23m' x='9' y='289'/%3E%3Cuse href='%23H' x='241' y='136'/%3E%3Cuse href='%23G' x='297' y='163'/%3E%3C/g%3E%3Cg stroke-opacity='.13'%3E%3Cuse href='%23K' x='33' y='199'/%3E%3Cuse href='%23C' x='145' y='208'/%3E%3Cuse href='%23A' x='225' y='118'/%3E%3C/g%3E%3Cg stroke-opacity='.12'%3E%3Cuse href='%23K' x='81' y='208'/%3E%3Cuse href='%23m' x='209' y='217'/%3E%3Cuse href='%23K' x='257' y='343'/%3E%3Cuse href='%23D' x='313' y='280'/%3E%3C/g%3E%3Cg stroke-opacity='.11'%3E%3Cuse href='%23H' x='57' y='325'/%3E%3Cuse href='%23m' x='97' y='73'/%3E%3Cuse href='%23r' x='137' y='82'/%3E%3Cuse href='%23d' x='289' y='298'/%3E%3C/g%3E%3Cg stroke-opacity='.1'%3E%3Cuse href='%23d' x='25' y='316'/%3E%3Cuse href='%23k' x='185' y='100'/%3E%3C/g%3E%3Cg stroke-opacity='.09'%3E%3Cuse href='%23y' x='17' y='1'/%3E%3Cuse href='%23F' x='113' y='271'/%3E%3Cuse href='%23B' x='145' y='199'/%3E%3Cuse href='%23B' x='281' y='1'/%3E%3C/g%3E%3Cg stroke-opacity='.08'%3E%3Cuse href='%23E' x='97' y='64'/%3E%3Cuse href='%23E' x='289' y='289'/%3E%3Cuse href='%23t' x='297' y='154'/%3E%3Cuse href='%23r' x='313' y='271'/%3E%3C/g%3E%3Cg stroke-opacity='.07'%3E%3Cuse href='%23b' x='57' y='316'/%3E%3Cuse href='%23b' x='81' y='64'/%3E%3Cuse href='%23B' x='137' y='73'/%3E%3Cuse href='%23L' x='145' y='64'/%3E%3Cuse href='%23n' x='225' y='109'/%3E%3C/g%3E%3Cg stroke-opacity='.06'%3E%3Cuse href='%23H' x='9' y='280'/%3E%3Cuse href='%23F' x='241' y='118'/%3E%3C/g%3E%3Cg stroke-opacity='.05'%3E%3Cuse href='%23H' x='17' y='352'/%3E%3Cuse href='%23F' x='25' y='307'/%3E%3Cuse href='%23o' x='33' y='181'/%3E%3Cuse href='%23F' x='33' y='172'/%3E%3Cuse href='%23q' x='57' y='307'/%3E%3Cuse href='%23D' x='81' y='199'/%3E%3Cuse href='%23I' x='97' y='55'/%3E%3Cuse href='%23F' x='97' y='46'/%3E%3Cuse href='%23y' x='113' y='262'/%3E%3Cuse href='%23H' x='137' y='64'/%3E%3Cuse href='%23o' x='145' y='190'/%3E%3Cuse href='%23N' x='145' y='181'/%3E%3Cuse href='%23C' x='185' y='91'/%3E%3Cuse href='%23c' x='209' y='208'/%3E%3Cuse href='%23c' x='225' y='100'/%3E%3Cuse href='%23k' x='241' y='109'/%3E%3Cuse href='%23H' x='257' y='334'/%3E%3Cuse href='%23z' x='281' y='352'/%3E%3Cuse href='%23F' x='281' y='343'/%3E%3Cuse href='%23p' x='289' y='280'/%3E%3Cuse href='%23i' x='289' y='271'/%3E%3Cuse href='%23m' x='297' y='145'/%3E%3Cuse href='%23e' x='313' y='262'/%3E%3C/g%3E%3Cg stroke='%23e4fff0'%3E%3Cuse href='%23p' x='9' y='343'/%3E%3Cuse href='%23n' x='17' y='82'/%3E%3Cuse href='%23x' x='25' y='28'/%3E%3Cuse href='%23y' x='33' y='316'/%3E%3Cuse href='%23j' x='57' y='64'/%3E%3Cuse href='%23H' x='81' y='271'/%3E%3Cuse href='%23K' x='81' y='118'/%3E%3Cuse href='%23k' x='97' y='208'/%3E%3Cuse href='%23b' x='113' y='352'/%3E%3Cuse href='%23B' x='137' y='181'/%3E%3Cuse href='%23o' x='145' y='118'/%3E%3Cuse href='%23x' x='145' y='325'/%3E%3Cuse href='%23c' x='185' y='172'/%3E%3Cuse href='%23r' x='209' y='280'/%3E%3Cuse href='%23F' x='225' y='208'/%3E%3Cuse href='%23t' x='241' y='244'/%3E%3Cuse href='%23C' x='257' y='46'/%3E%3Cuse href='%23J' x='281' y='127'/%3E%3Cuse href='%23J' x='289' y='73'/%3E%3Cuse href='%23g' x='297' y='244'/%3E%3Cuse href='%23K' x='313' y='46'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* ---- Wide screens: two full-viewport layers behind the app ---------- */
+
+    @media (min-width: 800px) {
+      html:has(#items-column)::before,
+      body:has(#items-column)::before {
+        content: "";
+        position: fixed;
+        left: 0;
+        width: 100%;
+        /* z-index 0 at the start of the document: every positioned app
+           element comes later in tree order and paints on top. */
+        z-index: 0;
+        pointer-events: none;
+        background-repeat: repeat;
+        will-change: transform;
+      }
+
+      html:has(#items-column)::before {
+        top: -630px;
+        height: calc(100% + 630px);
+        opacity: 0.32;
+        animation: cp-rain-far 34s linear infinite;
+      }
+
+      body:has(#items-column)::before {
+        top: -720px;
+        height: calc(100% + 720px);
+        opacity: 0.5;
+        animation: cp-rain-near 21s linear infinite;
+      }
+
+      /* The app's outer view paints a full-screen background; clear it so the
+         rain shows wherever a panel lets it through. */
+      body:has(#items-column) .main-ui-view {
+        background-color: transparent;
+      }
+
+      /* Sidebar and note list: their own theme color, partly see-through.
+         The overlaid gradient keeps the top (search, titles) solid and fades
+         the rain in below it and out near the bottom. It sits on the panel,
+         not the moving layer, so it stays put while the rain falls. */
+      body:has(#items-column) #navigation {
+        --cp-rain-color: var(--navigation-column-background-color);
+      }
+
+      body:has(#items-column) #items-column {
+        --cp-rain-color: var(--items-column-background-color);
+      }
+
+      body:has(#items-column) #navigation,
+      body:has(#items-column) #items-column {
+        background-color: color-mix(in srgb, var(--cp-rain-color) var(--cp-rain-panel), transparent);
+        background-image: linear-gradient(
+          var(--cp-rain-color) 3.25rem,
+          transparent 13rem,
+          transparent calc(100% - 12rem),
+          color-mix(in srgb, var(--cp-rain-color) 80%, transparent)
+        );
+      }
+
+      body:has(#items-column) #navigation-content,
+      body:has(#items-column) #notes-scrollable {
+        background-color: transparent;
+      }
+
+      /* The sidebar's sticky search row normally inherits the sidebar color;
+         keep it solid so tags scrolling under it stay hidden. */
+      body:has(#items-column) #navigation-content > .sticky {
+        background-color: var(--navigation-column-background-color);
+      }
+    }
+
+    /* ---- Phones: one layer, drawn inside the note list ------------------ */
+
+    /* On phones the panes are stacked, with the note list covering the
+       sidebar, so a see-through list would show the sidebar's text. Instead
+       the rain goes inside the list, above its background and below its
+       content (negative z-index in its own stacking context). One small
+       layer that slides away with the list, and the panels stay solid. */
+    @media (max-width: 799.98px) {
+      #items-column {
+        isolation: isolate;
+        overflow: hidden;
+      }
+
+      #items-column::before,
+      #items-column::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        width: 100%;
+        z-index: -1;
+        pointer-events: none;
+      }
+
+      #items-column::before {
+        top: -720px;
+        height: calc(100% + 720px);
+        background-repeat: repeat;
+        opacity: 0.16;
+        will-change: transform;
+        animation: cp-rain-near 21s linear infinite;
+      }
+
+      #items-column::after {
+        top: 0;
+        height: 100%;
+        background-image: linear-gradient(
+          var(--items-column-background-color) 7rem,
+          transparent 15rem,
+          transparent calc(100% - 9rem),
+          color-mix(in srgb, var(--items-column-background-color) 80%, transparent)
+        );
+      }
+
+      #items-column #notes-scrollable {
+        background-color: transparent;
+      }
+    }
+
+    /* With a note open, the phone layout's editor covers the whole list:
+       stop the rain instead of animating it unseen. */
+    @media (max-width: 510px) {
+      .app:not(.showlist) #items-column::before {
+        animation-play-state: paused;
+      }
+    }
+
+    /* Light themes: phosphor green washes out on white, so the rain needs
+       more strength there to read at the same level. */
+    @container style(--sn-stylekit-theme-type: light) {
+      html:has(#items-column)::before {
+        opacity: 0.6;
+      }
+
+      body:has(#items-column)::before {
+        opacity: 0.9;
+      }
+
+      #items-column::before {
+        opacity: 0.3;
+      }
+    }
+
+    @keyframes cp-rain-far {
+      from {
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        transform: translate3d(0, 630px, 0);
+      }
+    }
+
+    @keyframes cp-rain-near {
+      from {
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        transform: translate3d(0, 720px, 0);
+      }
+    }
+
+    /* ---- Preferences ---------------------------------------------------- */
+
+    /* Reduced motion: the rain stays, frozen. */
+    @media (prefers-reduced-motion: reduce) {
+      html:has(#items-column)::before,
+      body:has(#items-column)::before,
+      #items-column::before {
+        animation: none;
+        will-change: auto;
+      }
+    }
+
+    /* Saving data, reducing transparency, forced colors or asking for more
+       contrast: no rain, and the panels go back to solid. */
+    @media (prefers-reduced-data: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) {
+      html:has(#items-column)::before,
+      body:has(#items-column)::before,
+      #items-column::before,
+      #items-column::after {
+        content: none;
+        animation: none;
+      }
+
+      body:has(#items-column) {
+        --cp-rain-panel: 100%;
+      }
+
+      body:has(#items-column) .main-ui-view {
+        background-color: var(--editor-header-bar-background-color);
+      }
+
+      body:has(#items-column) #navigation,
+      body:has(#items-column) #items-column {
+        background-image: none;
+      }
+    }
+  }
+}
+
+/* Spotlight's sample uses a single container and swaps panes on small screens. */
+@media screen and (min-width:800px) {
+  #snKC { position: relative; z-index: 1; }
+  #app-group-root { background: transparent; }
+  body { background: var(--sn-stylekit-background-color); }
+}
+@media screen and (max-width:799.98px) {
+  #items-column { position: relative; }
+}

@@ -58,11 +58,22 @@ body:
     attributes:
       label: Install link (optional)
       description: Paste the public HTTPS link to your ext.json file. Without this link, visitors can preview the theme but won’t see an active Install button.
+  - type: textarea
+    id: layers
+    attributes:
+      label: Optional layers
+      description: |
+        Add one layer per line (up to six). Use the same repository and licence as the theme.
+        Enter the layer name, a link to its compiled CSS file and its own install link, separated by |.
+        Omit the last part for preview only. Leave this field blank if there are no layers.
+      placeholder: |
+        Soft glow | https://github.com/username/theme/blob/main/glow.css | https://example.org/glow/ext.json
+        Paper texture | https://github.com/username/theme/blob/main/paper.css
   - type: checkboxes
     id: permission
     attributes:
       label: Permission
-      description: SN Themes hosts the theme’s stylesheet and any compiled CSS in its public repository for previews.
+      description: SN Themes hosts the theme’s stylesheet, any optional layers and compiled CSS in its public repository for previews.
       options:
         - label: I confirm that the linked licence allows me to share this theme as described above.
           required: true
