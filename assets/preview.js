@@ -13,8 +13,9 @@ async function showPreview() {
     }
     if (!details.querySelector("h1")) details.replaceChildren(element("h1", item.name), byline(item));
     const baseInstall = installButton(item);
-    if (item.layers?.length && item.install) baseInstall.textContent = "Install theme";
+    if (item.layers?.length && item.install) baseInstall.setAttribute("aria-label", "Install theme");
     document.querySelector(".card-actions").append(baseInstall);
+    setupPreviewControls();
     const css = await themeCSS(item);
     const frame = document.querySelector("iframe");
     frame.title = item.name + " preview";
@@ -26,7 +27,7 @@ async function showPreview() {
       app.querySelectorAll(".title, textarea").forEach(field => field.readOnly = true);
       app.querySelectorAll(".add, .pin, .archive").forEach(button => button.style.display = "none");
       frame.hidden = false;
-      if (item.layers?.length) showLayers(item, frame, app);
+      if (item.layers?.length) showLayers(item, frame, app, document.getElementById("below"));
     });
   } catch {
     details.append(element("span", "Preview unavailable. Refresh the page or choose another theme."));
@@ -34,7 +35,7 @@ async function showPreview() {
 }
 showPreview();
 
-function showLayers(item, frame, app) {
+function showLayers(item, frame, app, panel) {
   const doc = app.ownerDocument;
   const section = element("section", "", "layer-bar");
   section.setAttribute("aria-label", "Optional layers");
@@ -87,5 +88,53 @@ function showLayers(item, frame, app) {
       }
     };
   }
-  frame.before(section);
+  panel.prepend(section);
+}
+
+// Resize the same sandbox so the selected note and layer state survive view changes.
+function setupPreviewControls() {
+  document.querySelectorAll('[data-hex]').forEach(button=>button.onclick=async()=>{
+   const hex=button.dataset.hex, status=document.getElementById('copied');
+   try{await navigator.clipboard.writeText(hex);status.textContent='Copied '+hex}
+   catch{status.textContent=hex;const range=document.createRange();range.selectNodeContents(status);const selection=getSelection();selection.removeAllRanges();selection.addRange(range)}
+  });
+  const byId=id=>document.getElementById(id), container=byId('viewer'), box=byId('canvas'), view=box.querySelector('iframe'), full=byId('full');
+  const compact=matchMedia('(max-width:620px)');
+  let phone=compact.matches;
+  let chosen=false;
+  compact.onchange=()=>{if(!chosen){phone=compact.matches;layout()}};
+  const info=document.querySelector('.theme-info');
+  if(info) info.open=true;
+  function layout(){
+   box.classList.toggle('phone',phone);
+   byId('desktop').setAttribute('aria-pressed',!phone);
+   byId('mobile').setAttribute('aria-pressed',phone);
+   const w=box.clientWidth;
+   if(!phone && w>0 && w<950){
+    const scale=w/1000;
+    view.style.cssText='width:1000px;height:'+Math.round(box.clientHeight/scale)+'px;transform:scale('+scale+');transform-origin:center';
+   }else view.style.cssText='';
+  }
+  byId('desktop').onclick=()=>{chosen=true;phone=false;layout()};
+  byId('mobile').onclick=()=>{chosen=true;phone=true;layout()};
+  new ResizeObserver(layout).observe(box);layout();
+  function expand(on){
+   container.classList.toggle('wide',on);
+   full.setAttribute('aria-pressed',String(on));
+   full.title=on?'Exit full screen':'Full screen';
+   full.setAttribute('aria-label',full.title);
+   full.querySelector('path').setAttribute('d',on?'M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5':'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5');
+   byId('below').inert=on;document.querySelector('footer').inert=on;
+  }
+  full.onclick=async()=>{
+   if(container.classList.contains('wide')){
+    try{if(document.fullscreenElement)await document.exitFullscreen()}finally{expand(false)} return;
+   }
+   expand(true);
+   try{await container.requestFullscreen()}catch{}
+  };
+  document.addEventListener('fullscreenchange',()=>expand(Boolean(document.fullscreenElement)));
+  function escapePreview(e){if(e.key==='Escape'&&!document.fullscreenElement&&!document.querySelector('dialog[open]'))expand(false)}
+  document.addEventListener('keydown',escapePreview);
+  view.addEventListener('load',()=>view.contentDocument?.addEventListener('keydown',escapePreview));
 }

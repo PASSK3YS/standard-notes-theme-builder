@@ -39,7 +39,7 @@ test("Homepage, Spotlight and builder links work on both domain and project URLs
   assert.match(home, /<iframe[^>]* inert tabindex="-1"/);
   assert.ok(read("spotlight.html").includes("location.replace('spotlight/'"));
   for (const path of ["preview/index.html", ...catalogue.map(t => "preview/" + t.id + "/index.html")]) {
-    assert.ok(read(path).includes('href="spotlight/">← Theme Spotlight'));
+    assert.ok(read(path).includes('href="spotlight/" aria-label="Theme Spotlight"'));
   }
   assert.match(builder, /<base href="\.\.\/">/);
   for (const page of [home, spotlight, builder, read("privacy/index.html")]) {
@@ -260,7 +260,7 @@ test("layers toggle independently in stable order on desktop and phone, with ret
       return layer.id;
     };
     const code=read("assets/preview.js").replace("\nshowPreview();","\n");
-    runInNewContext(code+"\nshowLayers",{themeCSS,element,installButton:()=>({})})(item,frame,app);
+    runInNewContext(code+"\nshowLayers",{themeCSS,element,installButton:()=>({})})(item,frame,app,{prepend(){}});
     const [rain,lines]=elements.filter(e=>e.className==="layer-toggle");
     assert.deepEqual(styles.map(s=>s.textContent),["",""]);
     const pending=rain.onclick();
@@ -282,4 +282,19 @@ test('catalogue accepts extensionless HTTPS install links for base and layers',(
   assert.ok(valid(item));
   assert.ok(!valid({...item,install:install+'-paper'}));
   assert.ok(!valid({...item,install:'https://themes.example.org/index.html'}));
+});
+
+test("each dedicated preview has a palette, source, licence and no appearance switcher",()=>{
+  for(const item of catalogue) {
+    const page=read("preview/"+item.id+"/index.html");
+    assert.ok(page.includes('href="'+item.source+'"'));
+    assert.ok(page.includes('Licence · '+item.licence));
+    const path=page.match(/href="([^"]+)"[^>]*>Licence · /)[1];
+    if (path.startsWith('themes/')) assert.ok(read(path).trim().length>0);
+    const chips=[...page.matchAll(/data-hex="(#[A-F0-9]{6})"/g)].map(m=>m[1]);
+    assert.ok(chips.length>=1 && chips.length<=6);
+    assert.equal(chips.length,new Set(chips).size);
+    assert.doesNotMatch(page,/class="mode"|<select/);
+    for (const id of ['desktop','mobile','full']) assert.ok(page.includes('id="'+id+'"'));
+  }
 });

@@ -14,6 +14,11 @@ test('layer projects allow legacy drafts and reject invalid controls', () => {
   assert.throws(()=>layers.parse({custom:{on:true,syntax:'css',code:'x'.repeat(12289)}}));
 });
 test('desktop and phone layer preview, undo, SCSS and CSS downloads', {skip:!process.env.CHROME_BIN},async t=>{
+  const {browser,origin}=await serveSite(t);
+  await checkBuilder(browser,origin);
+});
+
+async function serveSite(t) {
   const {chromium} = require('playwright-core');
   const path = require('node:path');
   const root = path.resolve(__dirname,'..','_site');
@@ -29,13 +34,17 @@ test('desktop and phone layer preview, undo, SCSS and CSS downloads', {skip:!pro
   t.after(()=>server.close());
   const browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
   t.after(()=>browser.close());
+  return {browser,origin:'http://127.0.0.1:'+server.address().port};
+}
+
+async function checkBuilder(browser,origin) {
   for(const width of [1440,390,320]) {
     const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce'});
     page.setDefaultTimeout(12000);
     console.log('Testing width',width);
     const errors=[];
     page.on('pageerror',error=>{console.error(error.message); errors.push(error.message)});
-    await page.goto('http://127.0.0.1:'+server.address().port+'/builder/');
+    await page.goto(origin+'/builder/');
     const tab=page.locator('[data-panel="layers"]');
     await tab.click();
     const frame=page.frameLocator('#snKC');
@@ -75,6 +84,61 @@ test('desktop and phone layer preview, undo, SCSS and CSS downloads', {skip:!pro
     await tab.click();
     assert.equal(await page.locator('.layer-option > button[aria-pressed=true]').count(),9);
     assert.deepEqual(errors,[]);
+    await page.close();
+  }
+}
+
+test('Spotlight controls preserve the live frame on desktop and mobile', {skip:!process.env.CHROME_BIN}, async t=>{
+  const {browser,origin}=await serveSite(t);
+  for(const width of [1440,900,390,320]) {
+    const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce'});
+    page.setDefaultTimeout(6500);
+    const errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    const mode=width===390||width===900?'dark':'light';
+    await page.addInitScript(value=>localStorage.setItem('sn-builder-mode',value),mode);
+    const size=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
+    for(const id of ['overcast','cypherpunk','standard-notes-obsidian-glass']) {
+      console.log('Checking preview',id,width,mode);
+      await page.goto(origin+'/preview/'+id+'/');
+      const iframe=page.locator('#canvas iframe');
+      await iframe.waitFor();
+      assert.equal(await page.getAttribute('html','data-theme'),mode);
+      assert.equal(await page.getAttribute('#mobile','aria-pressed'),String(width<620));
+      assert.ok(await size(),'overflow '+id+' '+width);
+      assert.equal(await page.locator('.layer-bar').count(),id==='cypherpunk'?1:0);
+      await page.click('#desktop');
+      assert.ok(await iframe.evaluate(f=>f.clientWidth>=930));
+      const frame=page.frameLocator('iframe');
+      await frame.locator('.content-list-item').nth(1).click();
+      const title=await frame.locator('#note-title-editor').inputValue();
+      assert.ok(title && title!=='Weekend in Cork');
+      await page.click('#mobile');
+      assert.ok(await iframe.evaluate(f=>f.clientWidth<=390));
+      assert.equal(await frame.locator('#note-title-editor').inputValue(),title);
+      await page.click('#full');
+      await page.locator('#viewer.wide').waitFor();
+      await page.click('#full');
+      await page.locator('#viewer.wide').waitFor({state:'detached'});
+      assert.ok(await size());
+      await page.locator('[data-hex]').first().click();
+      await page.locator('#copied:not(:empty)').waitFor();
+      await page.click('.theme-info summary');
+      assert.ok(await page.locator('.chips').isHidden());
+      if(id==='cypherpunk'){
+        await page.getByRole('button',{name:'Digital Rain',exact:true}).click();
+        await frame.locator('#items-column').waitFor();
+        await page.getByRole('button',{name:'Scanlines',exact:true}).click();
+        assert.equal(await page.locator('.layer-toggle[aria-pressed=true]').count(),2);
+        await page.getByRole('button',{name:'Install Digital Rain'}).click();
+        assert.match(await page.inputValue('dialog input'),/rain\/ext.json$/);
+        await page.click('dialog .install');
+      }
+      await page.click('header .install');
+      await page.locator('dialog input').waitFor();
+      await page.click('dialog .install');
+      assert.deepEqual(errors,[]);
+    }
     await page.close();
   }
 });

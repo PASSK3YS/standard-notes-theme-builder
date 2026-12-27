@@ -42,16 +42,26 @@ function palette(item) {
   const css = read('themes/' + item.id + '.css').replace(/\/\*[\s\S]*?\*\//g,'');
   const vars = new Map([...screenStyles(css).matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)].map(m => [m[1],m[2].trim()]));
   function colour(key, fallback) {
-    let value = vars.get('--sn-stylekit-' + key + '-color');
+    let value = vars.get('--sn-stylekit-' + (key.startsWith('accessory-') ? key : key + '-color'));
     for (let i=0; i<12 && value?.startsWith('var('); i++) value = vars.get(value.slice(4,-1).split(',')[0].trim());
     // Expand #rgb before computing the card's three-channel gradient.
     if (value && /^#[a-f0-9]{3}$/i.test(value)) return value.replace(/[a-f0-9]/gi, digit => digit + digit);
     if (value && /^#[a-f0-9]{6}$/i.test(value)) return value;
-    if (fallback) return fallback;
+    if (fallback !== undefined) return fallback;
     throw Error(item.id + ': check the card colour for ' + key);
   }
   const fg = colour('foreground'), bg = colour('background');
-  return {bg, fg, side:colour('secondary-background',bg), accent:colour('info',fg),
+  // Use only resolved hex values from the reviewed stylesheet for swatches.
+  const swatches = [];
+  for (const [label,key] of [['Background','background'],['Sidebar','secondary-background'],
+      ['Border','border'],['Text','foreground'],['Accent','info'],['Tag tint','accessory-tint-color-4'],
+      ['Warning','warning'],['Success','success'],['Selected','contrast-background'],
+      ['Editor','editor-background'],['Danger','danger'],['Subtle','neutral']]) {
+    const value = colour(key, '').toUpperCase();
+    if (value && !swatches.some(s => s.value === value)) swatches.push({label,value});
+    if (swatches.length === 6) break;
+  }
+  return {bg, fg, swatches, side:colour('secondary-background',bg), accent:colour('info',fg),
     line:colour('border',fg+'33'), selected:colour('contrast-background',bg),
     editor:colour('editor-background',bg), ink:colour('editor-foreground',fg)};
 }
@@ -229,9 +239,25 @@ function listing(item) {
 }
 
 function info(item) {
-  return '<details class="theme-info"><summary>About this theme</summary>'+
-    '<p>'+escape(item.name)+' is a '+escape(item.appearance)+' theme for Standard Notes. '+escape(item.description)+'</p>'+
-    '<a href="'+escape(item.source)+'">View source</a> · '+escape(item.licence)+'</details>';
+  const { swatches } = palette(item);
+  const dot = ({value}) => '<i aria-hidden="true" style="background:'+value+'"></i>';
+  const chips = swatches.map(s => '<button type="button" data-hex="'+s.value+
+    '" title="Copy '+s.label+' colour">'+dot(s)+'<span><small>'+s.label+'</small>'+s.value+'</span></button>');
+  const local = 'themes/'+item.id+'.LICENSE.txt';
+  const licence = require('node:fs').existsSync(local) ? local :
+    item.licence === 'GPL-3.0' ? 'themes/GPL-3.0.txt' : escape(item.source)+'?tab=license-1-ov-file';
+  const icon = path => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
+  return '<details class="theme-info"><summary><span class="infoIcon">'+
+    icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4')+'</span>About this theme'+
+    '<span class="badge">'+(item.appearance==='dark'?'Dark':'Light')+'</span>'+
+    '<span class="miniPalette">'+swatches.map(dot).join('')+'</span>'+icon('m6 9 6 6 6-6')+'</summary>'+
+    '<div class="unfold"><section><h2>'+escape(item.name)+'</h2><p>'+escape(item.description)+'</p>'+
+    '<div class="sources"><a href="'+escape(item.source)+'" target="_blank" rel="noopener noreferrer">'+
+    icon('M9 7l-5 5 5 5m6-10 5 5-5 5M14 4l-4 16')+'View source</a>'+
+    '<a href="'+licence+'" target="_blank" rel="noopener noreferrer">Licence · '+escape(item.licence)+
+    icon('M14 4h6v6m0-6L10 14M9 5H4v15h15v-5')+'</a></div></section>'+
+    '<section class="palette"><h2>Colour palette</h2><div class="chips">'+chips.join('')+
+    '</div><div role="status" id="copied"></div></section></div></details>';
 }
 
 async function generate() {
@@ -284,7 +310,7 @@ async function generate() {
       .replace(/<title>.*?<\/title>/,()=>'<title>'+escape(title)+'</title>\n  <meta name="description" content="'+escape(description)+'">')
       .replace('class="showcase"', 'class="showcase" data-preview="'+item.id+'"')
       .replace('Loading preview…',()=>'<h1>'+escape(item.name)+'</h1>'+credit(item))
-      .replace('  <noscript>',()=> '  '+info(item)+'\n  <noscript>');
+      .replace('<!-- theme details -->',()=>info(item));
     page('preview/'+item.id+'/',html,title,description,item.name,item);
   }
   writeFileSync('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'+
