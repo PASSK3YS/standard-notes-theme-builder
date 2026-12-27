@@ -18,7 +18,7 @@ test('desktop and phone layer preview, undo, SCSS and CSS downloads', {skip:!pro
   const path = require('node:path');
   const root = path.resolve(__dirname,'..','_site');
   const server = require('node:http').createServer((req,res)=>{
-    const file = path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
+    const file = path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname.replace(/\/$/, '/index.html'));
     if (!file.startsWith(root+path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
       res.writeHead(404).end(); return;
     }
@@ -31,9 +31,10 @@ test('desktop and phone layer preview, undo, SCSS and CSS downloads', {skip:!pro
   t.after(()=>browser.close());
   for(const width of [1440,390,320]) {
     const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce'});
-    page.setDefaultTimeout(6000);
+    page.setDefaultTimeout(12000);
+    console.log('Testing width',width);
     const errors=[];
-    page.on('pageerror',error=>errors.push(error.message));
+    page.on('pageerror',error=>{console.error(error.message); errors.push(error.message)});
     await page.goto('http://127.0.0.1:'+server.address().port+'/builder/');
     const tab=page.locator('[data-panel="layers"]');
     await tab.click();

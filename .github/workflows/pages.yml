@@ -30,6 +30,7 @@ jobs:
         run: |
           node scripts/share.cjs
           node --test tests/spotlight.test.cjs tests/submission.test.cjs
+          test -x "$(command -v google-chrome)"
           CHROME_BIN=$(command -v google-chrome) node --test tests/layers.test.cjs
           git diff --exit-code
       - uses: actions/upload-pages-artifact@v4
