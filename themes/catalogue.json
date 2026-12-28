@@ -207,5 +207,20 @@
       "css": "main/main.css"
     },
     "submission": 10
+  },
+  {
+    "id": "orange",
+    "name": "Orange",
+    "creator": "My",
+    "github": "myreli",
+    "appearance": "light",
+    "description": "Light theme for Standard Notes with orange accent, inspired by [BloodToxin](https://discordapp.com/channels/894600255058898974/908347618428600331/1055290608232693781).",
+    "source": "https://github.com/myreli/sn-theme-orange",
+    "install": "https://cdn.jsdelivr.net/gh/myreli/sn-theme-orange@latest/ext.json",
+    "licence": "GPL-3.0",
+    "upstream": {
+      "css": "main/theme.css"
+    },
+    "submission": 9
   }
 ]
