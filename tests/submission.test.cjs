@@ -216,3 +216,20 @@ test('reject ambiguous sources and compare equivalent CSS links across providers
   assert.throws(()=>parse(withLayers('Copy | '+cdn+'main/theme.css')),/different CSS/);
   assert.throws(()=>parse(withLayers(glow+'\nCopy | '+cdn+'main/glow.css')),/different CSS/);
 });
+
+test('accent-only themes inherit appearance defaults without changing their source',()=>{
+  const previewCSS=require('node:vm').runInNewContext(require('node:fs').readFileSync('assets/catalogue.js','utf8')+'\npreviewCSS');
+  const css=':root{--accent:#ff5733;--sn-stylekit-info-color:var(--accent);--navigation-column-background-color:#1c1d1e;--navigation-item-text-color:#f5f5f5}';
+  screen(css);
+  const light=palette(previewCSS(css,'light'),'accent');
+  assert.equal(light.bg,'#ffffff');
+  assert.equal(light.fg,'#19191c');
+  assert.equal(light.side,'#1c1d1e');
+  assert.equal(light.navText,'#f5f5f5');
+  assert.equal(light.accent,'#ff5733');
+  assert.equal(palette(previewCSS(css,'dark'),'accent').bg,'#191d2c');
+  assert.equal(previewCSS(base,'light'),base);
+  assert.throws(()=>screen(css+'a{position:fixed}'),/Blocked/);
+  assert.throws(()=>screen('@media print{'+css+'}'),/unconditional/);
+  assert.throws(()=>screen(':root{--unknown-color:red}'),/StyleKit/);
+});

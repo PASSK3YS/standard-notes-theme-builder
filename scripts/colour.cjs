@@ -20,7 +20,7 @@ function palette(css,id) {
     .map(m=>[m[1],m[2].replace(/!\s*important\s*$/i,'').trim()]));
   const cache=new Map();
   function colour(key, fallback) {
-    const name='--sn-stylekit-'+(key.startsWith('accessory-') ? key : key+'-color');
+    const name=key.startsWith('--') ? key : '--sn-stylekit-'+(key.startsWith('accessory-') ? key : key+'-color');
     if (!cache.has(name)) {
       let value=vars.get(name), detail='';
       // Resolve inside-out, including channel variables and nested fallbacks.
@@ -45,16 +45,19 @@ function palette(css,id) {
   }
   const fg = colour('foreground'), bg = colour('background');
   // Use only resolved hex values from the reviewed stylesheet for swatches.
+  const side=colour('--navigation-column-background-color',colour('secondary-background',bg));
   const swatches = [];
   for (const [label,key] of [['Background','background'],['Sidebar','secondary-background'],
       ['Border','border'],['Text','foreground'],['Accent','info'],['Tag tint','accessory-tint-color-4'],
       ['Warning','warning'],['Success','success'],['Selected','contrast-background'],
       ['Editor','editor-background'],['Danger','danger'],['Subtle','neutral']]) {
-    const value = colour(key, '').toUpperCase();
+    const value = (label==='Sidebar' ? side : colour(key, '')).toUpperCase();
     if (value && !swatches.some(s => s.value === value)) swatches.push({label,value});
     if (swatches.length === 6) break;
   }
-  return {bg, fg, swatches, side:colour('secondary-background',bg), accent:colour('info',fg),
+  return {bg, fg, swatches, side, navText:colour('--navigation-item-text-color',fg),
+    navSelected:colour('--navigation-item-selected-background-color',colour('contrast-background',bg)),
+    accent:colour('info',fg),
     line:colour('border',fg.slice(0,7)+'33'), selected:colour('contrast-background',bg),
     editor:colour('editor-background',bg), ink:colour('editor-foreground',fg)};
 }

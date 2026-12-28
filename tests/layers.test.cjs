@@ -328,3 +328,20 @@ test('editing confirms the draft in view and restores each setting on reload', {
     await page.close();
   }
 });
+
+test('light accent preview keeps contrasting sidebar and readable editor', {skip:!process.env.CHROME_BIN}, async t=>{
+  const {browser,origin}=await serveSite(t);
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  page.setDefaultTimeout(8000);
+  await page.route('**/themes/standard-blue.css',route=>route.fulfill({contentType:'text/css',
+    body:':root{--sn-stylekit-info-color:#ff5733;--navigation-column-background-color:#1c1d1e;--navigation-item-text-color:#f5f5f5}'}));
+  await page.goto(origin+'/preview/standard-blue/');
+  const frame=page.frameLocator('#canvas iframe');
+  await page.locator('#canvas iframe').waitFor();
+  const style=(s,k)=>frame.locator(s).evaluate((e,key)=>getComputedStyle(e)[key],k);
+  assert.equal(await style('#navigation','backgroundColor'),'rgb(28, 29, 30)');
+  assert.equal(await style('#navigation','color'),'rgb(245, 245, 245)');
+  assert.equal(await style('#note-text-editor','color'),'rgb(25, 25, 28)');
+  assert.equal(await style('.editor','backgroundColor'),'rgb(255, 255, 255)');
+  await page.close();
+});

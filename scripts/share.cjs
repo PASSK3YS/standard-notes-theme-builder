@@ -38,8 +38,9 @@ const escape = s => s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAl
 if (!GlobalFonts.registerFromPath('assets/fonts/AtkinsonHyperlegibleNext[wght].ttf', 'Atkinson')) throw Error('Missing font');
 
 const {palette:parsePalette}=require('./colour.cjs');
+const previewCSS=require('node:vm').runInNewContext(read('assets/catalogue.js')+'\npreviewCSS');
 function palette(item) {
-  return parsePalette(read('themes/'+item.id+'.css'),item.id);
+  return parsePalette(previewCSS(read('themes/'+item.id+'.css'),item.appearance),item.id);
 }
 
 // The homepage shows only built-in examples. Use the same computed colours as the builder.
@@ -169,11 +170,11 @@ function card(logo, title, item, builder) {
       ['#086dd6','#7950da','#108474','#d96547','#da4686','#233756'].forEach((v,i)=>
         rect(85+i%2*85,312+Math.floor(i/2)*81,72,66,v,13));
     } else {
-      rect(77,260,174,51,selected,10);
+      rect(77,260,174,51,p.navSelected,10);
       rect(96,274,19,23,accent,3); rect(100,280,11,2,side);rect(100,286,8,2,side);
       text('Notes',130,294,25,accent,700);
-      text('Pinned',96,353,24,fg); text('Archived',96,401,24,fg);
-      text('TAGS',96,471,18,fg,700);text('#  Travel',96,519,24,accent,600);
+      text('Pinned',96,353,24,p.navText); text('Archived',96,401,24,p.navText);
+      text('TAGS',96,471,18,p.navText,700);text('#  Travel',96,519,24,accent,600);
     }
     text('Notes',296,290,31,fg,700);
     rect(549,260,38,38,accent,9);rect(558,277,20,4,bg);rect(566,269,4,20,bg);

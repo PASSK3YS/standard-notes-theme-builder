@@ -80,8 +80,10 @@ function screen(css,{layer=false}={}) {
   }
   if (groups.length || inRule || clean.slice(start).trim()) fail(start,'Incomplete CSS block.');
   if (layer && !hasDeclarations) throw new ReviewError('Include CSS rules for the layer.');
-  if (!layer && (!colours.has('--sn-stylekit-foreground-color') || !colours.has('--sn-stylekit-background-color')))
-    throw new ReviewError('Include unconditional StyleKit foreground and background colours. Define both `--sn-stylekit-foreground-color` and `--sn-stylekit-background-color` outside conditional rules.');
+  // Accent themes inherit the rest of the app palette. Still require a
+  // recognised colour outside print/supports and screen every declaration.
+  if (!layer && ![...colours].some(key=>/^--sn-stylekit-(?:(?:secondary-|contrast-|editor-)?(?:foreground|background)-color|info-color|border-color|success-color|warning-color|danger-color|accessory-tint-color-[1-6])$/.test(key)))
+    throw new ReviewError('Include an unconditional StyleKit colour outside conditional rules, such as foreground, background or accent (--sn-stylekit-info-color).');
 }
 
 // Keep the normal palette even if print overrides contain nested selectors.

@@ -60,5 +60,26 @@ async function themeCSS(item, layer) {
   if (!response.ok) throw Error("Theme unavailable");
   const css = await response.text();
   if (!css.trim() || css.length > 65536) throw Error("Invalid theme");
-  return css;
+  return layer ? css : previewCSS(css,item.appearance);
+}
+
+// Supply app defaults only in previews. Never change the reviewed file or
+// insert defaults between an optional layer and its base theme.
+function previewCSS(css, appearance) {
+  const clean=css.replace(/\/\*[\s\S]*?\*\//g,'');
+  if (/--sn-stylekit-background-color\s*:/.test(clean) &&
+      /--sn-stylekit-foreground-color\s*:/.test(clean)) return css;
+  const dark=appearance==='dark';
+  const defaults=[
+    ['background',dark?'#191d2c':'#ffffff'],
+    ['foreground',dark?'#f4efff':'#19191c'],
+    ['secondary-background',dark?'#111523':'#eeeff1'],
+    ['contrast-background',dark?'#30364b':'#e6e9ed'],
+    ['border',dark?'#3e445c':'#dfe1e4'],
+    ['info',dark?'#86beff':'#086dd6']
+  ];
+  return ':where(:root){'+defaults.map(([name,value])=>'--sn-stylekit-'+name+'-color:'+value+';').join('')+'}\n'+
+    '@layer sample {#navigation{background:var(--navigation-column-background-color,var(--side));color:var(--navigation-item-text-color,var(--sn-stylekit-secondary-foreground-color,var(--fg)));--muted:currentColor}'+
+    '#navigation .section-title-bar{color:var(--navigation-section-title-color,inherit)}'+
+    '#navigation .search{color:var(--fg)}#navigation .tag small{color:var(--navigation-item-count-color,currentColor)}}\n'+css;
 }
