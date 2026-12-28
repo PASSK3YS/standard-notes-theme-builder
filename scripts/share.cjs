@@ -208,6 +208,7 @@ function credit(item) {
 }
 
 const gallery = require('./listings.cjs').gallery(themes,require('../themes/listings.json'));
+writeFileSync("themes/vote-ids.json", JSON.stringify(gallery.map(item => item.id)));
 const descriptionParts = require('../assets/description.js');
 function descriptionHTML(value) {
   return descriptionParts(value).map(({text,href}) => href

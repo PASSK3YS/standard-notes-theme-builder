@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="../">
+  <meta name="votes-api" content="https://upvote-worker.snowy-scene-5750.workers.dev/themes/votes">
   <title>Standard Notes Theme Directory | SN Themes</title>
   <meta name="description" content="Explore light and dark themes for Standard Notes. Browse the latest community designs, preview them on sample notes and find installation links.">
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
@@ -11,7 +12,7 @@
   <script src="assets/theme.js?v=2"></script>
   <link rel="stylesheet" href="assets/site.css?v=2">
   <link rel="stylesheet" href="assets/builder.css?v=2">
-  <link rel="stylesheet" href="assets/spotlight.css?v=10">
+  <link rel="stylesheet" href="assets/spotlight.css?v=11">
   <link rel="stylesheet" href="assets/external-warning.css?v=1">
   <script src="assets/external-warning.js?v=1"></script>
 </head>
@@ -79,8 +80,9 @@
       </div>
       <span role="status" id="count">Loading themes…</span>
       <div class="filters order" role="group" aria-label="Sort themes">
-        <button data-order="latest" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Latest</button>
+        <button data-order="latest" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Newest</button>
         <button data-order="alpha" aria-pressed="false" aria-label="Alphabetical, A to Z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h7M4 18h4M18 5v14m-4-4 4 4 4-4"/></svg>A–Z</button>
+        <button data-order="votes" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14 7-7 7 7"/></svg>Most upvoted</button>
       </div>
     </div>
     <div class="collection" id="cards"></div>
@@ -88,7 +90,8 @@
     <noscript><style>.toolbar, .submit {display:none}</style>Enable JavaScript for live samples, sorting and installation.</noscript>
     <script src="assets/install.js?v=3"></script>
     <script src="assets/description.js?v=1"></script>
-    <script src="assets/spotlight.js?v=11"></script>
+    <script src="assets/votes.js?v=1"></script>
+    <script src="assets/spotlight.js?v=12"></script>
   </main>
   <footer>
     <span>© Kieran Colfer<br>This community project is not affiliated with or endorsed by Standard Notes Ltd or Proton AG.</span>

@@ -62,7 +62,7 @@ function card(item) {
       frame.contentDocument.head.append(sheet);
       frame.classList.add("ready");
     } catch { preview.textContent = "Preview unavailable"; }
-  }, {once:true});
+  });
   frame.srcdoc = thumbnail;
   preview.append(frame);
   const title = element("div", "", "theme-title");
@@ -110,20 +110,24 @@ catalogue().then(entries => {
   let kind = "all";
   let activeOrder;
   const nodes = new Map();
-  function sort(order) {
-    if (activeOrder === order) return;
+  let votes = {};
+  function sort(order, refresh = false) {
+    if (!refresh && activeOrder === order) return;
     activeOrder = order;
     // Submissions are appended to the catalogue. Keep that order intact.
     const list = [...entries];
     if (order === "alpha") list.sort((a,b) => alphabet.compare(a.name,b.name));
-    else list.reverse();
+    else {
+      list.reverse();
+      if (order === "votes") list.sort((a,b) => (votes[b.id]?.total ?? -1) - (votes[a.id]?.total ?? -1));
+    }
     for (const button of orders) button.setAttribute("aria-pressed", String(button.dataset.order === order));
     // Moving an iframe with insertBefore would reload its sample document.
     if (nodes.size && cards.moveBefore) {
       for (const item of list) cards.moveBefore(nodes.get(item.id), null);
     } else {
       cards.replaceChildren(...list.map(item => {
-        const node = listingNodes.get(item.id) || card(item);
+        const node = nodes.get(item.id) || listingNodes.get(item.id) || card(item);
         nodes.set(item.id, node);
         return node;
       }));
@@ -133,6 +137,13 @@ catalogue().then(entries => {
   for (const button of filters) button.onclick = () => { kind = button.dataset.filter; show(kind); };
   for (const button of orders) button.onclick = () => sort(button.dataset.order);
   sort("latest");
+  if (typeof enableVoting === "function") {
+    enableVoting(entries.map(entry => ({entry,node:nodes.get(entry.id)})), states => {
+      votes = states;
+      document.querySelector('[data-order="votes"]').hidden = false;
+      if (activeOrder === "votes") sort("votes",true);
+    });
+  }
   if (location.hash.startsWith('#listing-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }).catch(() => {
   count.textContent = cards.children.length ? "Offline list" : "Themes unavailable";
