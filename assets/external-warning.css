@@ -1,0 +1,33 @@
+html:has(#external-warning[open]) { overflow:hidden }
+#external-warning {
+  width:min(460px,calc(100% - 24px));max-width:none;max-height:92dvh;
+  overflow:auto;overscroll-behavior:contain;margin:auto;padding:24px;
+  background:var(--paper);color:var(--ink);border:1px solid var(--line);
+  border-radius:17px;box-shadow:0 22px 88px #0005;font-size:16px;line-height:1.5;
+}
+#external-warning::backdrop {background:#030810aa;backdrop-filter:blur(3px)}
+#external-warning .warning-head, #external-warning .warning-actions {display:flex;align-items:center;justify-content:space-between;gap:10px}
+#external-warning svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+#external-warning .warning-head span {display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:light-dark(#fff3db,#372e23);color:light-dark(#995304,#ffce80)}
+#external-warning .warning-head span svg {width:24px;height:24px}
+#external-warning h2 {margin:16px 0 8px;font-size:24px;line-height:1.25;letter-spacing:-.6px}
+#external-warning p {margin:0;color:var(--sub)}
+#external-warning strong {color:var(--ink);font-weight:650}
+#external-address {padding:12px 14px;background:var(--page);border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere;margin:18px 0 22px}
+#external-address strong {font-size:17px;display:block}
+#external-address span {display:block;font-size:14px;line-height:1.45;color:var(--sub);margin-top:4px;user-select:all}
+#external-warning .warning-actions {justify-content:flex-end;margin-top:20px}
+#external-warning :is(button,a) {display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:600;text-decoration:none}
+#external-warning .warning-head button {width:44px;padding:0;border:0;color:var(--sub);margin-right:-9px}
+#external-warning button:hover {background:var(--page)}
+#external-warning a {background:var(--link);color:var(--paper);border-color:transparent}
+#external-warning a:hover {filter:brightness(1.08)}
+#external-warning a svg {width:16px}
+@media(max-width:670px){
+  #external-warning {padding:18px}
+  #external-warning h2 {font-size:22px}
+  #external-warning .warning-actions :is(button,a) {padding:0 12px}
+}
+@media(max-width:365px){
+  #external-warning .warning-actions {align-items:stretch;flex-direction:column}
+}

@@ -376,3 +376,95 @@ test('linked descriptions fit live cards and expanded previews', {skip:!process.
     await page.close();
   }
 });
+
+test('external descriptions require confirmation before opening a new tab', {skip:!process.env.CHROME_BIN},async t=>{
+  const {browser,origin}=await serveSite(t);
+  for (const width of [1440,390,320]) {
+    const phone=width<500;
+    const page=await browser.newPage({viewport:{width,height:phone?640:850},isMobile:phone,hasTouch:phone});
+    page.setDefaultTimeout(7000);
+    const external=[];
+    await page.context().route('**/*',route=>{
+      const url=new URL(route.request().url());
+      if(url.origin===origin) return route.continue();
+      external.push(url.href);
+      return route.fulfill({contentType:'text/html',body:'<title>Test destination</title>'});
+    });
+    if(width===390) await page.addInitScript(()=>localStorage.setItem('sn-builder-mode','dark'));
+    const press=locator=>phone?locator.tap():locator.click();
+    const modal=page.locator('#external-warning');
+    const parts=require('../assets/description.js');
+    const verified=require('../assets/external-warning.js');
+    const linked=require('../themes/catalogue.json').filter(item=>parts(item.description).some(p=>p.href && new URL(p.href).origin!==origin));
+    if (!linked.length) { await page.close(); continue; }
+    for(const path of ['directory',...linked.slice(-2).map(item=>'preview/'+item.id)]) {
+      await page.goto(origin+'/'+path+'/');
+      if(path==='directory') await page.waitForSelector('#cards iframe.ready');
+      else await press(page.locator('.theme-info summary'));
+      const links=page.locator('a.description-link');
+      assert.ok(await links.count());
+      for(const link of await links.all()) {
+        const url=await link.evaluate(a=>a.href);
+        if (verified(new URL(url))) {
+          const [popup]=await Promise.all([page.waitForEvent('popup'),press(link)]);
+          await popup.waitForLoadState();
+          assert.equal(popup.url(),url);
+          assert.ok(await modal.isHidden());
+          await popup.close();
+          external.length=0;
+          continue;
+        }
+        await press(link);
+        await modal.waitFor();
+        assert.equal(await modal.locator('#external-address strong').textContent(),new URL(url).host);
+        assert.equal(await modal.locator('#external-address span').textContent(),url);
+        assert.match(await modal.locator('#external-install').textContent(),/Installing a theme elsewhere/);
+        assert.ok(await modal.evaluate(d=>d.scrollWidth<=d.clientWidth+1 && d.getBoundingClientRect().right<=innerWidth+1));
+        assert.ok(await modal.locator('button[autofocus]').evaluate(b=>b===document.activeElement));
+        assert.deepEqual(external,[]);
+        await press(modal.getByText('Cancel'));
+        assert.ok(await modal.isHidden());
+        if (!phone) {
+          await link.press('Enter');
+          await modal.waitFor();
+          await page.keyboard.press('Escape');
+          await modal.waitFor({state:'hidden'});
+          await link.click({button:'middle'});
+          await modal.waitFor();
+          await modal.getByRole('button',{name:'Close'}).click();
+        }
+        await press(link);
+        const proceed=modal.locator('a');
+        assert.equal(await proceed.getAttribute('href'),url);
+        assert.equal(await proceed.getAttribute('rel'),'noopener noreferrer');
+        assert.deepEqual(external,[]);
+        const [popup]=await Promise.all([page.waitForEvent('popup'),press(proceed)]);
+        await popup.waitForLoadState();
+        assert.equal(popup.url(),url);
+        assert.ok(await popup.evaluate(()=>window.opener===null && !document.referrer));
+        await popup.close();
+        assert.ok(await modal.isHidden());
+        assert.equal(external[0],url.split('#')[0]);
+        external.length=0;
+      }
+    }
+    console.log('External warning verified',width);
+    await page.close();
+  }
+});
+
+test('verified description links match only the approved HTTPS destinations',()=>{
+  const verified=require('../assets/external-warning.js');
+  for(const href of ['https://standardnotes.com','https://standardnotes.com/help',
+    'https://github.com/standardnotes','https://github.com/StandardNotes/app',
+    'https://github.com/PASSK3YS/standard-notes-theme-builder',
+    'https://github.com/PASSK3YS/standard-notes-theme-builder/issues/9#top'])
+    assert.ok(verified(new URL(href)),href);
+  for(const href of ['http://standardnotes.com','https://standardnotes.com.example.org',
+    'https://standardnotes.com:444','https://standardnotes.com@example.org',
+    'https://github.com/standardnotes-other','https://github.com/PASSK3YS',
+    'https://github.com/PASSK3YS/standard-notes-theme-builder-fork',
+    'https://github.com/standardnotes/../other','https://github.com/other?next=/standardnotes',
+    'https://discordapp.com/channels/123'])
+    assert.equal(verified(new URL(href)),false,href);
+});
