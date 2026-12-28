@@ -115,6 +115,32 @@ button {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.site-header .github-star {
+  justify-content: center;
+  flex: none;
+  gap: 7px;
+  padding-inline: 13px;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.site-header .github-star svg {
+  fill: light-dark(#ffcf54, #ffd56b);
+  stroke: light-dark(#935d00, #ffd56b);
+  stroke-width: 1.5;
+}
+.site-header .github-star:hover {
+  background: var(--band);
+  border-color: var(--link);
+}
+#site-menu .github-star { display: none; }
+@media (max-width: 980px) {
+  .site-header nav > .github-star { display: none; }
+  #site-menu .github-star { display: flex; min-height: 44px; margin-top: 6px; }
+}
 .site-header .mode {
   justify-content: center;
   width: 44px;
