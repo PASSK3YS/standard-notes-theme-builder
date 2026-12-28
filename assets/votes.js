@@ -1,5 +1,6 @@
 function enableVoting(rows, update) {
   const local = ["localhost","127.0.0.1"].includes(location.hostname);
+  if (local ? !["8000","8080"].includes(location.port) : location.origin !== "https://snthemes.colfer.net") return;
   const api = local ? "http://127.0.0.1:8787/votes" : document.querySelector('meta[name="votes-api"]').content;
   if (!api) return;
   let busy = false;
