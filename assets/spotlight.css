@@ -118,6 +118,21 @@ article input { width: 100%; background: var(--band); border: 1px solid var(--li
 }
 
 .toolbar { gap:16px; flex-wrap:wrap }
+.theme-search { position: relative; flex: 1 0 100%; }
+.theme-search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--sub); pointer-events: none; }
+.theme-search input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px 10px 42px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.theme-search input::placeholder { color: var(--sub); }
+.theme-search input:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .toolbar #count { margin-right:auto }
 .toolbar button { min-height:36px; cursor:pointer; white-space:nowrap }
 .toolbar button:hover:not([aria-pressed=true]) { background: var(--band) }
@@ -252,7 +267,7 @@ main .meta .upvote:hover, .meta .upvote[aria-pressed=true] {
 @media(max-width:850px) {
   .toolbar { gap: 8px; margin-bottom: 12px; }
   .toolbar .order { display: none; }
-  .toolbar .filters:first-child { flex: 1 0 100%; }
+  .toolbar .filters:not(.order) { flex: 1 0 100%; }
   .toolbar .filters button { flex: 1; justify-content: center; padding-inline: 4px; min-height: 44px; }
   .toolbar .filters svg { display: block; }
   .toolbar #count { margin-left: 3px; }

@@ -39,7 +39,7 @@ const themes = require('../scripts/listings.cjs').gallery(hosted,require('../the
           const issues=await page.evaluate(()=>{
             const problems=[];
             if(document.documentElement.scrollWidth>innerWidth) problems.push('page overflow');
-            const controls=[...document.querySelectorAll('.toolbar button,.mobile-sort select,#count')].map(e=>e.getBoundingClientRect());
+            const controls=[...document.querySelectorAll('.toolbar button,.mobile-sort select,#count,#theme-search')].map(e=>e.getBoundingClientRect());
             controls.forEach((a,i)=>{
               if(a.left<0 || a.right>innerWidth) problems.push('control clipped');
               for(const b of controls.slice(i+1)) if(a.left<b.right && b.left<a.right && a.top<b.bottom && b.top<a.bottom) problems.push('controls overlap');
@@ -51,6 +51,20 @@ const themes = require('../scripts/listings.cjs').gallery(hosted,require('../the
         }
       }
       await page.waitForFunction(n=>document.querySelectorAll('#cards iframe.ready').length===n,hosted.length);
+      const search = page.getByRole('searchbox');
+      const results = () => page.locator('#cards article:visible h2').allTextContents();
+      await search.fill('  sAnDr  ');
+      assert.deepEqual(await results(), ['Aqua Light']);
+      await press('[data-filter=dark]');
+      assert.equal(await page.innerText('#count'), 'No matches');
+      assert.deepEqual(await results(), []);
+      await search.fill('standard bl');
+      assert.deepEqual(await results(), ['Standard Blue Dark']);
+      await press('[data-filter=all]');
+      await sort('alpha');
+      assert.deepEqual(await results(), ['Standard Blue', 'Standard Blue Dark']);
+      await search.clear();
+      assert.equal((await results()).length, themes.length);
       await press('.submit');
       assert.ok(await page.locator('#submit-options[open]').isVisible());
       await press('#submit-options button');
@@ -59,9 +73,22 @@ const themes = require('../scripts/listings.cjs').gallery(hosted,require('../the
       await page.locator('#cards .install:enabled').first().click();
       assert.ok(await page.locator('dialog[open]').isVisible());
       await page.keyboard.press('Escape');
-      await page.locator("#cards a.preview").first().click();
+      await search.fill('coff');
+      await page.locator("#cards article:visible a.preview").first().click();
       await press("a.back");
       await page.waitForURL(new URL("directory/",root).href);
+      await page.waitForSelector('#cards iframe.ready');
+      assert.equal(await search.inputValue(), 'coff');
+      assert.deepEqual(await results(), ['Coffee']);
+      if (width === 390) {
+        await page.route('**/themes/catalogue.json*', route => route.abort());
+        await page.reload();
+        await page.waitForSelector('#feedback:not(:empty)');
+        await search.fill('coffee');
+        assert.deepEqual(await results(), ['Coffee']);
+        await search.fill('sandra');
+        assert.deepEqual(await results(), ['Aqua Light']);
+      }
       assert.deepEqual(errors,[]);
       console.log(width+'px passed');
       await page.close();

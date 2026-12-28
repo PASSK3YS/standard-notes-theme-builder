@@ -1,6 +1,7 @@
 document.querySelector('.submit').onclick=()=>document.getElementById('submit-options').showModal();
 const cards = document.querySelector("#cards");
 const filters = document.querySelectorAll("[data-filter]");
+const themeSearch = document.getElementById("theme-search");
 const count = document.querySelector("#count");
 
 // Use the original stylesheet inside a separate document, just as the editor does.
@@ -86,13 +87,16 @@ function card(item) {
 }
 
 function show(kind) {
+  const query = themeSearch.value.trim().toLowerCase();
   let n = 0;
   for (const button of filters) button.setAttribute("aria-pressed", String(button.dataset.filter === kind));
   for (const item of cards.children) {
-    item.hidden = kind !== "all" && item.dataset.kind !== kind;
+    const matches = !query || item.querySelector("h2").textContent.toLowerCase().includes(query)
+      || item.querySelector(".author a").textContent.toLowerCase().includes(query);
+    item.hidden = !matches || (kind !== "all" && item.dataset.kind !== kind);
     if (!item.hidden) n++;
   }
-  count.textContent = n === 1 ? "1 theme" : n + " themes";
+  count.textContent = !n && query ? "No matches" : n === 1 ? "1 theme" : n + " themes";
 }
 catalogue().then(entries => {
   // Listing-only cards are rendered locally at build time. Keep their position
@@ -118,6 +122,7 @@ catalogue().then(entries => {
     const fromPreview = document.referrer.startsWith(new URL("preview/",document.baseURI).href);
     if (fromPreview || performance.getEntriesByType("navigation")[0]?.type === "back_forward") place = last;
   } catch {}
+  if (place?.query) themeSearch.value = place.query;
   let kind = ["dark","light"].includes(saved?.kind) ? saved.kind : "all";
   let preferred = ["alpha","votes"].includes(saved?.order) ? saved.order : "latest";
   const listing = location.hash.startsWith("#listing-") && document.getElementById(location.hash.slice(1));
@@ -152,6 +157,10 @@ catalogue().then(entries => {
     }
     show(kind);
   }
+  themeSearch.oninput = () => {
+    place = null;
+    show(kind);
+  };
   for (const button of filters) button.onclick = () => {
     place = null;
     kind = button.dataset.filter;
@@ -171,7 +180,7 @@ catalogue().then(entries => {
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const id = link.getAttribute("href").split("/")[1];
     const top = nodes.get(id).getBoundingClientRect().top;
-    try { sessionStorage.setItem(placeKey, JSON.stringify({id,top})); } catch {}
+    try { sessionStorage.setItem(placeKey, JSON.stringify({id,top,query:themeSearch.value})); } catch {}
   });
   function restore() {
     const node = nodes.get(place?.id);
@@ -204,6 +213,13 @@ catalogue().then(entries => {
     });
   }
 }).catch(() => {
-  count.textContent = cards.children.length ? "Offline list" : "Themes unavailable";
-  document.getElementById("feedback").textContent = "Live samples and filters could not load. Please refresh the page.";
+  if (cards.children.length) {
+    themeSearch.oninput = () => show("all");
+    if (themeSearch.value) show("all");
+    else count.textContent = "Offline list";
+  } else {
+    themeSearch.disabled = true;
+    count.textContent = "Themes unavailable";
+  }
+  document.getElementById("feedback").textContent = "Live samples, appearance filters and sorting could not load. Please refresh the page.";
 });
