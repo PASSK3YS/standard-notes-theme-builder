@@ -15,11 +15,13 @@ const assert=require("node:assert/strict");
   await page.waitForSelector('.upvote:visible');
   await click('[data-filter=dark]');
   for(const order of ['alpha','votes']){
-   await click('[data-order='+order+']');
+   if(width<=850) await page.selectOption('#mobile-order',order);
+   else await click('[data-order='+order+']');
    await page.reload();
    const ready=async()=>{
     await page.waitForSelector('[data-filter=dark][aria-pressed=true]');
-    await page.waitForSelector('[data-order='+order+'][aria-pressed=true]');
+    await page.waitForSelector('[data-order='+order+'][aria-pressed=true]',{state:'attached'});
+    assert.equal(await page.inputValue('#mobile-order'),order);
     await page.waitForSelector('.upvote:visible');
     await page.evaluate(()=>document.fonts.ready);
    };

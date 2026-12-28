@@ -12,6 +12,7 @@ const themes = require('../scripts/listings.cjs').gallery(hosted,require('../the
       const errors = [];
       page.on('pageerror',e=>errors.push(e.message));
       const press = selector => mobile ? page.locator(selector).tap() : page.locator(selector).click();
+      const sort = order => width<=850 ? page.selectOption('#mobile-order',order) : press('[data-order='+order+']');
       await page.goto((process.env.DIRECTORY_URL || process.env.SPOTLIGHT_URL || 'http://127.0.0.1:8080/directory/')+'?check='+Date.now());
       const root = new URL('../',page.url());
       for (const old of ['spotlight/', 'spotlight.html', 'spotlight/index.html']) {
@@ -26,7 +27,7 @@ const themes = require('../scripts/listings.cjs').gallery(hosted,require('../the
       for (const kind of ['dark','light','all']) {
         await press('[data-filter="'+kind+'"]');
         for(const order of ['alpha','latest']) {
-          await press('[data-order="'+order+'"]');
+          await sort(order);
           const list=themes.filter(t=>kind==='all'||t.appearance===kind);
           if(order==='latest') list.reverse();
           else list.sort((a,b)=>a.name.localeCompare(b.name,'en-GB',{numeric:true,sensitivity:'base'}));
@@ -38,7 +39,7 @@ const themes = require('../scripts/listings.cjs').gallery(hosted,require('../the
           const issues=await page.evaluate(()=>{
             const problems=[];
             if(document.documentElement.scrollWidth>innerWidth) problems.push('page overflow');
-            const controls=[...document.querySelectorAll('.toolbar button,#count')].map(e=>e.getBoundingClientRect());
+            const controls=[...document.querySelectorAll('.toolbar button,.mobile-sort select,#count')].map(e=>e.getBoundingClientRect());
             controls.forEach((a,i)=>{
               if(a.left<0 || a.right>innerWidth) problems.push('control clipped');
               for(const b of controls.slice(i+1)) if(a.left<b.right && b.left<a.right && a.top<b.bottom && b.top<a.bottom) problems.push('controls overlap');
@@ -54,7 +55,7 @@ const themes = require('../scripts/listings.cjs').gallery(hosted,require('../the
       assert.ok(await page.locator('#submit-options[open]').isVisible());
       await press('#submit-options button');
       await press('.mode');
-      await press('[data-order="alpha"]');
+      await sort('alpha');
       await page.locator('#cards .install:enabled').first().click();
       assert.ok(await page.locator('dialog[open]').isVisible());
       await page.keyboard.press('Escape');

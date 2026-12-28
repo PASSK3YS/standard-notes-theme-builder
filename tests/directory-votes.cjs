@@ -12,6 +12,7 @@ const ids = require('../_site/themes/vote-ids.json');
       const errors = [];
       page.on('pageerror', e=>errors.push(e.message));
       const click = loc => touch ? loc.tap() : loc.click();
+      const sort = order => width<=850 ? page.selectOption('#mobile-order',order) : click(page.locator('[data-order='+order+']'));
       const states = Object.fromEntries(ids.map(id=>[id,{total:0,voted:false}]));
       let limited = false;
       await page.route('http://127.0.0.1:8787/**',async route=>{
@@ -35,15 +36,21 @@ const ids = require('../_site/themes/vote-ids.json');
       await page.locator('.upvote[aria-pressed=true]').waitFor();
       await page.reload();
       await page.locator('.upvote[aria-pressed=true]').waitFor();
-      await click(page.locator('[data-order=votes]'));
+      await sort('votes');
+      if(width===390) {
+        await page.setViewportSize({width:960,height:600});
+        assert.ok(await page.locator('[data-order=votes][aria-pressed=true]').isVisible());
+        await page.setViewportSize({width,height:850});
+        assert.equal(await page.inputValue('#mobile-order'),'votes');
+      }
       assert.equal(await page.locator('#cards h2').first().innerText(),'Coffee');
       await click(coffee);
       await page.locator('.upvote[aria-pressed=true]').waitFor({state:'hidden'});
-      await click(page.locator('[data-order=alpha]'));
+      await sort('alpha');
       await click(page.locator('[data-filter=light]'));
       assert.equal(await coffee.isVisible(),false);
       await click(page.locator('[data-filter=all]'));
-      await click(page.locator('[data-order=latest]'));
+      await sort('latest');
       assert.equal(await page.locator('.upvote:visible').count(),ids.length);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
         [...document.querySelectorAll('.toolbar button,.upvote')].every(el=>el.getBoundingClientRect().right<=innerWidth && el.scrollWidth<=el.clientWidth+1)));

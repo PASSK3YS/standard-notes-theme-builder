@@ -105,6 +105,7 @@ catalogue().then(entries => {
     listingNodes.set(id,node);
     entries.splice(position,0,{id,name:node.querySelector('h2').textContent});
   }
+  const mobileOrder = document.getElementById("mobile-order");
   const orders = document.querySelectorAll("[data-order]");
   const alphabet = new Intl.Collator("en-GB", {sensitivity:"base", numeric:true});
   const settingsKey = "sn-directory-settings";
@@ -130,6 +131,7 @@ catalogue().then(entries => {
   function sort(order, refresh = false) {
     if (!refresh && activeOrder === order) return;
     activeOrder = order;
+    mobileOrder.value = order;
     // Submissions are appended to the catalogue. Keep that order intact.
     const list = [...entries];
     if (order === "alpha") list.sort((a,b) => alphabet.compare(a.name,b.name));
@@ -156,12 +158,14 @@ catalogue().then(entries => {
     show(kind);
     remember();
   };
-  for (const button of orders) button.onclick = () => {
+  function chooseOrder(order) {
     place = null;
-    preferred = button.dataset.order;
+    preferred = order;
     sort(preferred);
     remember();
-  };
+  }
+  mobileOrder.onchange = () => chooseOrder(mobileOrder.value);
+  for (const button of orders) button.onclick = () => chooseOrder(button.dataset.order);
   cards.addEventListener("click", event => {
     const link = event.target.closest('a[href^="preview/"]');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -190,6 +194,7 @@ catalogue().then(entries => {
   if (typeof enableVoting === "function") {
     enableVoting(entries.map(entry => ({entry,node:nodes.get(entry.id)})), states => {
       votes = states;
+      mobileOrder.querySelector('[value="votes"]').disabled = false;
       document.querySelector('[data-order="votes"]').hidden = false;
       if (preferred === "votes") sort("votes",true);
       if (loading) {
