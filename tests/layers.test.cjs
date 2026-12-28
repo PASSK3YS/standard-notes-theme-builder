@@ -345,3 +345,34 @@ test('light accent preview keeps contrasting sidebar and readable editor', {skip
   assert.equal(await style('.editor','backgroundColor'),'rgb(255, 255, 255)');
   await page.close();
 });
+
+test('linked descriptions fit live cards and expanded previews', {skip:!process.env.CHROME_BIN},async t=>{
+  const {browser,origin}=await serveSite(t);
+  const parts=require('../assets/description.js');
+  const themes=require('../themes/catalogue.json').filter(item=>parts(item.description).some(p=>p.href));
+  for (const width of [1440,360]) {
+    const page=await browser.newPage({viewport:{width,height:850},isMobile:width<500,hasTouch:width<500});
+    page.setDefaultTimeout(8000);
+    await page.goto(origin+'/directory/');
+    await page.waitForSelector('#cards iframe.ready');
+    async function verify(section,item) {
+      const expected=parts(item.description);
+      assert.equal(await section.textContent(),expected.map(p=>p.text).join(''));
+      assert.ok(await section.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+      const anchors=section.locator('a.description-link');
+      assert.deepEqual(await anchors.evaluateAll(nodes=>nodes.map(a=>[a.textContent,a.href,a.target,a.rel])),
+        expected.filter(p=>p.href).map(p=>[p.text,p.href,'_blank','noopener noreferrer']));
+    }
+    for(const item of themes) {
+      const card=page.locator('#cards article').filter({has:page.locator('a.preview[href="preview/'+item.id+'/"]')});
+      await verify(card.locator('p'),item);
+    }
+    for(const item of themes) {
+      await page.goto(origin+'/preview/'+item.id+'/');
+      await page.click('.theme-info summary');
+      await verify(page.locator('.unfold section').first().locator('p').first(),item);
+      console.log('Verified description',item.id,width);
+    }
+    await page.close();
+  }
+});

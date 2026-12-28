@@ -73,7 +73,15 @@ function card(item) {
   actions.append(link("Preview", previewURL, "preview"), installButton(item));
   const meta = element("div", "", "meta");
   meta.append(link("Source ↗", item.source), element("span", item.licence));
-  article.append(preview, title, byline(item), element("p", item.description), actions, meta);
+  const description = element("p");
+  for (const {text, href} of descriptionParts(item.description)) {
+    if (!href) { description.append(text); continue; }
+    const anchor = link(text, href, "description-link");
+    anchor.target = "_blank";
+    anchor.rel = "noopener noreferrer";
+    description.append(anchor);
+  }
+  article.append(preview, title, byline(item), description, actions, meta);
   return article;
 }
 

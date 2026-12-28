@@ -209,3 +209,11 @@ button.submit { border: none; font-family: inherit; }
 #submit-options a { display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 12px; padding: 15px; margin: 12px 0; text-decoration: none; }
 #submit-options a:hover { border-color: var(--link); background: var(--tint); }
 #submit-options span, #submit-options small { color: var(--sub); font-size: 14px; }
+
+a.description-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: .16em;
+  overflow-wrap: anywhere;
+}
+a.description-link:hover { text-decoration-thickness: 2px; }

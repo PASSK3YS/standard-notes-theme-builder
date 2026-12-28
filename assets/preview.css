@@ -130,3 +130,11 @@ button:disabled{cursor:default;opacity:.7}
 @media(max-width:880px){#viewer.wide .controls{width:100%}}
 @media(max-width:560px){.layer-row{width:100%}.chips button{min-width:0;padding:5px;gap:5px}.chips i{width:21px}.back{min-height:42px}}
 @media(max-width:340px){.miniPalette i{width:14px;height:14px}.chips button{font-size:11px}summary{gap:5px;font-size:14px}.author{overflow-wrap:anywhere}}
+
+a.description-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: .16em;
+  overflow-wrap: anywhere;
+}
+a.description-link:hover { text-decoration-thickness: 2px; }

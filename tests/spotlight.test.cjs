@@ -328,3 +328,25 @@ test('link-only listings show the disclaimer and repository without preview asse
     assert.ok(!read('sitemap.xml').includes('/preview/'+item.id+'/'));
   }
 });
+
+test('description links preserve punctuation and reject non-web targets and images',()=>{
+  const parts=require('../assets/description.js');
+  const text='See [A & B](https://example.org/a_(b)?x=1&y=2), then [C](https://example.org/#c).';
+  assert.equal(parts(text).map(p=>p.text).join(''),'See A & B, then C.');
+  assert.deepEqual(parts(text).filter(p=>p.href).map(p=>p.href),['https://example.org/a_(b)?x=1&y=2','https://example.org/#c']);
+  for (const value of ['[x](javascript:alert(1))','[x](data:text/html,test)','[x](//example.org)',
+    '[x](https://user@example.org)','![photo](https://example.org/file.png)','[x](https://)','plain text'])
+    assert.deepEqual(parts(value),[{text:value}]);
+});
+test('static directory and theme pages use linked labels and plain metadata',()=>{
+  const parts=require('../assets/description.js');
+  for(const item of catalogue) {
+    const preview=read('preview/'+item.id+'/index.html');
+    for(const {href} of parts(item.description).filter(p=>p.href)) {
+      const attr='href="'+href.replaceAll('&','&amp;')+'" target="_blank" rel="noopener noreferrer"';
+      assert.ok(read('directory/index.html').includes(attr));
+      assert.ok(preview.includes(attr));
+      assert.doesNotMatch(preview.match(/<meta name="description" content="([^"]+)"/)[1],/\]\(https?:/);
+    }
+  }
+});

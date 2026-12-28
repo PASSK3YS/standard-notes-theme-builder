@@ -208,12 +208,18 @@ function credit(item) {
 }
 
 const gallery = require('./listings.cjs').gallery(themes,require('../themes/listings.json'));
+const descriptionParts = require('../assets/description.js');
+function descriptionHTML(value) {
+  return descriptionParts(value).map(({text,href}) => href
+    ? '<a class="description-link" href="'+escape(href)+'" target="_blank" rel="noopener noreferrer">'+escape(text)+'</a>'
+    : escape(text)).join('');
+}
 function listing(item) {
   if (item.listingOnly) {
     return '<article class="listing-only" data-kind="'+item.appearance+'" id="listing-'+item.id+'" data-listing="'+item.id+'">'+
       '<div class="repo-mark"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M12 5h26v36H12a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5Zm-5 31a5 5 0 0 1 5-5h26M19 13l-5 5 5 5m8-10 5 5-5 5"/></svg><span>Without a stated licence, SN Themes can’t show a live preview of the theme. Visit the original GitHub repository to learn more.</span></div>'+
       '<div class="theme-title"><h2>'+escape(item.name)+'</h2><span class="badge">'+item.appearance+'</span></div>'+
-      credit(item)+'<p>'+escape(item.description)+'</p>'+
+      credit(item)+'<p>'+descriptionHTML(item.description)+'</p>'+
       '<div class="card-actions"><a class="repository" href="'+escape(item.source)+'" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a></div>'+
       '<div class="meta"><span class="badge">No licence specified</span></div></article>';
   }
@@ -221,7 +227,7 @@ function listing(item) {
   return '<article data-kind="'+escape(item.appearance)+'">'+
     '<div class="theme-title"><h2><a href="'+url+'">'+escape(item.name)+'</a></h2>'+
     '<span class="badge">'+escape(item.appearance)+'</span></div>'+credit(item)+
-    '<p>'+escape(item.description)+'</p><div class="meta"><a href="'+escape(item.source)+'">Source ↗</a>'+
+    '<p>'+descriptionHTML(item.description)+'</p><div class="meta"><a href="'+escape(item.source)+'">Source ↗</a>'+
     '<span>'+escape(item.licence)+'</span></div></article>';
 }
 
@@ -238,7 +244,7 @@ function info(item) {
     icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4')+'</span>About this theme'+
     '<span class="badge">'+(item.appearance==='dark'?'Dark':'Light')+'</span>'+
     '<span class="miniPalette">'+swatches.map(dot).join('')+'</span>'+icon('m6 9 6 6 6-6')+'</summary>'+
-    '<div class="unfold"><section><h2>'+escape(item.name)+'</h2><p>'+escape(item.description)+'</p>'+
+    '<div class="unfold"><section><h2>'+escape(item.name)+'</h2><p>'+descriptionHTML(item.description)+'</p>'+
     '<div class="sources"><a href="'+escape(item.source)+'" target="_blank" rel="noopener noreferrer">'+
     icon('M9 7l-5 5 5 5m6-10 5 5-5 5M14 4l-4 16')+'View source</a>'+
     '<a href="'+licence+'" target="_blank" rel="noopener noreferrer">Licence · '+escape(item.licence)+
@@ -292,7 +298,7 @@ async function generate() {
     const qualifier = item.id === 'lights-out' ? 'Black ' : new RegExp('\\b'+kind+'\\b','i').test(item.name) ? '' : kind+' ';
     const title = item.name+' '+qualifier+'Theme for Standard Notes | SN Themes';
     const action = item.install ? 'Preview and install ' : 'Preview ';
-    const description = action+item.name+', a '+item.appearance+' theme for Standard Notes by '+item.creator+'. '+item.description;
+    const description = action+item.name+', a '+item.appearance+' theme for Standard Notes by '+item.creator+'. '+descriptionParts(item.description).map(part=>part.text).join('');
     const html = template.replace('<base href="../">','<base href="../../">')
       .replace(/<title>.*?<\/title>/,()=>'<title>'+escape(title)+'</title>\n  <meta name="description" content="'+escape(description)+'">')
       .replace('class="showcase"', 'class="showcase" data-preview="'+item.id+'"')

@@ -29,7 +29,7 @@ body:
     id: description
     attributes:
       label: Description
-      description: In a sentence or two, what does your theme look like?
+      description: "Describe your theme in one or two sentences. You can link to a website using [link text](https://example.org/)."
     validations:
       required: true
   - type: input
