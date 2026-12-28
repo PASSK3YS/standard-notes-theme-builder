@@ -1,0 +1,123 @@
+
+/*
+  Nord color palette derived from:
+  https://github.com/nordtheme/nord/blob/develop/src/nord.css
+
+  Copyright (c) 2016-present Sven Greb <development@svengreb.de>
+  Licensed under the MIT License.
+
+  The MIT license notice and permission terms are retained below.
+
+  MIT License (MIT)
+
+  Copyright (c) 2016-present Sven Greb <development@svengreb.de> (https://www.svengreb.de)
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+*/
+:root {
+  --nord0: #2e3440;
+  --nord1: #3b4252;
+  --nord2: #434c5e;
+  --nord3: #4c566a;
+  --nord4: #d8dee9;
+  --nord5: #e5e9f0;
+  --nord6: #eceff4;
+  --nord7: #8fbcbb;
+  --nord8: #88c0d0;
+  --nord9: #81a1c1;
+  --nord10: #020509;
+  --nord11: #bf616a;
+  --nord12: #d08770;
+  --nord13: #ebcb8b;
+  --nord14: #a3be8c;
+  --nord15: #b48ead;
+
+  --sn-stylekit-neutral-color: var(--nord4);
+  --sn-stylekit-neutral-contrast-color: var(--nord3);
+
+  --sn-stylekit-info-color: var(--nord9);
+  --sn-stylekit-info-color-darkened: var(--nord10);
+  --sn-stylekit-info-contrast-color: var(--nord6);
+  --sn-stylekit-info-backdrop-color: var(--nord0);
+
+  --sn-stylekit-success-color: var(--nord14);
+  --sn-stylekit-success-contrast-color: var(--nord6);
+
+  --sn-stylekit-warning-color: var(--nord13);
+  --sn-stylekit-warning-contrast-color: var(--nord6);
+
+  --sn-stylekit-danger-color: var(--nord11);
+  --sn-stylekit-danger-contrast-color: var(--nord6);
+  --sn-stylekit-danger-light-color: var(--nord12);
+
+  --sn-stylekit-shadow-color: var(--nord1);
+  --sn-stylekit-background-color: var(--nord0);
+  /* For borders inside background-color */
+  --sn-stylekit-border-color: var(--nord3);
+  --sn-stylekit-foreground-color: var(--nord6);
+
+  /* Colors for layers placed on top of non-prefixed background, border, and foreground */
+  --sn-stylekit-contrast-background-color: var(--nord1);
+  --sn-stylekit-contrast-foreground-color: var(--nord4);
+  /* For borders inside contrast-background-color */
+  --sn-stylekit-contrast-border-color: var(--nord2);
+
+  /* Alternative set of background and contrast options */
+  --sn-stylekit-secondary-background-color: var(--nord1);
+  --sn-stylekit-secondary-foreground-color: var(--nord4);
+
+  --sn-stylekit-secondary-border-color: var(--nord4);
+
+  --sn-stylekit-secondary-contrast-background-color: var(--nord2);
+  --sn-stylekit-secondary-contrast-foreground-color: var(--nord4);
+  --sn-stylekit-secondary-contrast-border-color: var(--nord3);
+
+  --sn-stylekit-editor-background-color: var(--nord0);
+  --sn-stylekit-editor-foreground-color: var(--nord6);
+
+  --sn-stylekit-paragraph-text-color: var(--nord4);
+
+  --sn-stylekit-input-placeholder-color: var(--nord2);
+  --sn-stylekit-input-border-color: var(--nord3);
+
+  --sn-stylekit-scrollbar-track-border-color: var(--nord3);
+  --sn-stylekit-scrollbar-thumb-color: var(--nord9);
+
+  --sn-stylekit-theme-type: dark;
+  --sn-stylekit-theme-name: nord-dark;
+
+  --sn-stylekit-passive-color-0: var(--nord4);
+  --sn-stylekit-passive-color-1: var(--nord4);
+  --sn-stylekit-passive-color-2: var(--nord4);
+  --sn-stylekit-passive-color-3: var(--nord2);
+  --sn-stylekit-passive-color-4: var(--nord4);
+  --sn-stylekit-passive-color-4-opacity-variant: var(--nord3);
+  --sn-stylekit-passive-color-5: var(--nord2);
+  --sn-stylekit-passive-color-6: var(--nord5);
+  --sn-stylekit-passive-color-super-light: var(--nord6);
+
+  --sn-stylekit-accessory-tint-color-1: var(--nord9);
+  --sn-stylekit-accessory-tint-color-2: var(--nord11);
+  --sn-stylekit-accessory-tint-color-3: var(--nord13);
+  --sn-stylekit-accessory-tint-color-4: var(--nord15);
+  --sn-stylekit-accessory-tint-color-5: var(--nord14);
+  --sn-stylekit-accessory-tint-color-6: var(--nord11);
+
+  --navigation-item-selected-background-color: var(--nord2);
+}

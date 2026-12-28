@@ -222,5 +222,20 @@
       "css": "main/theme.css"
     },
     "submission": 9
+  },
+  {
+    "id": "nord",
+    "name": "Nord",
+    "creator": "Marc Sensenich",
+    "github": "marc-sensenich",
+    "appearance": "dark",
+    "description": "A [Nord](https://www.nordtheme.com/) port for [Standard Notes](https://standardnotes.com/)",
+    "source": "https://github.com/marc-sensenich/sn-nord-theme",
+    "install": "https://marc-sensenich.github.io/sn-nord-theme/ext.json",
+    "licence": "MIT",
+    "upstream": {
+      "css": "main/src/main.css"
+    },
+    "submission": 11
   }
 ]
