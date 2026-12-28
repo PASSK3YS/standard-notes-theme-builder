@@ -118,7 +118,7 @@ article input { width: 100%; background: var(--band); border: 1px solid var(--li
 }
 
 .toolbar { gap:16px; flex-wrap:wrap }
-.theme-search { position: relative; flex: 1 0 100%; }
+.theme-search { position: relative; flex: 0 0 320px; }
 .theme-search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--sub); pointer-events: none; }
 .theme-search input {
   width: 100%;
@@ -263,6 +263,10 @@ main .meta .upvote:hover, .meta .upvote[aria-pressed=true] {
   background: var(--ink);
   color: var(--paper);
   pointer-events: none;
+}
+@media(max-width:1150px) {
+  .theme-search { flex-basis: 100%; }
+  .theme-search input { max-width: 360px; }
 }
 @media(max-width:850px) {
   .toolbar { gap: 8px; margin-bottom: 12px; }
