@@ -61,7 +61,7 @@ function enableVoting(rows, update) {
           if (!valid(result[entry.id])) throw Error("Missing theme");
           refresh(result);
           if (!remove && !result[entry.id].voted) {
-            notice("This network has already upvoted " + entry.name + ".");
+            notice("An upvote has already been recorded for " + entry.name + ".");
           }
         } catch (error) {
           notice(error.message === "limit" ? "Too many votes. Try again in a minute." : "Couldn’t confirm your vote for " + entry.name + ". Please try again.");
