@@ -107,7 +107,23 @@ catalogue().then(entries => {
   }
   const orders = document.querySelectorAll("[data-order]");
   const alphabet = new Intl.Collator("en-GB", {sensitivity:"base", numeric:true});
-  let kind = "all";
+  const settingsKey = "sn-directory-settings";
+  const placeKey = "sn-directory-return";
+  let saved, place;
+  try { saved = JSON.parse(localStorage.getItem(settingsKey)); } catch {}
+  try {
+    const last = JSON.parse(sessionStorage.getItem(placeKey));
+    sessionStorage.removeItem(placeKey);
+    const fromPreview = document.referrer.startsWith(new URL("preview/",document.baseURI).href);
+    if (fromPreview || performance.getEntriesByType("navigation")[0]?.type === "back_forward") place = last;
+  } catch {}
+  let kind = ["dark","light"].includes(saved?.kind) ? saved.kind : "all";
+  let preferred = ["alpha","votes"].includes(saved?.order) ? saved.order : "latest";
+  const listing = location.hash.startsWith("#listing-") && document.getElementById(location.hash.slice(1));
+  if (listing && !place && listing.dataset.kind !== kind) kind = "all";
+  function remember() {
+    try { localStorage.setItem(settingsKey, JSON.stringify({kind,order:preferred})); } catch {}
+  }
   let activeOrder;
   const nodes = new Map();
   let votes = {};
@@ -134,17 +150,54 @@ catalogue().then(entries => {
     }
     show(kind);
   }
-  for (const button of filters) button.onclick = () => { kind = button.dataset.filter; show(kind); };
-  for (const button of orders) button.onclick = () => sort(button.dataset.order);
-  sort("latest");
+  for (const button of filters) button.onclick = () => {
+    place = null;
+    kind = button.dataset.filter;
+    show(kind);
+    remember();
+  };
+  for (const button of orders) button.onclick = () => {
+    place = null;
+    preferred = button.dataset.order;
+    sort(preferred);
+    remember();
+  };
+  cards.addEventListener("click", event => {
+    const link = event.target.closest('a[href^="preview/"]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const id = link.getAttribute("href").split("/")[1];
+    const top = nodes.get(id).getBoundingClientRect().top;
+    try { sessionStorage.setItem(placeKey, JSON.stringify({id,top})); } catch {}
+  });
+  function restore() {
+    const node = nodes.get(place?.id);
+    if (node && !node.hidden && Number.isFinite(place.top)) {
+      window.scrollBy({top:node.getBoundingClientRect().top - place.top,behavior:"instant"});
+    } else if (listing) listing.scrollIntoView();
+  }
+  // Vote buttons and web fonts can change the height of earlier rows.
+  const cancelRestore = () => { place = null; loading = false; };
+  for (const type of ["wheel","touchstart","pointerdown","keydown"]) {
+    window.addEventListener(type,cancelRestore,{once:true,passive:true});
+  }
+  sort(preferred === "votes" ? "latest" : preferred);
+  let loading = true;
+  const initialRestore = () => {
+    if (loading && (place || listing)) restore();
+  };
+  initialRestore();
+  document.fonts.ready.then(initialRestore);
   if (typeof enableVoting === "function") {
     enableVoting(entries.map(entry => ({entry,node:nodes.get(entry.id)})), states => {
       votes = states;
       document.querySelector('[data-order="votes"]').hidden = false;
-      if (activeOrder === "votes") sort("votes",true);
+      if (preferred === "votes") sort("votes",true);
+      if (loading) {
+        initialRestore();
+        document.fonts.ready.then(() => { initialRestore(); loading = false; });
+      }
     });
   }
-  if (location.hash.startsWith('#listing-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }).catch(() => {
   count.textContent = cards.children.length ? "Offline list" : "Themes unavailable";
   document.getElementById("feedback").textContent = "Live samples and filters could not load. Please refresh the page.";
