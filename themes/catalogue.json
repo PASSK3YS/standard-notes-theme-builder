@@ -192,5 +192,20 @@
       }
     },
     "submission": 8
+  },
+  {
+    "id": "dark-matter",
+    "name": "Dark Matter",
+    "creator": "MaximusT",
+    "github": "MaxTaraev",
+    "appearance": "dark",
+    "description": "A modern dark theme for [Standard Notes](https://standardnotes.com/).",
+    "source": "https://github.com/MaxTaraev/standard-notes-dark-matter-theme",
+    "install": "https://raw.githubusercontent.com/MaxTaraev/standard-notes-dark-matter-theme/main/extension.json",
+    "licence": "MIT",
+    "upstream": {
+      "css": "main/main.css"
+    },
+    "submission": 10
   }
 ]
