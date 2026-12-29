@@ -7,7 +7,7 @@ body:
       value: |
         In **Add a title** above, enter just your theme’s name, for example `Midnight Blue`. GitHub adds the submission label automatically.
 
-        Submit light and dark versions separately. This issue will be public, so leave out personal information.
+        Submit both appearances together when they share a repository and licence. This issue will be public, so leave out personal information.
   - type: input
     id: creator
     attributes:
@@ -20,6 +20,7 @@ body:
     id: appearance
     attributes:
       label: Appearance
+      description: Select the default version shown in the directory. Use its CSS and install link below.
       options:
         - Light
         - Dark
@@ -61,6 +62,14 @@ body:
     attributes:
       label: Install link (optional)
       description: Paste the maintainer’s public HTTPS install link for Standard Notes. Custom domains and links without a .json ending are supported. Use the direct manifest link, not a download page. Leave blank for preview only.
+  - type: input
+    id: alternate
+    attributes:
+      label: Other appearance (optional)
+      description: |
+        Add the opposite version as a complete stylesheet from the same repository. Enter its CSS link, optionally followed by | and its own install link.
+        For a builder pair, extract the ZIP and upload light.css and dark.css. If Light is your default, link dark.css here. Keep project.json private.
+      placeholder: "https://github.com/username/theme/blob/main/dark.css | https://example.org/dark/ext.json"
   - type: textarea
     id: layers
     attributes:

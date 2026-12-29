@@ -7,10 +7,17 @@ function setupSpotlightSubmission(el, project, exportCSS, openTab) {
     const current = project();
     if (!current) return;
     if (previous !== current.state) {
-      name.value = current.state.name;
+      name.value = current.state.pair
+        ? current.state.name.replace(/\s+(light|dark)$/i, "")
+        : current.state.name;
       description.value = "";
       previous = current.state;
     }
+    const paired = Boolean(current.state.pair);
+    el("publish-pair").hidden = !paired;
+    el("publish-single").hidden = paired;
+    el("publish-export").textContent = paired ? "Export both stylesheets" : "Export theme";
+    el("publish-status").textContent = "";
     el("publish-appearance").textContent = current.appearance;
     dialog.showModal();
   };
@@ -176,8 +183,8 @@ function setupThemeImport(el, maxLength, parseProject, apply) {
     reading(true);
     try {
       if (isCSS && !/\.css$/i.test(file.name)) throw new Error("Choose a .css file.");
-      if (file.size > (isCSS ? 4 * maxLength : 512 * 1024))
-        throw new Error(isCSS ? "This CSS file is too large." : "Choose a project under 512 KB.");
+      if (file.size > (isCSS ? 4 * maxLength : 1024 * 1024))
+        throw new Error(isCSS ? "This CSS file is too large." : "Choose a project under 1 MB.");
       const text = await file.text();
       if (!dialog.open || request !== id) return;
       if (isCSS) {
@@ -215,7 +222,7 @@ function setupThemeImport(el, maxLength, parseProject, apply) {
 
 async function initBuilder(app) {
   const { themes, fonts, defaults, channels, mix, luminance, ratio, ink, palette } = builderPalettes;
-  const stylesheet = settings => builderPalettes.stylesheet(settings, slug());
+  const stylesheet = settings => builderPalettes.stylesheet(settings, slug(settings));
   const el = (id) => document.getElementById(id);
   const source = document.querySelector(".theme-export textarea");
   const message = el("studio-message"),
@@ -320,9 +327,9 @@ async function initBuilder(app) {
   let state = initial("Dusk"),
     compare = false,
     lastKey = null;
-  function slug() {
+  function slug(theme = state) {
     return (
-      state.name
+      theme.name
         .toLowerCase()
         .trim()
         .replace(/[^a-z0-9]+/g, "-")
@@ -330,11 +337,11 @@ async function initBuilder(app) {
     );
   }
   // Export and preview the same CSS. Keep it out of the builder document.
-  function fullCSS() {
-    const base = stylesheet(state);
-    return (state.customCSS
-      ? base + "\n/* Custom CSS */\n" + state.customCSS + "\n"
-      : base) + layerCSS;
+  function fullCSS(theme = state, layers = layerCSS) {
+    const base = stylesheet(theme);
+    return (theme.customCSS
+      ? base + "\n/* Custom CSS */\n" + theme.customCSS + "\n"
+      : base) + layers;
   }
   const demo = app.ownerDocument;
   const themeSheet = demo.createElement("style");
@@ -361,6 +368,15 @@ async function initBuilder(app) {
 
   function parseProject(text, draft = false) {
     const data = JSON.parse(text);
+    const clean = parseVersion(data, draft);
+    if (data.pair !== undefined) {
+      const {active, other} = data.pair;
+      if (!["light", "dark"].includes(active) || other?.pair !== undefined) throw Error();
+      clean.pair = {active, other: parseVersion(other, draft)};
+    }
+    return clean;
+  }
+  function parseVersion(data, draft) {
     if (
       data?.version !== 1 ||
       typeof data.preset !== "string" ||
@@ -411,8 +427,10 @@ async function initBuilder(app) {
     return clean;
   }
 
-  function change(patch, key = null) {
-    const next = { ...state, ...patch };
+  // History snapshots contain both versions. A switch changes the view,
+  // while undo returns to the version where the last edit was made.
+  function change(patch, key = null, replace = false) {
+    const next = replace ? patch : { ...state, ...patch };
     if (key === null || key !== lastKey) {
       undo.push(state);
       if (undo.length > 100) undo.shift();
@@ -437,6 +455,14 @@ async function initBuilder(app) {
   el("redo").onclick = () => travel(redo, undo);
   el("studio").addEventListener("focusout", () => (lastKey = null));
   el("studio").addEventListener("change", () => (lastKey = null));
+  // A preset can have the opposite appearance to the slot being edited.
+  // Reset, comparison and preset selection must agree on the same colours.
+  function versionPalette(name) {
+    const base = palette(name);
+    if (!state.pair || (luminance(base.bg) < .18) === (state.pair.active === "dark")) return base;
+    const match = matchingTheme({...base, name, contrastTarget:state.contrastTarget}, checks, builderPalettes);
+    return Object.fromEntries(Object.keys(base).map(key => [key, match[key]]));
+  }
   const presets = el("presets");
   for (const { name } of themes) {
     const colours = palette(name);
@@ -451,7 +477,7 @@ async function initBuilder(app) {
       strip.append(sample);
     }
     button.append(strip, name);
-    button.onclick = () => change({ preset: name, ...colours });
+    button.onclick = () => change({ preset: name, ...versionPalette(name) });
     presets.append(button);
   }
   const custom = el("custom-css");
@@ -477,7 +503,7 @@ async function initBuilder(app) {
     change({ themeVersion: next });
     el("version-feedback").textContent = "Theme version increased to " + next;
   };
-  el("reset-palette").onclick = () => change(palette(state.preset));
+  el("reset-palette").onclick = () => change(versionPalette(state.preset));
   el("generate").onclick = () => {
     const { tone } = state,
       dark = luminance(state.bg) < 0.18;
@@ -570,6 +596,66 @@ async function initBuilder(app) {
     ["Subtle text on editor", "muted", "bg", "Edited yesterday"],
     ["Subtle text on sidebar", "muted", "side", "Archive"],
   ];
+  const matching = el("match-dialog");
+  const matchButton = el("match-create");
+  const matchName = el("match-name");
+  const opposite = mode => mode === "light" ? "dark" : "light";
+  const single = ({pair, ...theme}) => theme;
+  for (const mode of ["light", "dark"]) {
+    el("pair-" + mode).onclick = () => {
+      if (!state.pair || state.pair.active === mode || !valid()) return;
+      state = {...state.pair.other, pair: {active: mode, other: single(state)}};
+      lastKey = null;
+      compare = false;
+      render();
+      savedThemes.changed();
+    };
+  }
+  el("pair-detach").onclick = () => {
+    if (!valid()) return;
+    change(single(state), null, true);
+    message.textContent = "Kept this version. Undo restores the pair.";
+    matchButton.focus();
+  };
+  el("match-close").onclick = () => matching.close();
+  matchButton.onclick = () => {
+    if (!valid()) return;
+    const copy = matchingTheme(state, checks, builderPalettes);
+    const preview = el("match-preview");
+    for (const key of ["bg", "side", "sel", "line", "tone", "fg", "body", "muted"])
+      preview.style.setProperty("--match-" + key, copy[key]);
+    preview.style.fontFamily = fonts[copy.font];
+    preview.style.fontSize = copy.size + "px";
+    preview.style.lineHeight = copy.leading;
+    preview.style.setProperty("--match-radius", copy.radius + "px");
+    const passed = checks.filter(([, fg, bg]) => ratio(copy[fg], copy[bg]) >= Number(copy.contrastTarget));
+    el("match-score").textContent = passed.length + " of " + checks.length +
+      " palette checks passed at " + copy.contrastTarget + ":1.";
+    el("match-warning").hidden = !copy.customCSS.trim() && !Object.keys(copy.layers).length;
+    el("match-heading").textContent = matchButton.textContent;
+    el("match-error").textContent = "";
+    matchName.value = copy.name;
+    el("match-form").onsubmit = event => {
+      event.preventDefault();
+      if (event.submitter === el("pair-create")) {
+        matching.close();
+        const active = luminance(state.bg) < .18 ? "light" : "dark";
+        change({...copy, name: matchName.value.trim(), pair: {active, other: state}}, null, true);
+        el("pair-" + active).focus();
+        message.textContent = "Both versions are in this draft. Switch between Light and Dark to edit each one.";
+        return;
+      }
+      try {
+        savedThemes.saveMatching(copy, matchName.value);
+      } catch {
+        el("match-error").textContent = "Couldn’t save this copy. Check browser storage and try again.";
+        return;
+      }
+      matching.close();
+      el("studio-message").textContent = "Open “" + matchName.value.trim() + "” in Saved themes to edit it.";
+    };
+    matching.showModal();
+  };
   const target = el("target");
   const formatRatio = (r) => (Math.floor(r * 100) / 100).toFixed(2) + ":1";
 
@@ -679,7 +765,7 @@ async function initBuilder(app) {
   }
   function showPreview() {
     el("compare-note").hidden = !compare;
-    const s = compare ? initial(state.preset) : state;
+    const s = compare ? {...initial(state.preset), ...versionPalette(state.preset)} : state;
     const css = compare ? stylesheet(s) : fullCSS();
     if (themeSheet.textContent !== css) {
       el("blocked-preview").hidden = !previewHasExternalLinks(css);
@@ -731,7 +817,31 @@ async function initBuilder(app) {
   let layerCSS = "";
   const renderLayers = setupLayers(el("layer-options"), () => state.layers, change,
     (id, css) => download(slug() + "-" + id + ".css", css, "text/css"), render, app);
+  let previousMode;
   function render() {
+    const mode = state.pair?.active;
+    if (previousMode !== mode) {
+      for (const button of presets.children) {
+        const colours = versionPalette(button.dataset.preset);
+        const keys = ["side", "bg", "line", "tone", "fg"];
+        [...button.querySelectorAll(".strip i")].forEach((chip, i) => {
+          chip.style.backgroundColor = colours[keys[i]];
+        });
+      }
+      // Each published variant must have its own hosting folder.
+      host.value = "";
+      host.oninput();
+      previousMode = mode;
+    }
+    el("pair-bar").hidden = el("pair-options").hidden = el("pair-files").hidden = !mode;
+    matchButton.hidden = Boolean(mode);
+    el("pair-name").textContent = el("pair-name").title = state.name.trim() || "My theme";
+    for (const key of ["light", "dark"])
+      el("pair-" + key).setAttribute("aria-pressed", String(mode === key));
+    el("css-heading").textContent = mode ? (mode === "light" ? "Light" : "Dark") + " stylesheet" : "Stylesheet";
+    el("save-project").textContent = mode ? "Export paired project" : "Export project";
+    el("pair-status").textContent = "";
+    matchButton.textContent = luminance(state.bg) < 0.18 ? "Create light version" : "Create dark version";
     const layers = renderLayers();
     layerCSS = layers.css;
     el("layer-warning").hidden = !layers.pending;
@@ -804,7 +914,7 @@ async function initBuilder(app) {
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
   setupThemeImport(el, custom.maxLength, parseProject, (patch, isCSS) => {
-    change(patch);
+    change(patch, null, !isCSS);
     if (isCSS || patch.customCSS) panel("custom");
     message.textContent = (isCSS ? "CSS imported." : "Project opened.") +
       " Undo restores your previous theme.";
@@ -815,12 +925,46 @@ async function initBuilder(app) {
     if (compare) el("compare").click();
     const bg = el("mini").style.getPropertyValue("--bg").trim();
     const appearance = luminance(previewHex(bg, state.bg)) < 0.18 ? "Dark" : "Light";
-    return { state, appearance };
-  }, () => download("theme.css", fullCSS(), "text/css"), window.open.bind(window));
+    return { state, appearance: state.pair ? (state.pair.active === "light" ? "Light" : "Dark") : appearance };
+  }, () => state.pair ? exportPair(true) : download("theme.css", fullCSS(), "text/css"), window.open.bind(window));
+  function validProject() {
+    if (!valid() || !versionField.reportValidity()) return false;
+    if (state.pair && !validThemeVersion(state.pair.other.themeVersion)) {
+      el("pair-status").textContent = "Check the version number in the " + opposite(state.pair.active) + " theme.";
+      return false;
+    }
+    return true;
+  }
   el("save-project").onclick = () => {
-    if (!versionField.reportValidity()) return;
-    download(slug() + ".json", JSON.stringify(state, null, 2), "application/json");
+    if (!validProject()) return;
+    download(slug() + (state.pair ? "-pair.json" : ".json"), JSON.stringify(state, null, 2), "application/json");
   };
+  el("pair-zip").onclick = () => exportPair(false);
+  async function exportPair(publish) {
+    if (!state.pair || (!publish && !validProject())) return;
+    const project = state, {active, other} = project.pair;
+    const button = el(publish ? "publish-export" : "pair-zip");
+    const info = el(publish ? "publish-status" : "pair-status");
+    button.disabled = true;
+    info.textContent = "Preparing both stylesheets…";
+    let mode = active;
+    try {
+      const files = {};
+      if (!publish) files["project.json"] = fflate.strToU8(JSON.stringify(project, null, 2));
+      for (const theme of [project, other]) {
+        const layers = await builderLayers.exportCSS(theme.layers);
+        if (state !== project) return;
+        files[mode + ".css"] = fflate.strToU8(fullCSS(theme, layers));
+        mode = opposite(mode);
+      }
+      download(slug() + (publish ? "-stylesheets.zip" : "-pair.zip"), fflate.zipSync(files), "application/zip");
+      info.textContent = publish ? "Includes light.css and dark.css." : "Includes light.css, dark.css and project.json.";
+    } catch (error) {
+      if (state === project) info.textContent = "Couldn’t export the " + mode + " theme. " + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  }
   document.querySelector(".theme-export .download").onclick = () =>
     download(slug() + ".css", source.value, "text/css");
   async function copyField(field, feedback, success) {
@@ -910,7 +1054,7 @@ async function initBuilder(app) {
         "Could not create the ZIP. Reload the builder over HTTPS and try again.";
     }
   };
-  const savedThemes = setupSavedThemes(el, parseProject, () => state, change, valid);
+  const savedThemes = setupSavedThemes(el, parseProject, () => state, project => change(project, null, true), valid);
   state = savedThemes.restore() || state;
   render();
 }

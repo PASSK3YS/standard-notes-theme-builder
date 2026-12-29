@@ -16,6 +16,12 @@ If you’ve already written some CSS, choose **Import**. You can paste a few rul
 
 The builder works in your browser. Auto-save keeps your draft in this browser by default. Use **Saved themes** to keep separate copies. Turning off auto-save removes the draft and keeps those copies. For a backup, choose **Export → Export project**. That gives you a JSON file you can open again later. If you want to install the theme in Standard Notes, the **Files** tab explains how to prepare and host it.
 
+### Make a light and dark pair
+
+In **Colours**, choose **Create light version** or **Create dark version**. Preview the matching palette and choose **Edit as a pair**. Switch between **Light** and **Dark** above the preview. Each version keeps its own colours, typography, layers and custom CSS. Check both previews if your CSS overrides palette colours.
+
+**Saved themes** keeps both versions together. In **Files**, **Export paired project** saves an editable JSON file. **Download both (ZIP)** includes that project plus `light.css` and `dark.css`. For installation, select each version and create its hosting ZIP separately using a different hosting folder for each.
+
 ## Sharing a theme
 
 [Submit your theme on GitHub](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=theme.yml). I’ll check the stylesheet and the credits before it goes in the Theme Directory. You don’t need to open a pull request to submit a theme.

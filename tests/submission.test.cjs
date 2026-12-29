@@ -233,3 +233,21 @@ test('accent-only themes inherit appearance defaults without changing their sour
   assert.throws(()=>screen('@media print{'+css+'}'),/unconditional/);
   assert.throws(()=>screen(':root{--unknown-color:red}'),/StyleKit/);
 });
+
+test('paired submissions support an independent appearance and optional effects',()=>{
+  const link='https://github.com/alex/theme/blob/main/light.css';
+  const withPair=(value,source=withLayers(glow))=>({...source,body:source.body.replace(
+    /### (Optional layers|Permission)/, '### Other appearance (optional)\n\n'+value+'\n\n$&')});
+  assert.deepEqual(parse(withPair('_No response_')), parse(withLayers(glow)));
+  const {entry,layerPaths}=parse(withPair(link+' | https://example.org/light/ext.json'));
+  assert.equal(entry.layers[0].appearance,undefined);
+  assert.equal(entry.layers[1].appearance,'light');
+  assert.equal(entry.layers[1].install,'https://example.org/light/ext.json');
+  assert.equal(layerPaths[1],'https://raw.githubusercontent.com/alex/theme/main/light.css');
+  assert.equal(parse(withPair(link,issue)).entry.layers[0].appearance,'light');
+  assert.throws(()=>stage(entry,base,'MIT',99,[],['a {color: red}', 'p {color: blue}']), /Other appearance/);
+  for(const value of [link+' | http://example.org/light.json',link.replace('alex','mike'),
+    link.replace('light.css','theme.css'),link.replace('light.css','glow.css'),
+    link+' | https://example.org/glow/ext.json',link+' | | x'])
+    assert.throws(()=>parse(withPair(value)));
+});

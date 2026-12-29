@@ -181,6 +181,7 @@
       {
         "id": "layer-1",
         "name": "Dark version",
+        "appearance": "dark",
         "install": "https://cdn.jsdelivr.net/gh/myreli/sn-flexoki@main/ext.dark.json"
       }
     ],

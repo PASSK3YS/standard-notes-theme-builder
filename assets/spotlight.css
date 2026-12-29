@@ -45,6 +45,7 @@ main svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-w
   box-shadow: 0 2px 6px #25204206;
 }
 .thumbnail {
+  position: relative;
   background: var(--band);
   display: grid;
   place-items: center;
@@ -300,3 +301,5 @@ main .meta .upvote:hover, .meta .upvote[aria-pressed=true] {
   .mobile-sort svg:first-child { display:none; }
   .mobile-sort select { padding-left:12px; }
 }
+[data-kind="both"] .badge {white-space:nowrap;color:var(--link);background:var(--tint)}
+.thumbnail .sample-error {position:absolute;inset:0;display:grid;place-items:center}

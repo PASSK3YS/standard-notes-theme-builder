@@ -67,39 +67,73 @@ ${row}::after { display: none; }`],
     }
     return clean;
   }
-  return { presets, parse };
+  function stylesheet(layers, compiled) {
+    let css = "";
+    function append(name, rules) {
+      if (rules.trim()) css += "\n/* " + name + " */\n" + rules + "\n";
+    }
+    for (const [id, name, , , , , , , generate] of presets) {
+      if (layers[id]?.on) append(name, generate(layers[id].value));
+    }
+    const custom = layers.custom;
+    if (custom?.on) append("Custom Layer", custom.syntax === "scss" ? compiled : custom.code);
+    return css;
+  }
+  function scss(layers) {
+    const item = layers.custom;
+    return item?.on && item.syntax === "scss" && item.code.trim() ? item.code : null;
+  }
+  function compile(input, done) {
+    let worker, timer;
+    function cancel() {
+      clearTimeout(timer);
+      worker?.terminate();
+    }
+    function finish(result) {
+      cancel();
+      done(result);
+    }
+    try {
+      worker = new Worker(new URL("assets/scss-worker.js", document.baseURI));
+      worker.onmessage = e => finish(e.data);
+      worker.onerror = () => finish({error:"Could not load the SCSS compiler."});
+      timer = setTimeout(() => finish({error:"Compilation timed out."}), 8000);
+      worker.postMessage(input);
+    } catch {
+      finish({error:"Open the builder over HTTPS or localhost for SCSS."});
+    }
+    return cancel;
+  }
+  async function exportCSS(layers) {
+    const input = scss(layers);
+    if (!input) return stylesheet(layers, "");
+    const {css, error} = await new Promise(resolve => compile(input, resolve));
+    if (error) throw Error(error);
+    return stylesheet(layers, css);
+  }
+  return { presets, parse, stylesheet, scss, compile, exportCSS };
 })();
 
 function setupLayers(root, read, change, download, refresh, app) {
   const rows = [];
-  let previous = null, compiled = "", notice = "", pending = false, timer, worker;
+  let previous = null, compiled = "", notice = "", pending = false, timer, cancel;
   function compile(input) {
     if (previous === input) return;
     previous = input;
     clearTimeout(timer);
-    worker?.terminate();
+    cancel?.();
     compiled = "";
     pending = Boolean(input);
     notice = pending ? "Compiling locally…" : "";
     if (!pending) return;
     timer = setTimeout(() => {
-      function finish({css, error}) {
-        clearTimeout(timer);
-        worker?.terminate();
+      cancel = builderLayers.compile(input, ({css, error}) => {
+        if (previous !== input) return;
         compiled = css || "";
         pending = Boolean(error);
         notice = error || "Compiled locally.";
         refresh();
-      }
-      try {
-        worker = new Worker(new URL("assets/scss-worker.js", document.baseURI));
-        worker.onmessage = e => finish(e.data);
-        worker.onerror = () => finish({error:"Could not load the SCSS compiler."});
-        timer = setTimeout(() => finish({error:"Compilation timed out."}), 8000);
-        worker.postMessage(input);
-      } catch {
-        finish({error:"Open the builder over HTTPS or localhost for SCSS."});
-      }
+      });
     }, 300);
   }
   for (const [id, name, hint, label, min, max, value, unit, generate] of [
@@ -148,15 +182,17 @@ function setupLayers(root, read, change, download, refresh, app) {
       if (custom) {
         language.value = item.syntax;
         if (field.value !== item.code) field.value = item.code;
-        compile(item.on && item.syntax === "scss" && item.code.trim() ? item.code : null);
+        compile(builderLayers.scss(read()));
         controls.querySelector("p").textContent = notice;
         save.disabled = pending || !css().trim();
       } else {
         field.value = item.value;
         controls.querySelector("output").value = item.value + unit;
       }
-      return item.on && css().trim() ? "\n/* " + name + " */\n" + css() + "\n" : "";
     });
   }
-  return () => ({ css: rows.map(render => render()).join(""), pending });
+  return () => {
+    rows.forEach(render => render());
+    return { css: builderLayers.stylesheet(read(), compiled), pending };
+  };
 }

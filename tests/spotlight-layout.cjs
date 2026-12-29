@@ -28,14 +28,16 @@ const themes = require('../scripts/listings.cjs').gallery(hosted,require('../the
         await press('[data-filter="'+kind+'"]');
         for(const order of ['alpha','latest']) {
           await sort(order);
-          const list=themes.filter(t=>kind==='all'||t.appearance===kind);
+          const list=themes.filter(t=>kind==='all'||t.appearance===kind||t.layers?.some(l=>l.appearance===kind));
           if(order==='latest') list.reverse();
           else list.sort((a,b)=>a.name.localeCompare(b.name,'en-GB',{numeric:true,sensitivity:'base'}));
           assert.deepEqual(await page.locator('#cards article:visible h2').allTextContents(),list.map(t=>t.name));
           assert.equal(await page.locator('#count').innerText(),list.length+' theme'+(list.length===1?'':'s'));
           assert.equal(await page.locator('[data-order][aria-pressed=true]').getAttribute('data-order'),order);
           assert.equal(await page.locator('[data-filter][aria-pressed=true]').getAttribute('data-filter'),kind);
-          assert.equal(await page.locator('#cards article:visible a.preview').first().getAttribute('href'),'preview/'+list.find(t=>!t.listingOnly).id+'/');
+          const first=list.find(t=>!t.listingOnly);
+          const query=first.layers?.some(l=>l.appearance===kind)?'?appearance='+kind:'';
+          assert.equal(await page.locator('#cards article:visible a.preview').first().getAttribute('href'),'preview/'+first.id+'/'+query);
           const issues=await page.evaluate(()=>{
             const problems=[];
             if(document.documentElement.scrollWidth>innerWidth) problems.push('page overflow');

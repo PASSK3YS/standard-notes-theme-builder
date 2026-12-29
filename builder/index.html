@@ -17,7 +17,7 @@
   <script src="assets/sample.js?v=3"></script>
   <script src="assets/theme.js?v=2"></script>
   <link rel="stylesheet" href="assets/site.css?v=3">
-  <link rel="stylesheet" href="assets/builder.css?v=16">
+  <link rel="stylesheet" href="assets/builder.css?v=19">
 
 </head>
 <body>
@@ -77,13 +77,30 @@
     </button>
   </div>
   <div id="save-feedback" aria-hidden="true" hidden></div>
+  <dialog id="match-dialog" class="save-sheet" aria-labelledby="match-heading">
+    <form id="match-form">
+      <header><h2 id="match-heading">Matching theme</h2><button type="button" id="match-close" aria-label="Close preview">×</button></header>
+      <div id="match-preview">
+        <div>Notes<div>Cork</div></div>
+        <article><b>Weekend in Cork</b><small>Edited yesterday</small>Take the early train and walk along the river.<span># Travel</span></article>
+      </div>
+      <p id="match-score"></p>
+      <p id="match-warning" hidden>Preview shows palette colours only. Your custom CSS and layers will be copied and may override these colours.</p>
+      <label for="match-name">Copy name</label>
+      <input id="match-name" required maxlength="64" pattern=".*\S.*">
+      <p class="shelf-info">Edit both versions together or save a separate copy without changing your draft.</p>
+      <p role="alert" id="match-error"></p>
+      <button id="pair-create" type="submit">Edit as a pair</button>
+      <button id="match-save" type="submit">Save a separate copy</button>
+    </form>
+  </dialog>
   <dialog id="saved-themes" class="save-sheet" aria-labelledby="saved-heading">
     <header><h2 id="saved-heading">Saved themes</h2><button type="button" id="close-saved" aria-label="Close saved themes" autofocus>×</button></header>
     <p><span id="shelf-help"></span> <span id="copy-hint"><strong>Save a copy</strong> to keep this version for later.</span></p>
     <form id="save-copy-form">
       <label for="copy-name">Theme name</label>
       <input type="text" id="copy-name" maxlength="64" placeholder="Theme name" required autocomplete="off">
-      <button type="submit">Save a copy</button>
+      <button id="copy-submit" type="submit">Save a copy</button>
     </form>
     <p id="shelf-note" role="status"></p>
     <h3 id="copies-heading">Saved copies</h3>
@@ -102,6 +119,13 @@
   <div id="presets" role="group" aria-labelledby="palette-title"></div>
   <div class="workspace">
     <div class="stage">
+      <div id="pair-bar" hidden>
+        <span id="pair-name"></span>
+        <div role="group" aria-label="Version to edit">
+          <button id="pair-light" type="button">☀ Light</button>
+          <button id="pair-dark" type="button">☾ Dark</button>
+        </div>
+      </div>
       <div class="stage-bar">
         <h2>Live preview</h2>
         <button id="compare" aria-pressed="false">Show original</button>
@@ -154,6 +178,11 @@
           <button id="generate" title="Create matching colours from the current accent and background"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l-1-2L15 6l3 3L5 22z M11 10l3 3M6 2v6M3 5h6M19 14v6m-3-3h6M20 1v4m-2-2h4"/></svg>Build from accent</button>
         </div>
 
+        <div id="pair-options" hidden>
+          <p>Edits only affect the selected version.</p>
+          <button type="button" id="pair-detach">Keep only this version</button>
+        </div>
+        <button type="button" id="match-create" aria-haspopup="dialog" aria-controls="match-dialog">Create matching theme</button>
       </section>
       <section id="type" hidden>
         <label>Editor font<select id="font"></select></label>
@@ -202,13 +231,19 @@
         </div>
         <p id="version-help">For an update, enter the version from your published <code>ext.json</code> and increase it once. Downloading keeps the version you set.</p>
         <p id="version-feedback" role="status"></p>
+        <div id="pair-files" hidden>
+          <h2>Light and dark versions</h2>
+          <p>Download both stylesheets and the editable project together. Switch versions above the preview to export or host each one separately.</p>
+          <div class="actions"><button id="pair-zip">Download both (ZIP)</button></div>
+          <p id="pair-status" role="status"></p>
+        </div>
         <h2>Editable project</h2>
         <p>This JSON file reopens your design in the builder. It includes custom CSS and excludes sample notes. Use the hosted ext.json link for installation.</p>
         <div class="actions">
           <button id="save-project">Export project</button><button id="load-project" aria-haspopup="dialog" aria-controls="theme-import">Import</button>
           </div>
         <p id="draft-info">Export your project for a backup.</p>
-        <h2>Stylesheet</h2>
+        <h2 id="css-heading">Stylesheet</h2>
         <div class="actions"><button class="download primary">Download CSS</button><button id="copy-css">Copy CSS</button></div>
         <div role="status" id="export-status"></div>
         <details><summary>View CSS</summary><textarea readonly spellcheck="false" aria-label="Generated stylesheet"></textarea></details>
@@ -246,14 +281,16 @@
       <h2 id="publish-heading">Publish theme</h2>
       <button type="button" id="close-publish" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </header>
-    <p>You’ll need a GitHub account. A maintainer reviews each public submission before it appears in the Theme Directory.</p>
+    <p>A maintainer reviews each public GitHub submission.</p>
     <label for="publish-name">Theme name</label>
     <input id="publish-name" type="text" maxlength="64" required>
     <label for="publish-description">Description</label>
     <textarea id="publish-description" rows="3" maxlength="240" required placeholder="A dark theme with mint accents and a deep green sidebar."></textarea>
     <p>Based on your editor colour, try <strong id="publish-appearance"></strong> under Appearance on GitHub.</p>
-    <p>Choose <strong>Export theme</strong> to download theme.css. Upload it and your licence to a public GitHub repository. You’ll need links to both files. For an optional install link, use <strong>Export</strong> to prepare the hosting ZIP.</p>
-    <p>Submit to directory opens GitHub in a new tab with your theme name and description. You’ll finish the form there.</p>
+    <p id="publish-pair" hidden>Upload both CSS files and your licence to one public repository. Link the default CSS first and the second under “Other appearance”.</p>
+    <p role="status" id="publish-status"></p>
+    <p id="publish-single">Choose <strong>Export theme</strong> to download theme.css. Upload it and your licence to a public GitHub repository. You’ll need links to both files. For an optional install link, use <strong>Export</strong> to prepare the hosting ZIP.</p>
+    <p>Finish the form on GitHub in a new tab.</p>
     <div class="import-actions">
       <button type="button" id="publish-export">Export theme</button>
       <button type="button" id="publish-submit" class="primary">Submit to directory</button>
@@ -286,9 +323,10 @@
 </div>
 <script src="assets/fflate.js"></script>
 <script src="assets/palettes.js?v=1"></script>
-<script src="assets/layers.js?v=1"></script>
-<script src="assets/saved-themes.js?v=3"></script>
-<script src="assets/builder.js?v=14"></script>
+<script src="assets/layers.js?v=2"></script>
+<script src="assets/saved-themes.js?v=5"></script>
+<script src="assets/matching.js?v=1"></script>
+<script src="assets/builder.js?v=18"></script>
 <script>
 mountSample(document.getElementById("snKC"), initBuilder);
 </script>

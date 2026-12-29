@@ -130,6 +130,7 @@ function setupSavedThemes(el, parse, current, open, valid) {
       const row=document.createElement("li"), info=document.createElement("div");
       const title=document.createElement("strong"), date=document.createElement("small");
       title.textContent=state?.name || "Unreadable theme";
+      if (state?.pair) title.textContent+=" · Light + Dark";
       date.textContent=state?new Date(time).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"Cannot open this copy";
       info.append(title,date);
       if(state) {
@@ -188,6 +189,7 @@ function setupSavedThemes(el, parse, current, open, valid) {
   el("show-saved").onclick=()=>{
     note.textContent="";
     name.value=current().name;
+    el("copy-submit").textContent=current().pair ? "Save pair" : "Save a copy";
     panel.showModal();
     panel.scrollTop=0;
     try { refresh(); } catch {
@@ -263,6 +265,11 @@ function setupSavedThemes(el, parse, current, open, valid) {
       try { refresh(); } catch { count.textContent="–"; }
     }
   }
-  return {restore,changed,incomplete};
+  function saveMatching(copy, title) {
+    shelf.save(copy, title);
+    refresh();
+    flash("✓ Matching theme saved");
+  }
+  return {restore,changed,incomplete,saveMatching};
 }
 if(typeof module!=="undefined") module.exports=themeShelf;

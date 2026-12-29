@@ -32,7 +32,8 @@ async function serveSite(t) {
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   t.after(()=>server.close());
-  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
+  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,
+    args:process.env.CHROME_BIN.includes("vivaldi") ? ["--disable-vivaldi"] : []});
   t.after(()=>browser.close());
   return {browser,origin:'http://127.0.0.1:'+server.address().port};
 }
@@ -467,4 +468,80 @@ test('verified description links match only the approved HTTPS destinations',()=
     'https://github.com/standardnotes/../other','https://github.com/other?next=/standardnotes',
     'https://discordapp.com/channels/123'])
     assert.equal(verified(new URL(href)),false,href);
+});
+
+test('exporting an inactive version includes enabled layers in preview order', async () => {
+  const items = {custom:{on:true,syntax:"css",code:"p { color: red }"}};
+  for (const [id,,,,,,value] of layers.presets) items[id] = {on:true,value};
+  const css = await layers.exportCSS(items);
+  let position = -1;
+  for (const [,name] of layers.presets) {
+    const next = css.indexOf("/* " + name + " */");
+    assert.ok(next > position);
+    position = next;
+  }
+  assert.ok(css.endsWith("p { color: red }\n"));
+  items.custom.on = false;
+  assert.ok(!(await layers.exportCSS(items)).includes("color: red"));
+});
+
+test('paired SCSS export uses compiled rules and rejects compilation failures', async () => {
+  class Worker {
+    postMessage(code) {
+      queueMicrotask(() => this.onmessage({data: code === "bad" ? {error:"Invalid SCSS"} : {css:"p { color: blue; }"}}));
+    }
+    terminate() {}
+  }
+  const api = runInNewContext(fs.readFileSync(require.resolve('../assets/layers.js'),'utf8') + '\nbuilderLayers',
+    {Worker, URL, document:{baseURI:"https://example.org/"}, setTimeout, clearTimeout});
+  const item = {custom:{on:true,syntax:"scss",code:"$color: blue; p { color: $color; }"}};
+  assert.match(await api.exportCSS(item), /color: blue/);
+  item.custom.code = "bad";
+  await assert.rejects(api.exportCSS(item), /Invalid SCSS/);
+});
+
+test('paired directory filters, preview, palette and install links stay in sync', {skip:!process.env.CHROME_BIN},async t=>{
+  const {browser,origin}=await serveSite(t);
+  for (const width of [1280,320]) {
+    const page=await browser.newPage({viewport:{width,height:820}});
+    page.setDefaultTimeout(5000);
+    const errors=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(origin+"/directory/");
+    const previewHTML=fs.readFileSync(require.resolve('../_site/preview/flexoki/index.html'),'utf8');
+    const colours=JSON.parse(previewHTML.match(/data-palettes="([^"]+)"/)[1].replaceAll('&quot;', '"'));
+    const card=page.locator('article[data-kind="both"]').filter({hasText:'Flexoki'});
+    await card.locator('iframe.ready').waitFor();
+    for (const mode of ["dark","light","dark"]) {
+      await page.click('[data-filter="'+mode+'"]');
+      await card.locator('iframe.ready').waitFor();
+      const colour=await card.frameLocator('iframe').locator('body').evaluate(n=>getComputedStyle(n).backgroundColor);
+      const expected=await page.evaluate(hex=>{
+        const sample=document.createElement('div');
+        sample.style.backgroundColor=hex;
+        return sample.style.backgroundColor;
+      },colours[mode][0].value);
+      assert.equal(colour,expected);
+      await card.locator('.install').click();
+      assert.ok((await page.inputValue('dialog input')).endsWith('ext.'+mode+'.json'));
+      await page.click('dialog .install');
+    }
+    await card.locator('a.preview').click();
+    await page.waitForSelector('[data-appearance="dark"][aria-pressed="true"]');
+    assert.equal(await page.locator('.layer-bar').count(),0);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.click('.theme-info summary');
+    for (const mode of ["light","dark"]) {
+      const selector='[data-appearance="'+mode+'"]';
+      await page.click(selector);
+      await page.waitForSelector(selector+'[aria-pressed="true"]');
+      assert.equal(new URL(page.url()).searchParams.get('appearance'),mode==="dark"?"dark":null);
+      assert.equal(await page.locator('.chips button').first().getAttribute("data-hex"),colours[mode][0].value);
+      await page.click('header .install');
+      assert.ok((await page.inputValue('dialog input')).endsWith('ext.'+mode+'.json'));
+      await page.click('dialog .install');
+    }
+    assert.deepEqual(errors,[]);
+    await page.close();
+  }
 });

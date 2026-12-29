@@ -224,7 +224,7 @@ test("each canonical page is in the sitemap with matching search and share metad
     if (path.startsWith('preview/')) {
       assert.ok(gallery.includes('<h2><a href="'+path+'">'));
       assert.match(html,/<h1>[^<]+<\/h1>/);
-      assert.ok(html.includes('<details class="theme-info">'));
+      assert.match(html,/<details class="theme-info"[ >]/);
     }
   }
   assert.equal(titles.size,paths.length);
@@ -293,7 +293,7 @@ test('catalogue accepts extensionless HTTPS install links for base and layers',(
   assert.ok(!valid({...item,install:'https://themes.example.org/index.html'}));
 });
 
-test("each dedicated preview has a palette, source, licence and no appearance switcher",()=>{
+test("each dedicated preview has a palette, source and licence without site mode controls",()=>{
   for(const item of catalogue) {
     const page=read("preview/"+item.id+"/index.html");
     assert.ok(page.includes('href="'+item.source+'"'));
@@ -349,4 +349,19 @@ test('static directory and theme pages use linked labels and plain metadata',()=
       assert.doesNotMatch(preview.match(/<meta name="description" content="([^"]+)"/)[1],/\]\(https?:/);
     }
   }
+});
+
+test("paired entries offer one alternate stylesheet and two reviewed palettes", () => {
+  const item = catalogue.find(t => t.id === "flexoki");
+  const [other] = item.layers;
+  assert.ok(valid(item));
+  for (const patch of [{appearance:"light"}, {appearance:"auto"}, {target:"list"}])
+    assert.equal(valid({...item,layers:[{...other,...patch}]}), false);
+  assert.equal(valid({...item,layers:[other,{...other,id:"second",name:"Second",install:undefined}]}),false);
+  assert.match(read("directory/index.html"), /data-kind="both"[^]*?Flexoki<\/a><\/h2><span class="badge">Light \+ Dark/);
+  const html = read("preview/flexoki/index.html");
+  const colours = JSON.parse(html.match(/data-palettes="([^"]+)"/)[1].replaceAll("&quot;", '"'));
+  const {palette} = require("../scripts/colour.cjs");
+  assert.deepEqual(colours.light, palette(read("themes/flexoki.css"),item.id).swatches);
+  assert.deepEqual(colours.dark, palette(read("themes/layers/flexoki/"+other.id+".css"),item.id).swatches);
 });

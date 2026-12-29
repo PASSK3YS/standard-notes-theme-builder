@@ -46,7 +46,8 @@ p{margin:12px 0}
 
 function card(item) {
   const article = element("article");
-  article.dataset.kind = item.appearance;
+  const other = alternate(item);
+  article.dataset.kind = other ? "both" : item.appearance;
   const previewURL = "preview/" + item.id + "/";
   const preview = link("", previewURL, "thumbnail");
   preview.setAttribute("aria-label", "Preview " + item.name);
@@ -55,23 +56,47 @@ function card(item) {
   frame.tabIndex = -1;
   frame.title = item.name + " sample";
   frame.setAttribute("aria-hidden", "true");
-  frame.addEventListener("load", async () => {
+  let variant, sheet, request = 0;
+  async function paint() {
+    const current = ++request;
+    frame.classList.remove("ready");
     try {
-      const css = await themeCSS(item);
-      const sheet = frame.contentDocument.createElement("style");
+      const css = await themeCSS(item, variant);
+      if (request !== current) return;
       sheet.textContent = css;
-      frame.contentDocument.head.append(sheet);
       frame.classList.add("ready");
-    } catch { preview.textContent = "Preview unavailable"; }
+      preview.querySelector(".sample-error")?.remove();
+    } catch {
+      if (request === current && !preview.querySelector(".sample-error"))
+        preview.append(element("span", "Preview unavailable", "sample-error"));
+    }
+  }
+  frame.addEventListener("load", () => {
+    sheet = frame.contentDocument.createElement("style");
+    frame.contentDocument.head.append(sheet);
+    paint();
   });
   frame.srcdoc = thumbnail;
   preview.append(frame);
   const title = element("div", "", "theme-title");
   const heading = element("h2");
   heading.append(link(item.name, previewURL));
-  title.append(heading, element("span", item.appearance, "badge"));
+  title.append(heading, element("span", other ? "Light + Dark" : item.appearance, "badge"));
   const actions = element("div", "", "card-actions");
-  actions.append(link("Preview", previewURL, "preview"), installButton(item));
+  const open = link("Preview", previewURL, "preview");
+  let install = appearanceInstall(item);
+  actions.append(open, install);
+  if (other) article.showAppearance = kind => {
+    const next = kind === other.appearance ? other : undefined;
+    if (next === variant) return;
+    variant = next;
+    const url = variant ? previewURL + "?appearance=" + variant.appearance : previewURL;
+    for (const anchor of [preview, heading.firstChild, open]) anchor.setAttribute("href", url);
+    const replacement = appearanceInstall(item, variant);
+    install.replaceWith(replacement);
+    install = replacement;
+    if (sheet) paint();
+  };
   const meta = element("div", "", "meta");
   meta.append(link("Source ↗", item.source), element("span", item.licence));
   const description = element("p");
@@ -93,7 +118,8 @@ function show(kind) {
   for (const item of cards.children) {
     const matches = !query || item.querySelector("h2").textContent.toLowerCase().includes(query)
       || item.querySelector(".author a").textContent.toLowerCase().includes(query);
-    item.hidden = !matches || (kind !== "all" && item.dataset.kind !== kind);
+    item.hidden = !matches || (kind !== "all" && item.dataset.kind !== "both" && item.dataset.kind !== kind);
+    if (!item.hidden) item.showAppearance?.(kind);
     if (!item.hidden) n++;
   }
   count.textContent = !n && query ? "No matches" : n === 1 ? "1 theme" : n + " themes";

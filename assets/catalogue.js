@@ -16,12 +16,17 @@ function validInstallLink(value) {
 // Only reviewed local files can be loaded, even if a visitor changes the URL.
 function validLayers(item) {
   if (item.layers === undefined) return true;
+  let paired = false;
   const ids = new Set(), names = new Set(), links = new Set([item.install]);
-  return Array.isArray(item.layers) && item.layers.length <= 6 && item.layers.every(layer => {
+  return Array.isArray(item.layers) && item.layers.length <= 7 && item.layers.every(layer => {
     if (!layer || typeof layer.id !== "string" || !/^[a-z0-9][a-z0-9-]{0,47}$/.test(layer.id) ||
         typeof layer.name !== "string" || !layer.name.trim() || layer.name.length > 48 ||
         /[<>|\p{Cc}\p{Cf}]/u.test(layer.name) ||
         (layer.target !== undefined && layer.target !== "list")) return false;
+    if (layer.appearance !== undefined) {
+      if (paired || layer.target || layer.appearance !== (item.appearance === "light" ? "dark" : "light")) return false;
+      paired = true;
+    }
     const name = layer.name.trim().toLowerCase();
     if (ids.has(layer.id) || names.has(name)) return false;
     ids.add(layer.id);
@@ -31,7 +36,20 @@ function validLayers(item) {
         links.has(layer.install)) return false;
     links.add(layer.install);
     return true;
-  });
+  }) && (paired || item.layers.length <= 6);
+}
+
+function alternate(item) {
+  return item.layers?.find(layer => layer.appearance);
+}
+
+function appearanceInstall(item, variant) {
+  if (!alternate(item)) return installButton(item);
+  const {appearance, install} = variant || item;
+  const name = item.name + " " + (appearance === "dark" ? "Dark" : "Light");
+  const button = installButton({name, install});
+  button.setAttribute("aria-label", install ? "Install " + name : name + " is preview only");
+  return button;
 }
 
 function validEntry(item) {
@@ -45,7 +63,7 @@ function validEntry(item) {
 }
 
 async function catalogue() {
-  const response = await fetch("themes/catalogue.json?v=5");
+  const response = await fetch("themes/catalogue.json?v=6");
   if (!response.ok) throw Error("Catalogue unavailable");
   const entries = await response.json();
   if (!entries.every(validEntry)) throw Error("Invalid theme information");
@@ -60,7 +78,7 @@ async function themeCSS(item, layer) {
   if (!response.ok) throw Error("Theme unavailable");
   const css = await response.text();
   if (!css.trim() || css.length > 65536) throw Error("Invalid theme");
-  return layer ? css : previewCSS(css,item.appearance);
+  return layer && !layer.appearance ? css : previewCSS(css, layer?.appearance || item.appearance);
 }
 
 // Supply app defaults only in previews. Never change the reviewed file or

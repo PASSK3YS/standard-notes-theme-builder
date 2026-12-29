@@ -64,3 +64,10 @@ test('normal layers can change independently of the base',()=>{
   assert.ok(s.changes[0].layer);
   validate(s,report(s));
 });
+
+test('a replacement appearance needs theme colours during updates',()=>{
+  const pair={...theme,layers:[{id:'dots',appearance:'dark'}]};
+  const path='themes/layers/new-theme/dots.css';
+  assert.equal(inspect({[path]:'h1 {color:red}'},pair).manual,true);
+  assert.equal(inspect({[path]:css},pair).manual,false);
+});

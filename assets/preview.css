@@ -138,3 +138,14 @@ a.description-link {
   overflow-wrap: anywhere;
 }
 a.description-link:hover { text-decoration-thickness: 2px; }
+
+.appearance-status:empty {display:none}
+.appearance-status:not(:empty) {grid-column:1/-1;grid-row:3;text-align:center;color:var(--sub)}
+@media(max-width:1250px) {
+  header:has(.appearance) {grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  header:has(.appearance) .controls {grid-row:2;grid-column:1/-1;justify-content:center}
+}
+@media(max-width:530px) {
+  .controls:has(.appearance) {flex-wrap:wrap}
+  .controls .appearance {flex-basis:100%}
+}

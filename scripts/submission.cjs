@@ -35,12 +35,15 @@ function parse(issue) {
   if (listingOnly) fields.splice(4,4,'Listing only');
   const hasLayers = !listingOnly && parts[parts.length-2]?.startsWith('Optional layers\n');
   if (hasLayers) fields.splice(-1,0,'Optional layers');
+  const hasAlternate = !listingOnly && parts[8]?.startsWith('Other appearance (optional)\n');
+  if (hasAlternate) fields.splice(7,0,'Other appearance (optional)');
   check(!parts.shift() && parts.length === fields.length,'Use the original submission form headings.');
   const values = fields.map((field,i)=>{
     check(parts[i].startsWith(field+'\n'),'Check the submission form headings.');
     return parts[i].slice(field.length).trim();
   });
   const permission = values.pop();
+  const alternate = hasAlternate ? values.splice(7,1)[0] : null;
   const [credit,mode,desc,source,file,licence,install,layers] = values;
   const accepted = [
     'I confirm that the linked licence allows me to share this theme as described above.',
@@ -99,6 +102,19 @@ function parse(issue) {
     });
     check(valid({...entry,licence:'pending'}),'Use unique layer names (up to 48 characters) and distinct public HTTPS manifest links (.json or extensionless).');
   }
+  if (alternate && alternate !== '_No response_') {
+    const fields=alternate.split('|').map(s=>s.trim());
+    const [css,manifest]=fields;
+    check(css && fields.length<=2,'Other appearance: enter a CSS link and an optional install link separated by |.');
+    const url=cssSource(css,slug,'Other appearance CSS');
+    check(url!==path && !layerPaths.includes(url),'Choose a separate CSS file for the other appearance.');
+    const appearance=entry.appearance==='dark'?'light':'dark';
+    const variant={id:appearance,name:appearance==='light'?'Light version':'Dark version',appearance};
+    if (manifest) variant.install=manifest;
+    (entry.layers ??= []).push(variant);
+    layerPaths.push(url);
+    check(valid({...entry,licence:'pending'}),'Check the other appearance name and use a distinct public HTTPS install link or leave it blank.');
+  }
   return {entry,path,slug,layerPaths};
 }
 function current(event,issue) {
@@ -137,9 +153,11 @@ function stage(entry,css,license,number,entries,styles=[]) {
   check(!fs.existsSync('preview/'+id) && !fs.existsSync('themes/'+id+'.css'),'This theme ID is reserved.');
   check(styles.length===(entry.layers?.length || 0),'Check all layer stylesheets before publishing.');
   const files=styles.map((style,i)=>{
-    try { screen(style,{layer:true}); }
+    const variant=entry.layers[i].appearance;
+    if (variant) check(style.trim()!==css.trim(),'Both appearances use identical CSS.');
+    try { screen(style,{layer:!variant}); }
     catch(error) {
-      if (error instanceof ReviewError) error.message+=' (Layer '+(i+1)+')';
+      if (error instanceof ReviewError) error.message+=variant?' (Other appearance)':' (Layer '+(i+1)+')';
       throw error;
     }
     return 'themes/layers/'+id+'/'+entry.layers[i].id+'.css';
@@ -234,7 +252,7 @@ async function run() {
       const styles=[];
       for (const url of layerPaths) {
         try { styles.push(await download(url,262144)); }
-        catch { throw new ReviewError('Check the CSS link for layer '+(styles.length+1)+'.'); }
+        catch { throw new ReviewError(entry.layers[styles.length].appearance ? 'Check the CSS link for the other appearance.' : 'Check the CSS link for layer '+(styles.length+1)+'.'); }
       }
       // Keep the reviewed paths so future checks never need to trust an edited issue.
       const relative=url=>url.slice(('https://raw.githubusercontent.com/'+slug+'/').length);

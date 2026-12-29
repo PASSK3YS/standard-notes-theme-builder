@@ -38,7 +38,8 @@ const escape = s => s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAl
 if (!GlobalFonts.registerFromPath('assets/fonts/AtkinsonHyperlegibleNext[wght].ttf', 'Atkinson')) throw Error('Missing font');
 
 const {palette:parsePalette}=require('./colour.cjs');
-const previewCSS=require('node:vm').runInNewContext(read('assets/catalogue.js')+'\npreviewCSS');
+const {previewCSS,alternate,validEntry}=require('node:vm').runInNewContext(
+  read('assets/catalogue.js')+'\n({previewCSS,alternate,validEntry})');
 function palette(item) {
   return parsePalette(previewCSS(read('themes/'+item.id+'.css'),item.appearance),item.id);
 }
@@ -225,15 +226,23 @@ function listing(item) {
       '<div class="meta"><span class="badge">No licence specified</span></div></article>';
   }
   const url = 'preview/'+item.id+'/';
-  return '<article data-kind="'+escape(item.appearance)+'">'+
+  const paired = alternate(item);
+  return '<article data-kind="'+(paired?'both':escape(item.appearance))+'">'+
     '<div class="theme-title"><h2><a href="'+url+'">'+escape(item.name)+'</a></h2>'+
-    '<span class="badge">'+escape(item.appearance)+'</span></div>'+credit(item)+
+    '<span class="badge">'+(paired?'Light + Dark':escape(item.appearance))+'</span></div>'+credit(item)+
     '<p>'+descriptionHTML(item.description)+'</p><div class="meta"><a href="'+escape(item.source)+'">Source ↗</a>'+
     '<span>'+escape(item.licence)+'</span></div></article>';
 }
 
 function info(item) {
   const { swatches } = palette(item);
+  const other = alternate(item);
+  let palettes = "";
+  if (other) {
+    const css = read('themes/layers/'+item.id+'/'+other.id+'.css');
+    const second = parsePalette(previewCSS(css,other.appearance),item.id).swatches;
+    palettes = ' data-palettes="'+escape(JSON.stringify({[item.appearance]:swatches,[other.appearance]:second}))+'"';
+  }
   const dot = ({value}) => '<i aria-hidden="true" style="background:'+value+'"></i>';
   const chips = swatches.map(s => '<button type="button" data-hex="'+s.value+
     '" title="Copy '+s.label+' colour">'+dot(s)+'<span><small>'+s.label+'</small>'+s.value+'</span></button>');
@@ -241,7 +250,7 @@ function info(item) {
   const licence = require('node:fs').existsSync(local) ? local :
     item.licence === 'GPL-3.0' ? 'themes/GPL-3.0.txt' : escape(item.source)+'?tab=license-1-ov-file';
   const icon = path => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
-  return '<details class="theme-info"><summary><span class="infoIcon">'+
+  return '<details class="theme-info"'+palettes+'><summary><span class="infoIcon">'+
     icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4')+'</span>About this theme'+
     '<span class="badge">'+(item.appearance==='dark'?'Dark':'Light')+'</span>'+
     '<span class="miniPalette">'+swatches.map(dot).join('')+'</span>'+icon('m6 9 6 6 6-6')+'</summary>'+
@@ -257,8 +266,7 @@ function info(item) {
 async function generate() {
   const urls = [];
   for (const item of themes) {
-    if (!/^[a-z0-9][a-z0-9-]*$/.test(item.id) || !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(item.source))
-      throw Error('Invalid theme ID or repository');
+    if (!validEntry(item)) throw Error('Invalid theme entry');
   }
   const logo = await loadImage(Buffer.from(read('assets/favicon.svg').replace('<svg ', '<svg width="112" height="112" ')));
   mkdirSync('assets/share',{recursive:true});
@@ -296,10 +304,10 @@ async function generate() {
   }
   for (const item of themes) {
     const kind = item.appearance === 'dark' ? 'Dark' : 'Light';
-    const qualifier = item.id === 'lights-out' ? 'Black ' : new RegExp('\\b'+kind+'\\b','i').test(item.name) ? '' : kind+' ';
+    const qualifier = alternate(item) ? 'Light and Dark ' : item.id === 'lights-out' ? 'Black ' : new RegExp('\\b'+kind+'\\b','i').test(item.name) ? '' : kind+' ';
     const title = item.name+' '+qualifier+'Theme for Standard Notes | SN Themes';
     const action = item.install ? 'Preview and install ' : 'Preview ';
-    const description = action+item.name+', a '+item.appearance+' theme for Standard Notes by '+item.creator+'. '+descriptionParts(item.description).map(part=>part.text).join('');
+    const description = action+item.name+', a '+(alternate(item)?'light and dark':item.appearance)+' theme for Standard Notes by '+item.creator+'. '+descriptionParts(item.description).map(part=>part.text).join('');
     const html = template.replace('<base href="../">','<base href="../../">')
       .replace(/<title>.*?<\/title>/,()=>'<title>'+escape(title)+'</title>\n  <meta name="description" content="'+escape(description)+'">')
       .replace('class="showcase"', 'class="showcase" data-preview="'+item.id+'"')

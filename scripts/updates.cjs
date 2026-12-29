@@ -19,7 +19,7 @@ function files(theme) {
   const paths=[{local:'themes/'+theme.id+'.css',remote:spec.css}];
   for (const layer of theme.layers||[]) paths.push({
     local:'themes/layers/'+theme.id+'/'+layer.id+'.css',
-    remote:spec.layers?.[layer.id],adapted:spec.adapted?.[layer.id],layer:true
+    remote:spec.layers?.[layer.id],adapted:spec.adapted?.[layer.id],layer:!layer.appearance
   });
   for(const {remote} of paths) check(remote && /^[\w.-]+\/[\w./-]+\.css$/i.test(remote) &&
     !remote.split('/').some(s=>!s || s==='..' || s==='.'),'Invalid reviewed CSS path');

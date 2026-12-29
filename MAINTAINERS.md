@@ -8,6 +8,12 @@ Check that the public GitHub repository belongs to the credited creator or docum
 
 A listing has no preview page, stylesheet, share image or installation link. If a licence is added later, review a full submission and remove the old listing as part of a manual upgrade.
 
+## Review a light and dark pair
+
+The optional **Other appearance** field adds one complete theme alongside the default. Review both CSS files independently and verify each install link matches its appearance. Test both directory filters, switch versions in the preview and try any optional effects with both versions.
+
+For a manual pair, mark exactly one entry in `layers` with `"appearance": "dark"` or `"appearance": "light"`, opposite the default. The file replaces the base stylesheet. Keep the same reviewed path and upstream tracking conventions as layers. Up to six additional effects may be enabled alongside either version.
+
 ## Review a submission with optional layers
 
 Check each layer’s licence, CSS, install manifest and package independently. Try the base alone, each layer separately and the combination on desktop and mobile. Verify that effects do not cover controls or ignore reduced motion. Reject external assets. The automatic checks allow decorative rules without a full base palette. Animations, overlays and complex graphics still need manual review.
