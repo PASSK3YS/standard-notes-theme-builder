@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../">
+  <title>Changelog · SN Themes</title>
+  <meta name="description" content="New features, improvements and fixes for SN Themes.">
+  <link rel="canonical" href="https://snthemes.colfer.net/changelog/">
+  <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
+  <script src="assets/theme.js?v=2"></script>
+  <link rel="stylesheet" href="assets/site.css?v=3">
+  <style>
+    body { background: var(--page); }
+    main { width: min(100%, 940px); margin: 0 auto; padding: clamp(24px, 5vw, 56px) 20px; font-size: 17px; line-height: 1.65; overflow-wrap: anywhere; }
+    h1, h2 { line-height: 1.2; letter-spacing: -.025em; }
+    h1 { margin: 0; font-size: clamp(32px, 5vw, 42px); }
+    main > p { margin: 6px 0 32px; color: var(--sub); }
+    article { display: grid; grid-template-columns: 190px 1fr; position: relative; align-items: start; }
+    article + article { margin-top: 28px; }
+    article::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 45px;
+      bottom: 0;
+      border-left: 2px solid var(--line);
+    }
+    article:not(:last-child)::before { bottom: -54px; }
+    time { color: var(--sub); font-size: 15px; font-weight: 600; padding-top: 23px; }
+    time::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: 12px;
+      background: var(--link);
+      border-radius: 50%;
+      box-shadow: 0 0 0 5px var(--tint);
+    }
+    article div { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px; }
+    h2 { margin: 0 0 16px; font-size: clamp(23px, 4vw, 28px); }
+    ul { list-style: none; margin: 0; padding: 0; font-size: 16px; }
+    li + li { margin-top: 14px; }
+    .label {
+      font-size: 13px;
+      background: var(--tint);
+      color: var(--link);
+      padding: 3px 9px;
+      border-radius: 20px;
+      margin-right: 4px;
+    }
+    .improved { background: light-dark(#def7ed, #163f37); color: light-dark(#116047, #89e4c1); }
+    main a { text-underline-offset: 3px; }
+    @media (max-width: 740px) {
+      article { display: block; }
+      article::before { display: none; }
+      time { display: block; padding: 0 0 12px 6px; }
+      article div { padding: 18px; }
+      main > p { margin-bottom: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="./"><img src="assets/favicon.svg?v=2" width="30" height="30" alt="">SN Themes</a>
+      <div class="site-links"><a href="./">Home</a><a href="directory/">Directory</a><a href="builder/">Builder</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a></div>
+      <a class="mobile-link" href="builder/">Builder</a>
+      <a class="github-star" href="https://github.com/PASSK3YS/standard-notes-theme-builder" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub (opens in a new tab)" title="Star on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.98 6.04 6.67.97-4.83 4.7 1.14 6.65L12 17.72l-5.96 3.14 1.14-6.65-4.83-4.7 6.67-.97Z"/></svg><span>Star on GitHub</span></a>
+      <button type="button" class="menu-toggle" popovertarget="site-menu" aria-label="Site menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div id="site-menu" popover><a href="./">Home</a><a href="directory/">Directory</a><a href="builder/">Builder</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a><a class="github-star" href="https://github.com/PASSK3YS/standard-notes-theme-builder" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub (opens in a new tab)" title="Star on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.98 6.04 6.67.97-4.83 4.7 1.14 6.65L12 17.72l-5.96 3.14 1.14-6.65-4.83-4.7 6.67-.97Z"/></svg><span>Star on GitHub</span></a></div>
+        <button type="button" class="mode" aria-label="Switch theme">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          >
+            <g class="sun">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"
+              ></path>
+            </g>
+            <path class="moon" d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"></path>
+          </svg>
+        </button>
+    </nav>
+  </header>
+  <main>
+    <h1>Changelog</h1>
+    <p>New features, improvements and fixes for SN Themes.</p>
+    <article>
+      <time datetime="2026-12-28">28 December 2026</time>
+      <div>
+        <h2>Search and upvote themes</h2>
+        <ul role="list">
+          <li><b class="label">New</b> Search the <a href="directory/">Theme Directory</a> by theme name or creator.</li>
+          <li><b class="label">New</b> Upvote your favourites and sort by <strong>Most upvoted</strong> to see the community’s top picks.</li>
+          <li><b class="label improved">Improved</b> Return from a preview without losing your place, search or filters.</li>
+          <li><b class="label improved">Improved</b> On mobile, appearance filters have their own row and the sort menu sits beside the theme count.</li>
+          <li><b class="label">New</b> Find <strong>Star on GitHub</strong> in the navigation bar or mobile menu.</li>
+        </ul>
+      </div>
+    </article>
+  </main>
+  <footer>
+    <span>© Kieran Colfer<br>This community project is not affiliated with or endorsed by Standard Notes Ltd or Proton AG.</span>
+    <div><a href="https://github.com/PASSK3YS/standard-notes-theme-builder/blob/main/CONTRIBUTING.md">Contribute</a><a href="changelog/" aria-current="page">Changelog</a><a href="https://github.com/PASSK3YS/standard-notes-theme-builder/blob/main/LICENSE">Licence</a><a href="privacy/">Privacy policy</a><a href="https://github.com/PASSK3YS/standard-notes-theme-builder">GitHub ↗</a></div>
+  </footer>
+</body>
+</html>
