@@ -1486,21 +1486,21 @@ html:has(.save-sheet[open]) {overflow:hidden}
 }
 #save-feedback.problem {background:#a32137;color:white}
 
-#studio #match-create {
+#studio :is(#match-create, #image-create) {
   width:100%;margin-top:10px;min-height:44px;border-radius:9px;
   background:var(--tint);color:var(--link);font-weight:600;
 }
-#match-preview {
+.palette-preview {
   display:grid;grid-template-columns:32% 1fr;overflow-wrap:anywhere;
   border:1px solid var(--match-line);border-radius:12px;overflow:hidden;
   margin:16px 0 10px;background:var(--match-bg);color:var(--match-fg);
 }
-#match-preview > div {background:var(--match-side);border-right:1px solid var(--match-line);padding:14px 8px}
-#match-preview > div div {background:var(--match-sel);border-radius:var(--match-radius);padding:6px;margin-top:8px}
-#match-preview article {color:var(--match-body);padding:14px}
-#match-preview b {color:var(--match-fg);font-size:1.15em}
-#match-preview small {display:block;color:var(--match-muted);margin:2px 0 10px}
-#match-preview span {display:block;color:var(--match-tone);margin-top:8px}
+.palette-preview > div {background:var(--match-side);border-right:1px solid var(--match-line);padding:14px 8px}
+.palette-preview > div div {background:var(--match-sel);border-radius:var(--match-radius);padding:6px;margin-top:8px}
+.palette-preview article {color:var(--match-body);padding:14px}
+.palette-preview b {color:var(--match-fg);font-size:1.15em}
+.palette-preview small {display:block;color:var(--match-muted);margin:2px 0 10px}
+.palette-preview span {display:block;color:var(--match-tone);margin-top:8px}
 #match-name {display:block;width:100%;min-height:44px;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--page);color:var(--ink);font:inherit}
 #match-form button[type=submit] {width:100%;background:var(--link);color:var(--paper);margin-top:12px}
 #match-error:empty {display:none}
@@ -1521,13 +1521,13 @@ html:has(.save-sheet[open]) {overflow:hidden}
 }
 #pair-options {margin-top:14px}
 #pair-options p {margin:0 0 8px}
-#studio #match-close {width:44px;font-size:20px}
+#studio :is(#match-close, #image-close) {width:44px;font-size:20px}
 @media (max-width:480px) {
-  #studio #match-dialog {max-height:calc(100dvh - 24px);padding:12px 14px}
-  #match-preview {margin:10px 0;grid-template-columns:30% minmax(0,1fr)}
-  #match-preview article {padding:10px}
-  #match-preview > div {padding:10px 5px}
-  #match-preview > div div {padding:4px}
+  #studio :is(#match-dialog, #image-dialog) {max-height:calc(100dvh - 24px);padding:12px 14px}
+  .palette-preview {margin:10px 0;grid-template-columns:30% minmax(0,1fr)}
+  .palette-preview article {padding:10px}
+  .palette-preview > div {padding:10px 5px}
+  .palette-preview > div div {padding:4px}
   #match-dialog p {margin:6px 0 10px;font-size:14px}
   #studio #pair-bar button {padding:5px 8px;min-height:40px}
   #studio #pair-name {font-size:14px}
@@ -1539,3 +1539,60 @@ html:has(.save-sheet[open]) {overflow:hidden}
 #studio #pair-detach {width:100%;border-radius:9px;padding:9px}
 #pair-files {border-block:1px solid var(--line);padding:0 0 12px}
 #pair-status:empty {display:none}
+
+
+#studio #image-create {display:flex;align-items:center;justify-content:center;gap:8px;background:var(--paper)}
+#image-dialog .image-source {
+  display:flex;align-items:center;gap:14px;margin:14px 0;padding:16px;
+  background:var(--band);border:1px dashed var(--line);border-radius:12px;text-align:center;
+}
+.image-source > div {flex:1}
+#image-dialog p {margin:8px 0;font-size:14px;color:var(--sub)}
+#image-dialog .image-source p {margin-bottom:0}
+#image-thumb {width:38%;height:112px;object-fit:contain;border-radius:6px}
+#image-dialog #image-choose {color:var(--link);background:var(--paper)}
+#image-error:empty {display:none}
+.image-label {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px;font-weight:600}
+.image-label span {font-size:14px;font-weight:400;color:var(--sub)}
+#image-swatches,#image-modes {display:flex;gap:6px;margin:10px 0}
+#image-swatches button,#image-modes button {flex:1;min-width:0}
+#image-swatches button {border:1px solid #8885;padding:0}
+#image-swatches [aria-pressed=true] {outline:2px solid var(--link);outline-offset:2px}
+#image-swatches [aria-pressed=true]::after {content:"✓";display:inline-block;border-radius:50%;background:white;color:#171c25;width:22px;line-height:22px}
+#image-swatches button:focus-visible {box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #111}
+#image-modes button {background:var(--paper);color:var(--sub)}
+#image-modes [aria-pressed=true] {color:var(--link);background:var(--tint);border-color:var(--link)}
+#image-dialog #image-apply {background:var(--link);color:var(--paper);width:100%}
+@media(max-width:480px) {
+  #image-dialog .image-source {padding:8px;gap:8px;margin:8px 0}
+  #image-dialog .image-source p {font-size:13px;line-height:1.3}
+  #image-thumb {width:30%;height:92px}
+}
+
+/* Keep the preview and apply action together on short screens. */
+#studio #image-dialog {max-height:calc(100dvh - 24px)}
+@media (max-height:650px) {
+  #image-thumb:not([hidden]) + div p {display:none}
+  #image-dialog #image-thumb {height:60px}
+  #image-dialog .image-source {margin:6px 0;padding:6px}
+  #image-dialog .palette-preview {margin:6px 0}
+  #image-dialog .palette-preview article {padding:8px}
+  #image-dialog .palette-preview small {margin-bottom:4px}
+  #image-dialog .palette-preview span {margin-top:4px}
+  #image-dialog #image-score {margin:4px 0}
+}
+@media (min-width:640px) and (max-height:530px) {
+  #studio #image-dialog[open]:has(#image-result:not([hidden])) {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;
+    width:min(800px,calc(100% - 24px));padding:8px 16px;
+  }
+  #image-dialog header {grid-column:1/-1}
+  #image-dialog #image-result {display:contents}
+  #image-dialog .image-source,#image-dialog .image-label,
+  #image-dialog #image-swatches,#image-dialog #image-modes {grid-column:1}
+  #image-dialog #image-preview {grid-area:2/2/4/3}
+  #image-dialog #image-score {grid-area:4/2;align-self:center}
+  #image-dialog #image-apply {grid-area:5/2;align-self:center}
+  #image-dialog #image-warning {grid-column:1/-1}
+  #image-dialog #image-modes,#image-dialog #image-swatches {margin:4px 0;align-self:center}
+}

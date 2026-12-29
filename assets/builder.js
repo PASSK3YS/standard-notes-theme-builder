@@ -596,6 +596,21 @@ async function initBuilder(app) {
     ["Subtle text on editor", "muted", "bg", "Edited yesterday"],
     ["Subtle text on sidebar", "muted", "side", "Archive"],
   ];
+  function previewPalette(preview, score, copy) {
+    for (const key of ["bg", "side", "sel", "line", "tone", "fg", "body", "muted"])
+      preview.style.setProperty("--match-" + key, copy[key]);
+    preview.style.fontFamily = fonts[copy.font];
+    preview.style.fontSize = copy.size + "px";
+    preview.style.lineHeight = copy.leading;
+    preview.style.setProperty("--match-radius", copy.radius + "px");
+    const passed = checks.filter(([, fg, bg]) => ratio(copy[fg], copy[bg]) >= Number(copy.contrastTarget));
+    score.textContent = passed.length + " of " + checks.length +
+      " palette checks passed at " + copy.contrastTarget + ":1.";
+  }
+  setupImageTheme(el, () => state, checks, previewPalette, palette => {
+    change(palette);
+    message.textContent = "Image colours applied. Undo restores your previous colours.";
+  }, valid);
   const matching = el("match-dialog");
   const matchButton = el("match-create");
   const matchName = el("match-name");
@@ -621,16 +636,7 @@ async function initBuilder(app) {
   matchButton.onclick = () => {
     if (!valid()) return;
     const copy = matchingTheme(state, checks, builderPalettes);
-    const preview = el("match-preview");
-    for (const key of ["bg", "side", "sel", "line", "tone", "fg", "body", "muted"])
-      preview.style.setProperty("--match-" + key, copy[key]);
-    preview.style.fontFamily = fonts[copy.font];
-    preview.style.fontSize = copy.size + "px";
-    preview.style.lineHeight = copy.leading;
-    preview.style.setProperty("--match-radius", copy.radius + "px");
-    const passed = checks.filter(([, fg, bg]) => ratio(copy[fg], copy[bg]) >= Number(copy.contrastTarget));
-    el("match-score").textContent = passed.length + " of " + checks.length +
-      " palette checks passed at " + copy.contrastTarget + ":1.";
+    previewPalette(el("match-preview"), el("match-score"), copy);
     el("match-warning").hidden = !copy.customCSS.trim() && !Object.keys(copy.layers).length;
     el("match-heading").textContent = matchButton.textContent;
     el("match-error").textContent = "";

@@ -17,7 +17,7 @@
   <script src="assets/sample.js?v=3"></script>
   <script src="assets/theme.js?v=2"></script>
   <link rel="stylesheet" href="assets/site.css?v=3">
-  <link rel="stylesheet" href="assets/builder.css?v=19">
+  <link rel="stylesheet" href="assets/builder.css?v=20">
 
 </head>
 <body>
@@ -77,10 +77,37 @@
     </button>
   </div>
   <div id="save-feedback" aria-hidden="true" hidden></div>
+  <dialog id="image-dialog" class="save-sheet" aria-labelledby="image-heading">
+    <header><h2 id="image-heading">Image to theme</h2><button id="image-close" type="button" aria-label="Close image preview">×</button></header>
+    <div class="image-source">
+      <img id="image-thumb" alt="Selected image" hidden>
+      <div>
+        <input type="file" id="image-file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" hidden>
+        <button id="image-choose" type="button" autofocus>Choose image</button>
+        <p>Or drop a photo or wallpaper here. Your image stays on this device.</p>
+      </div>
+    </div>
+    <p id="image-error" role="status"></p>
+    <div id="image-result" hidden>
+      <div class="image-label">Choose an accent <span><span id="image-tone-label"></span> <code id="image-tone"></code></span></div>
+      <div id="image-swatches" role="group" aria-label="Colours from your image"></div>
+      <div id="image-modes" role="group" aria-label="Theme appearance">
+        <button type="button" data-mode="light">Light</button>
+        <button type="button" data-mode="dark">Dark</button>
+      </div>
+      <div id="image-preview" class="palette-preview">
+        <div>Notes<div>Cork</div></div>
+        <article><b>Weekend in Cork</b><small>Edited yesterday</small>Take the early train and walk along the river.<span># Travel</span></article>
+      </div>
+      <p id="image-score" role="status"></p>
+      <p id="image-warning" hidden>Custom CSS and layers may override the colours shown here.</p>
+      <button type="button" id="image-apply" disabled>Apply colours</button>
+    </div>
+  </dialog>
   <dialog id="match-dialog" class="save-sheet" aria-labelledby="match-heading">
     <form id="match-form">
       <header><h2 id="match-heading">Matching theme</h2><button type="button" id="match-close" aria-label="Close preview">×</button></header>
-      <div id="match-preview">
+      <div id="match-preview" class="palette-preview">
         <div>Notes<div>Cork</div></div>
         <article><b>Weekend in Cork</b><small>Edited yesterday</small>Take the early train and walk along the river.<span># Travel</span></article>
       </div>
@@ -178,6 +205,10 @@
           <button id="generate" title="Create matching colours from the current accent and background"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l-1-2L15 6l3 3L5 22z M11 10l3 3M6 2v6M3 5h6M19 14v6m-3-3h6M20 1v4m-2-2h4"/></svg>Build from accent</button>
         </div>
 
+        <button type="button" id="image-create" aria-haspopup="dialog" aria-controls="image-dialog">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg>
+          Image to theme
+        </button>
         <div id="pair-options" hidden>
           <p>Edits only affect the selected version.</p>
           <button type="button" id="pair-detach">Keep only this version</button>
@@ -325,8 +356,9 @@
 <script src="assets/palettes.js?v=1"></script>
 <script src="assets/layers.js?v=2"></script>
 <script src="assets/saved-themes.js?v=5"></script>
-<script src="assets/matching.js?v=1"></script>
-<script src="assets/builder.js?v=18"></script>
+<script src="assets/matching.js?v=2"></script>
+<script src="assets/image-theme.js?v=1"></script>
+<script src="assets/builder.js?v=19"></script>
 <script>
 mountSample(document.getElementById("snKC"), initBuilder);
 </script>

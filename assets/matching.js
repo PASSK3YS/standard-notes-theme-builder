@@ -31,7 +31,11 @@ function matchingTheme(source, checks, {channels, luminance, ratio}) {
   const suffix = dark ? " Dark" : " Light";
   const base = source.name.trim().replace(/\s+(dark|light)$/i, "") || source.preset;
   const name = base.slice(0, 64 - suffix.length).replace(/[\uD800-\uDBFF]$/, "").trimEnd() + suffix;
-  const copy = {...source, name};
+  return {...source, name, ...adjustedPalette(source, checks, {channels, ratio}, dark)};
+}
+
+function adjustedPalette(source, checks, {channels, ratio}, dark) {
+  const copy = {};
   // Each role keeps its own hue, including separately tinted sidebars.
   for (const [key, day, night, cap] of [
     ["bg", .982, .225, .035], ["side", .948, .18, .045],
