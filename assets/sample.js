@@ -54,7 +54,9 @@ svg { width:17px;height:17px;flex:none }
 .results p { padding:0 14px }
 .results button { width:100%;display:block;position:relative;padding:13px 12px 14px 47px;border-left:2px solid transparent }
 .results button::after { content:"";position:absolute;bottom:0;left:47px;right:0;height:1px;background:var(--line) }
-.results .selected { border-left-color:var(--tone);background-color:var(--item-cell-selected-background-color,var(--sel));color:var(--sn-stylekit-contrast-foreground-color,var(--fg)) }
+/* Only standalone previews need a fallback. The builder uses the exported rule. */
+:where(.app:not(.builder-preview)) .results .selected { border-left-color:var(--tone) }
+.results .selected { background-color:var(--item-cell-selected-background-color,var(--sel));color:var(--sn-stylekit-contrast-foreground-color,var(--fg)) }
 .results b,.results span,.results small { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
 .results b { font-size:16px;font-weight:650 }
 .results span { margin:2px 0 }
@@ -120,6 +122,8 @@ svg { width:17px;height:17px;flex:none }
  .lineup { padding-inline:7px;font-size:16px }
 }
 @media(max-width:510px) {
+ .overflow-y-auto { background:var(--sn-stylekit-passive-color-5,var(--side));padding:10px }
+ .overflow-y-auto button { background:var(--bg) }
  .panes { display:block }
  .panes>div { height:100% }
  .app .backlist { display:flex!important }

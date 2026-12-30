@@ -120,6 +120,17 @@ const builderPalettes = (() => {
       danger: t.danger ?? (dark ? "#ff8787" : "#b3263b"),
     };
   }
+  // Keep both regular and selected rows visible against the mobile menu.
+  // Recompute on each edit so restored projects need no stored menu colour.
+  function menuBackground(bg, side, sel) {
+    const contrast = color => Math.min(ratio(bg, color), ratio(sel, color));
+    if (contrast(side) >= 1.25) return side;
+    for (const amount of [0.16, 0.22, 0.28, 0.34, 0.4]) {
+      const color = mix(bg, ink(bg), amount);
+      if (contrast(color) >= 1.25) return color;
+    }
+    return contrast("#ffffff") > contrast("#000000") ? "#ffffff" : "#000000";
+  }
   function stylesheet(s, themeName) {
     const { bg, side, fg, body, tone, line, sel, muted } = s;
     const v = {
@@ -152,7 +163,7 @@ const builderPalettes = (() => {
       "passive-color-2": tone,
       "passive-color-3": line,
       "passive-color-4": sel,
-      "passive-color-5": bg,
+      "passive-color-5": menuBackground(bg, side, sel),
     };
     for (const [role, color] of Object.entries({
       neutral: body,
@@ -170,6 +181,12 @@ const builderPalettes = (() => {
         ([k, value]) => "  --sn-stylekit-" + k + ": " + value + ";",
       ),
       "  --navigation-item-selected-background-color: " + sel + ";",
+      "}",
+      "",
+      // Standard Notes uses editor-specific accessory tints for the left border.
+      // Change only the selection stripe so icons retain their original tints.
+      ".content-list-item.selected {",
+      "  border-left-color: var(--sn-stylekit-info-color);",
       "}",
       "",
       "#blocks-editor, #plain-editor, textarea#note-text-editor {",

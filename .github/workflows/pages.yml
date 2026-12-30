@@ -1,6 +1,8 @@
 name: Publish SN Themes
 on:
   push:
+    branches: [main, 'fix/**']
+  pull_request:
     branches: [main]
   workflow_dispatch:
   repository_dispatch:
@@ -10,17 +12,54 @@ permissions:
   contents: read
 
 concurrency:
-  group: sn-themes-pages
+  group: sn-themes-pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  browser:
+    name: Builder (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: desktop, engine: chromium}
+          - {profile: android, engine: chromium}
+          - {profile: iphone, engine: webkit}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --ignore-scripts --package-lock=false --no-audit --no-fund playwright@1.55.0
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Check both installation formats and all palettes
+        run: node --test tests/bramble.test.cjs
+      - name: Check rendered colours and live edits
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/sn-http.log 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/builder/ >/dev/null
+          node --test tests/builder-devices.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bramble-${{ matrix.profile }}
+          path: screenshots/
+          retention-days: 7
+
   build:
+    needs: browser
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
