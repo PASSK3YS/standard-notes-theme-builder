@@ -54,7 +54,9 @@ svg { width:17px;height:17px;flex:none }
 .results p { padding:0 14px }
 .results button { width:100%;display:block;position:relative;padding:13px 12px 14px 47px;border-left:2px solid transparent }
 .results button::after { content:"";position:absolute;bottom:0;left:47px;right:0;height:1px;background:var(--line) }
-.results .selected { border-left-color:var(--tone);background-color:var(--item-cell-selected-background-color,var(--sel));color:var(--sn-stylekit-contrast-foreground-color,var(--fg)) }
+/* Only standalone previews need a fallback. The builder uses the exported rule. */
+:where(.app:not(.builder-preview)) .results .selected { border-left-color:var(--tone) }
+.results .selected { background-color:var(--item-cell-selected-background-color,var(--sel));color:var(--sn-stylekit-contrast-foreground-color,var(--fg)) }
 .results b,.results span,.results small { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
 .results b { font-size:16px;font-weight:650 }
 .results span { margin:2px 0 }
@@ -120,6 +122,8 @@ svg { width:17px;height:17px;flex:none }
  .lineup { padding-inline:7px;font-size:16px }
 }
 @media(max-width:510px) {
+ .overflow-y-auto { background:var(--sn-stylekit-passive-color-5,var(--side));padding:10px }
+ .overflow-y-auto button { background:var(--bg) }
  .panes { display:block }
  .panes>div { height:100% }
  .app .backlist { display:flex!important }
@@ -240,7 +244,7 @@ b.append(heading);
 row('span',n.body||'Empty note');
 row('small',n.date);
 if(n.tag)row('span','# '+n.tag,'chip');
-b.onclick=()=>openNote(n);results.append(b)}
+b.addEventListener("click",()=>openNote(n));results.append(b)}
 if(!items.length){const p=document.createElement('p');p.textContent=view==='Files'?'No sample files':'No matching notes';results.append(p)}
 q('.pin').setAttribute('aria-pressed',String(!!active.pin));q('.archive').setAttribute('aria-pressed',String(!!active.arch));
 q('.archive').setAttribute('aria-label',active.arch?'Restore note':'Archive note');
@@ -274,7 +278,7 @@ q('.archive').onclick=()=>{active.arch=!active.arch;filter(active.arch?'Archived
 q('.add').onclick=()=>{const n={name:'',tag:['Travel','Projects','Personal','Ideas','Work'].includes(view)?view:'',body:'',date:'Now'};notes.unshift(n);filter('Notes');openNote(n);title.focus()};
 q('.openfolders').onclick=()=>app.classList.add('showfolders');
 q('.closefolders').onclick=()=>app.classList.remove('showfolders');
-q('.backlist').onclick=()=>{app.classList.remove('focus');q('.expand').setAttribute('aria-pressed','false');app.classList.add('showlist')};
+q('.backlist').addEventListener('click',()=>{app.classList.remove('focus');q('.expand').setAttribute('aria-pressed','false');app.classList.add('showlist')});
 q('.expand').onclick=()=>q('.expand').setAttribute('aria-pressed',app.classList.toggle('focus'));
 openNote(active);
 
@@ -316,7 +320,7 @@ function setupEditorPicker(app, demo) {
     options.hidden = !open;
     trigger.setAttribute("aria-expanded", String(open));
   }
-  trigger.onclick = () => showMenu(options.hidden);
+  trigger.addEventListener("click", () => showMenu(options.hidden));
   demo.addEventListener("click", event => {
     if (!picker.contains(event.target)) showMenu(false);
   });
@@ -358,8 +362,8 @@ function setupEditorPicker(app, demo) {
     showMenu(false);
     trigger.focus();
   }
-  plainOption.onclick = () => chooseEditor(false);
-  richOption.onclick = () => chooseEditor(true);
+  plainOption.addEventListener("click", () => chooseEditor(false));
+  richOption.addEventListener("click", () => chooseEditor(true));
   app.addEventListener("preview-note-opened", () => {
     if (rich.isConnected) renderBlocks();
   });

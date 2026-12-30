@@ -343,6 +343,7 @@ async function initBuilder(app) {
       ? base + "\n/* Custom CSS */\n" + theme.customCSS + "\n"
       : base) + layers;
   }
+  app.classList.add("builder-preview");
   const demo = app.ownerDocument;
   const themeSheet = demo.createElement("style");
   demo.head.append(themeSheet);
