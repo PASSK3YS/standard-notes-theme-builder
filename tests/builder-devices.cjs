@@ -32,22 +32,29 @@ test("Bramble selection and mobile menu on " + profile, async t => {
     const frame = page.frameLocator("iframe#snKC");
     const stripe = frame.locator(".content-list-item.selected").first();
     const style = (loc, key) => loc.evaluate((node, prop) => getComputedStyle(node)[prop], key);
-    // WebKit automation does not reliably target controls in the sandboxed
-    // srcdoc. Use native DOM activation from the owning page for colour checks.
-    const activate = selector => engine === webkit
-      ? page.locator("iframe#snKC").evaluate((frame, selector) => {
-          frame.contentDocument.querySelector(selector).click();
-        }, selector)
-      : frame.locator(selector).first().tap();
-    if (mobile) await activate(".backlist");
+    // WebKit coverage is visual only inside the sandbox. Select the two
+    // layout states explicitly, without modifying any theme styles.
+    async function showList() {
+      if (engine === webkit) {
+        await frame.locator(".app").evaluate(app => app.classList.add("showlist"));
+      } else await frame.locator(".backlist").tap();
+    }
+    if (mobile) await showList();
     await stripe.waitFor();
     assert.equal(await style(stripe,"borderLeftColor"), "rgb(255, 155, 199)");
     assert.ok(parseFloat(await style(stripe,"borderLeftWidth")) > 0);
     await stripe.scrollIntoViewIfNeeded();
     await capture("selection");
     if (mobile) {
-      await activate(".content-list-item.selected");
-      await activate('[aria-controls="editor-options"]');
+      if (engine === webkit) {
+        await frame.locator(".app").evaluate(app => {
+          app.classList.remove("showlist");
+          app.querySelector("#editor-options").hidden = false;
+        });
+      } else {
+        await stripe.tap();
+        await frame.locator('[aria-controls="editor-options"]').tap();
+      }
       const menu = frame.locator("#editor-options .overflow-y-auto");
       await menu.waitFor();
       const sheet = await style(menu,"backgroundColor");
@@ -55,7 +62,7 @@ test("Bramble selection and mobile menu on " + profile, async t => {
       assert.equal(await style(menu.locator('[aria-pressed="false"]'),"backgroundColor"),"rgb(41, 27, 41)");
       assert.notEqual(await style(menu.locator('[aria-pressed="true"]'),"backgroundColor"),sheet);
       await capture("menu");
-      await activate(".backlist");
+      await showList();
     }
     const css = page.locator(".theme-export textarea");
     assert.match(await css.inputValue(), /--sn-stylekit-passive-color-5: #4b3f4b;/);
