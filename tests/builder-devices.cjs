@@ -51,6 +51,25 @@ test("Bramble selection and mobile menu on " + profile, async t => {
     }
     const css = page.locator(".theme-export textarea");
     assert.match(await css.inputValue(), /--sn-stylekit-passive-color-5: #4b3f4b;/);
+    // Exercise the actual generated CSS outside the builder. Reproduce the
+    // app's accessory-tint border and passive-5 sheet without preview styles.
+    const installed = await page.context().newPage();
+    await installed.setContent(`<meta name="viewport" content="width=device-width">
+      <style>
+        .border-accessory-tint-2 { border-left: 2px solid blue }
+        .bg-passive-5 { background:var(--sn-stylekit-passive-color-5);padding:16px }
+        .bg-default { background:var(--sn-stylekit-background-color);color:var(--sn-stylekit-foreground-color);padding:12px }
+      </style>
+      <div class="bg-passive-5">
+        <div class="bg-default content-list-item selected border-accessory-tint-2">Selected note</div>
+        <div class="bg-default">Menu option</div>
+      </div>`);
+    await installed.addStyleTag({content:await css.inputValue()});
+    assert.equal(await style(installed.locator(".selected"),"borderLeftColor"), "rgb(255, 155, 199)");
+    assert.equal(await style(installed.locator(".bg-passive-5"),"backgroundColor"), "rgb(75, 63, 75)");
+    assert.equal(await style(installed.locator(".bg-default").last(),"backgroundColor"), "rgb(41, 27, 41)");
+    await installed.screenshot({path:"screenshots/export.png"});
+    await installed.close();
     await page.getByLabel("Accent hex value").fill("#123456");
     assert.equal(await style(stripe,"borderLeftColor"), "rgb(18, 52, 86)");
     assert.match(await css.inputValue(), /--sn-stylekit-info-color: #123456;/);
