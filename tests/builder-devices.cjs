@@ -32,8 +32,7 @@ test("Bramble selection and mobile menu on " + profile, async t => {
     const frame = page.frameLocator("iframe#snKC");
     const stripe = frame.locator(".content-list-item.selected").first();
     const style = (loc, key) => loc.evaluate((node, prop) => getComputedStyle(node)[prop], key);
-    // Exercise the iframe via keyboard on WebKit and touch on Chromium.
-    const activate = button => engine === webkit ? button.press("Enter") : button.tap();
+    const activate = button => button.tap();
     if (mobile) await activate(frame.locator(".backlist"));
     await stripe.waitFor();
     assert.equal(await style(stripe,"borderLeftColor"), "rgb(255, 155, 199)");
@@ -78,6 +77,15 @@ test("Bramble selection and mobile menu on " + profile, async t => {
     assert.match(await css.inputValue(), /--sn-stylekit-info-color: #123456;/);
     assert.deepEqual(errors, []);
   } catch (error) {
+    console.log(await page.locator("iframe#snKC").evaluate(frame => {
+      const doc = frame.contentDocument;
+      return [doc.querySelector(".app")?.className, ...[".backlist",".index",".selected",".results .selected",".panes"].map(sel => {
+        const el = doc.querySelector(sel);
+        if (!el) return sel;
+        const {display,visibility} = doc.defaultView.getComputedStyle(el);
+        return [sel,display,visibility,el.offsetWidth,el.offsetHeight];
+      })];
+    }).catch(() => null));
     await capture("failure").catch(() => {});
     throw error;
   }

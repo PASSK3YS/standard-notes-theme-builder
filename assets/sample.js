@@ -244,7 +244,7 @@ b.append(heading);
 row('span',n.body||'Empty note');
 row('small',n.date);
 if(n.tag)row('span','# '+n.tag,'chip');
-b.onclick=()=>openNote(n);results.append(b)}
+b.addEventListener("click",()=>openNote(n));results.append(b)}
 if(!items.length){const p=document.createElement('p');p.textContent=view==='Files'?'No sample files':'No matching notes';results.append(p)}
 q('.pin').setAttribute('aria-pressed',String(!!active.pin));q('.archive').setAttribute('aria-pressed',String(!!active.arch));
 q('.archive').setAttribute('aria-label',active.arch?'Restore note':'Archive note');
@@ -278,7 +278,7 @@ q('.archive').onclick=()=>{active.arch=!active.arch;filter(active.arch?'Archived
 q('.add').onclick=()=>{const n={name:'',tag:['Travel','Projects','Personal','Ideas','Work'].includes(view)?view:'',body:'',date:'Now'};notes.unshift(n);filter('Notes');openNote(n);title.focus()};
 q('.openfolders').onclick=()=>app.classList.add('showfolders');
 q('.closefolders').onclick=()=>app.classList.remove('showfolders');
-q('.backlist').onclick=()=>{app.classList.remove('focus');q('.expand').setAttribute('aria-pressed','false');app.classList.add('showlist')};
+q('.backlist').addEventListener('click',()=>{app.classList.remove('focus');q('.expand').setAttribute('aria-pressed','false');app.classList.add('showlist')});
 q('.expand').onclick=()=>q('.expand').setAttribute('aria-pressed',app.classList.toggle('focus'));
 openNote(active);
 
@@ -320,7 +320,7 @@ function setupEditorPicker(app, demo) {
     options.hidden = !open;
     trigger.setAttribute("aria-expanded", String(open));
   }
-  trigger.onclick = () => showMenu(options.hidden);
+  trigger.addEventListener("click", () => showMenu(options.hidden));
   demo.addEventListener("click", event => {
     if (!picker.contains(event.target)) showMenu(false);
   });
@@ -362,8 +362,8 @@ function setupEditorPicker(app, demo) {
     showMenu(false);
     trigger.focus();
   }
-  plainOption.onclick = () => chooseEditor(false);
-  richOption.onclick = () => chooseEditor(true);
+  plainOption.addEventListener("click", () => chooseEditor(false));
+  richOption.addEventListener("click", () => chooseEditor(true));
   app.addEventListener("preview-note-opened", () => {
     if (rich.isConnected) renderBlocks();
   });
