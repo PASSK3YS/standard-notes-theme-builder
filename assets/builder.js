@@ -60,6 +60,55 @@ function nextThemeVersion(value) {
   if (Number.isSafeInteger(next)) return [major, minor, next].join(".");
 }
 
+// Only request the three known sibling files, never arbitrary URLs from JSON.
+async function checkInstallLink(latest, signal) {
+  async function read(file, limit) {
+    const response = await fetch(new URL(file, latest), {
+      signal, credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store",
+    });
+    if (!response.ok) {
+      const hint = response.status === 404
+        ? "Check capital letters in the folder and filename, then confirm deployment has finished."
+        : "Check that the file is public and opens without signing in.";
+      throw Error(`${file} returned HTTP ${response.status}. ${hint}`);
+    }
+    if (!response.body || response.headers.get("content-type")?.includes("text/html"))
+      throw Error(`${file} returned a page or an empty response. Check your published folder URL.`);
+    const reader = response.body.getReader();
+    const chunks = [];
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > limit) throw Error(`${file} is too large to test. Check the uploaded file.`);
+      chunks.push(value);
+    }
+    return new Blob(chunks);
+  }
+
+  const json = await read("ext.json", 65536);
+  let manifest;
+  try {
+    manifest = JSON.parse(await json.text());
+  } catch {
+    throw Error("ext.json is not valid JSON. Check that you uploaded the extracted files.");
+  }
+  if (manifest?.content_type !== "SN|Theme" || manifest.main !== "theme.css" ||
+      !manifest.identifier || !manifest.name || !validThemeVersion(manifest.version))
+    throw Error("ext.json is missing theme details. Download and upload the builder files again.");
+  if (manifest.latest_url !== latest || manifest.url !== new URL("theme.css", latest).href ||
+      manifest.download_url !== new URL("theme.zip", latest).href)
+    throw Error("The links in ext.json don’t match this folder. Check capital letters, then download and upload all three files again.");
+
+  const css = await (await read("theme.css", 1024 * 1024)).text();
+  if (!css.trim() || css.trimStart().startsWith("<"))
+    throw Error("Check theme.css. The stylesheet is empty or contains HTML.");
+  const zip = await read("theme.zip", 2 * 1024 * 1024);
+  if (zip.size < 22 || await zip.slice(0, 4).text() !== "PK\x03\x04")
+    throw Error("Check theme.zip. Upload the inner ZIP without extracting it.");
+}
+
 function createThemeBundle(css, name, id, url, version, dockIcon) {
   if (!validThemeVersion(version)) throw Error("Invalid theme version");
   const { zipSync, strToU8 } = fflate;
@@ -1000,6 +1049,7 @@ async function initBuilder(app) {
       const url = new URL(host.value);
       if (
         url.protocol !== "https:" ||
+        /^(www\.)?github\.com$/i.test(url.hostname) ||
         url.username ||
         url.password ||
         url.search ||
@@ -1013,14 +1063,50 @@ async function initBuilder(app) {
       return;
     }
   }
+  const testLink = el("test-install");
+  const testStatus = el("test-status");
+  let activeCheck;
   host.oninput = () => {
+    activeCheck?.abort();
+    activeCheck = null;
     const url = folder();
     link.value = url ? new URL("ext.json", url).href : "";
-    el("copy-install").disabled = !url;
-    feedback.textContent = "";
+    testLink.disabled = el("copy-install").disabled = !url;
+    el("host-error").textContent = host.value && !url
+      ? "Paste the public HTTPS folder URL from your hosting service. For GitHub Pages, copy it from Settings → Pages."
+      : "";
+    feedback.textContent = testStatus.textContent = el("copy-status").textContent = "";
+  };
+  host.oninput();
+  testLink.onclick = async () => {
+    if (!link.value || activeCheck) return;
+    const check = new AbortController();
+    activeCheck = check;
+    const timer = setTimeout(() => check.abort(), 15000);
+    testLink.disabled = true;
+    testStatus.textContent = "Checking the manifest, stylesheet and ZIP…";
+    try {
+      await checkInstallLink(link.value, check.signal);
+      if (activeCheck === check)
+        testStatus.textContent = "The manifest links match and all three files are reachable. Copy the install link.";
+    } catch (error) {
+      if (activeCheck !== check) return;
+      testStatus.textContent = check.signal.aborted
+        ? "The check timed out. Try again when deployment finishes."
+        : error instanceof TypeError
+          ? "Couldn’t read the files. Check your connection, folder capitalisation and public access. Your host must allow cross-origin requests (CORS)."
+          : error.message;
+    } finally {
+      clearTimeout(timer);
+      check.abort();
+      if (activeCheck === check) {
+        activeCheck = null;
+        testLink.disabled = false;
+      }
+    }
   };
   el("copy-install").onclick = () =>
-    copyField(link, feedback, "Install link copied.");
+    copyField(link, el("copy-status"), "Install link copied.");
   el("package").onclick = async () => {
     if (!valid() || !versionField.reportValidity()) return;
     host.oninput();
@@ -1055,7 +1141,7 @@ async function initBuilder(app) {
       });
       const filename = hostingZipFilename(name);
       download(filename, bundle, "application/zip");
-      feedback.textContent = `Extract ${filename} from your downloads, then follow step 3.`;
+      feedback.textContent = `Extract ${filename} from your downloads, then follow step 4.`;
     } catch {
       feedback.textContent =
         "Could not create the ZIP. Reload the builder over HTTPS and try again.";

@@ -17,7 +17,7 @@
   <script src="assets/sample.js?v=4"></script>
   <script src="assets/theme.js?v=2"></script>
   <link rel="stylesheet" href="assets/site.css?v=3">
-  <link rel="stylesheet" href="assets/builder.css?v=20">
+  <link rel="stylesheet" href="assets/builder.css?v=21">
 
 </head>
 <body>
@@ -66,7 +66,7 @@
   </div>
   <p class="builder-privacy">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z M12 11v5 M12 7.5v.1"/></svg>
-    <strong>Everything runs locally on your device.</strong>
+    <strong>Your design stays on your device.</strong>
   </p>
   <div class="save-bar">
     <label class="save-toggle"><input id="auto-save" type="checkbox" role="switch"><span aria-hidden="true"></span>Auto-save</label>
@@ -281,24 +281,43 @@
         <h2>Install in Standard Notes</h2>
         <p>Standard Notes needs a link to a hosted theme. The CSS file alone cannot be installed.</p>
         <ol class="install-steps">
-          <li>Choose a public HTTPS folder you control, such as a <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site" target="_blank" rel="noopener">GitHub Pages site</a>. Use a separate folder for each theme. For example, if the stylesheet will be at <code>https://example.org/dusk/theme.css</code>, enter <code>https://example.org/dusk/</code>.
-            <label>Hosting folder URL<input id="host-url" type="url" placeholder="https://example.org/my-theme/" autocomplete="off" spellcheck="false"></label>
+          <li><strong>Set up hosting.</strong> Choose a separate public HTTPS folder for each theme. Your host must allow cross-origin requests (CORS). Copy the folder’s published URL.
+            <details>
+              <summary>How to set up GitHub Pages</summary>
+              <ol>
+                <li><a href="https://github.com/new" target="_blank" rel="noopener">Create a public repository</a> with a README.</li>
+                <li>Open the repository’s <strong>Settings → Pages</strong>.</li>
+                <li>Under <strong>Build and deployment</strong>, choose <strong>Deploy from a branch</strong>. Select <strong>main</strong> and <strong>/ (root)</strong>, then save.</li>
+                <li>Wait for publication, then refresh Pages settings. Copy the URL beside <strong>Your site is live at</strong>. The <code>github.com</code> repository address won’t work here.</li>
+              </ol>
+            </details>
           </li>
-          <li>Download the ZIP file and extract it once.
+          <li><strong>Paste the published folder URL.</strong> Leave off the filename.
+            <p id="host-case"><strong>Paths are case-sensitive.</strong> Copy capital letters exactly. Changing <code>/Bramble-Test/</code> to <code>/bramble-test/</code> can cause a 404.</p>
+            <label>Hosting folder URL<input id="host-url" type="url" placeholder="https://example.org/Bramble-Test/" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="host-case host-error"></label>
+            <p id="host-error" role="status"></p>
+            <p>The builder writes this URL into your files. If it changes, download and upload the files again.</p>
+          </li>
+          <li><strong>Download the hosting ZIP</strong> and extract it once.
             <button id="package">Download hosting ZIP</button>
             <p id="package-status" role="status"></p>
           </li>
-          <li>Open the extracted folder. Upload these three files directly to the hosting folder you entered in step 1.
+          <li><strong>Upload these three files</strong> directly to the folder from step 2.
             <ul>
               <li><code>theme.css</code></li>
               <li><code>ext.json</code></li>
               <li><code>theme.zip</code> <strong>(leave this zipped)</strong></li>
             </ul>
-            <p>Your host must allow cross-origin requests (CORS).</p>
+            <p>On GitHub Pages, commit the files to the publishing folder on your chosen branch and wait for deployment.</p>
           </li>
-          <li>Check that the install link opens the JSON file without signing in. The builder does not upload files or verify the link.
+          <li><strong>Test the install link.</strong> Your browser will request the three files from your host without signing in.
             <label>Install link<input id="install-link" readonly placeholder="Enter a hosting folder above"></label>
-            <button id="copy-install" disabled>Copy install link</button>
+            <div class="install-actions">
+              <button type="button" id="test-install" disabled>Test install link</button>
+              <button type="button" id="copy-install" disabled>Copy install link</button>
+            </div>
+            <p id="test-status" role="status"></p>
+            <p id="copy-status" role="status"></p>
           </li>
           <li>In Standard Notes on web or desktop, open <strong>Preferences → Plugins → Install Custom Plugin</strong>. Paste the install link, select <strong>Install</strong>, check the details under <strong>Confirm Extension</strong> and select <strong>Install</strong> again.</li>
           <li>Open <strong>Quick settings → Appearance</strong> and select your theme.</li>
@@ -358,7 +377,7 @@
 <script src="assets/saved-themes.js?v=5"></script>
 <script src="assets/matching.js?v=2"></script>
 <script src="assets/image-theme.js?v=1"></script>
-<script src="assets/builder.js?v=20"></script>
+<script src="assets/builder.js?v=21"></script>
 <script>
 mountSample(document.getElementById("snKC"), initBuilder);
 </script>

@@ -103,3 +103,77 @@ test("Bramble selection and mobile menu on " + profile, async t => {
     throw error;
   }
 });
+
+test("hosting instructions and install checks on " + profile, async t => {
+  const {readFileSync} = require("node:fs");
+  const {unzipSync, strFromU8} = require("../assets/fflate.js");
+  const browser = await engine.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport: {width, height}, isMobile: mobile, hasTouch: mobile});
+  page.setDefaultTimeout(6000);
+  await page.goto("http://127.0.0.1:8080/builder/");
+  await page.click('[data-panel="project"]');
+  const details = page.locator(".install-steps details");
+  assert.equal(await details.evaluate(node => node.open), false);
+  await details.locator("summary").click();
+  assert.ok(await details.locator("ol").isVisible());
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await details.locator("summary").click();
+
+  const host = page.locator("#host-url");
+  const check = page.locator("#test-install");
+  const folder = "https://example.org/Bramble-Test/";
+  const requests = [];
+  let mode = "ok", files;
+  await page.route("https://example.org/**", async route => {
+    const url = route.request().url();
+    requests.push(url);
+    const file = url.split("/").pop();
+    const headers = {"Access-Control-Allow-Origin": "*"};
+    if (mode === "missing") return route.fulfill({status:404, headers});
+    if (mode === "blocked") return route.abort();
+    if (mode === "html") return route.fulfill({headers, contentType:"text/html", body:"<html>"});
+    let body = Buffer.from(files[file]);
+    if (mode === "wrong" && file === "ext.json")
+      body = strFromU8(files[file]).replace("Bramble-Test", "bramble-test");
+    if (mode === "badzip" && file === "theme.zip") body = "invalid";
+    await route.fulfill({headers, body});
+  });
+  await host.fill("https://github.com/user/Bramble-Test");
+  assert.ok(await check.isDisabled());
+  await host.fill(folder.slice(0,-1));
+  assert.equal(await page.inputValue("#install-link"), folder + "ext.json");
+  const download = page.waitForEvent("download");
+  await page.click("#package");
+  files = unzipSync(readFileSync(await (await download).path()));
+  assert.deepEqual(requests, []);
+  async function verify(scenario, expected) {
+    mode = scenario;
+    await check.click();
+    await page.waitForSelector("#test-install:enabled");
+    assert.match(await page.textContent("#test-status"), expected);
+  }
+  await verify("ok", /all three files are reachable/);
+  assert.deepEqual(requests, ["ext.json","theme.css","theme.zip"].map(file => folder + file));
+  await verify("wrong", /capital letters/);
+  await verify("missing", /404/);
+  await verify("html", /published folder/);
+  await verify("blocked", /CORS/);
+  await verify("badzip", /inner ZIP/);
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route(folder + "ext.json", async route => {
+    await pending;
+    await route.abort().catch(() => {});
+  });
+  const started = page.waitForRequest(folder + "ext.json");
+  await check.click();
+  await started;
+  await host.fill("https://example.org/Other/");
+  release();
+  assert.ok(await check.isEnabled());
+  assert.equal(await page.textContent("#test-status"), "");
+  await host.fill("");
+  assert.ok(await check.isDisabled());
+  assert.equal(await page.textContent("#test-status"), "");
+});

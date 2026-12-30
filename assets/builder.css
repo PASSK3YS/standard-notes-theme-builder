@@ -443,6 +443,14 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+#studio .install-steps ol { padding-left: 20px; }
+#studio .install-steps ol li { margin-bottom: 8px; }
+#studio #host-case {
+  border-left: 3px solid var(--link);
+  padding-left: 10px;
+}
+#studio .install-actions { display: flex; flex-wrap: wrap; gap: 0 8px; }
+#studio .install-steps [role="status"]:empty { display: none; }
 #studio .install-steps ul { margin: 8px 0; padding-left: 20px; }
 #studio .install-steps ul li { margin-bottom: 2px; }
 #studio .install-steps li {
