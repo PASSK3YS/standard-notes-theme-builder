@@ -1,40 +1,12 @@
-// Use only built-in palettes. Community submissions belong in the Theme Directory.
-const frame = document.querySelector("#sample-frame");
-const nameLabel = document.querySelector("#palette-name");
-const buttons = document.querySelectorAll(".dots button");
-let selected = buttons[0];
-let sheet;
-
-function show(button) {
-  selected = button;
-  const name = button.dataset.preset;
-  const colours = builderPalettes.palette(name);
-  for (const other of buttons) other.setAttribute("aria-pressed", String(button === other));
-  nameLabel.textContent = name;
-  frame.parentElement.style.setProperty("--accentNote", colours.tone);
-  frame.title = name + " preview · Weekend in Cork";
-  if (sheet) sheet.textContent = builderPalettes.stylesheet(
-    { ...builderPalettes.defaults, ...colours }, name.toLowerCase()
-  );
-}
-
-for (const button of buttons) {
-  const colours = builderPalettes.palette(button.dataset.preset);
-  button.style.setProperty("--one", colours.bg);
-  button.style.setProperty("--two", colours.tone);
-  button.onclick = () => show(button);
-}
-mountSample(frame, app => {
-  const doc = app.ownerDocument;
-  doc.body.inert = true;
-  // Cloning drops the demo's event handlers while preserving the initial note.
-  const snapshot = app.cloneNode(true);
-  snapshot.querySelectorAll("input, textarea").forEach(field => field.readOnly = true);
-  snapshot.querySelector(".foot").childNodes.forEach(node => {
-    if (node.nodeType === 3) node.textContent = " Sample notes";
-  });
-  app.replaceWith(snapshot);
-  sheet = doc.createElement("style");
+// The live stack uses built-in palettes only. Directory cards link to reviewed previews.
+(() => {
+function prepare(frame,index,name,colours){
+ mountSample(frame,app=>{
+ const doc=app.ownerDocument;
+ doc.body.inert=true;
+ app.querySelector('.foot').childNodes.forEach(n=>{if(n.nodeType===3)n.textContent=' Sample notes'});
+ app.querySelectorAll('input,textarea').forEach(field=>field.readOnly=true);
+ const sheet=doc.createElement('style');
   const layout = doc.createElement("style");
   layout.textContent = `.app * {scrollbar-width:none!important}
 #note-text-editor {padding-right:var(--gutter,16px)}
@@ -58,5 +30,109 @@ mountSample(frame, app => {
   }
   desktop.addEventListener("change", adjustCrop);
   adjustCrop();
-  show(selected);
+
+   sheet.textContent=builderPalettes.stylesheet({...builderPalettes.defaults,...colours},name.toLowerCase());
+   const list=app.querySelector('.results');
+   list.children[index].click();
+   const active=list.querySelector('.selected');
+   list.scrollTop=Math.max(0,active.offsetTop-list.firstElementChild.offsetTop-(list.clientHeight-active.offsetHeight)/2);
+   // The sample is inert. Fit long notes without requiring a scrollbar.
+   const text=app.querySelector('textarea');
+   function fitNote(){
+     text.style.lineHeight='';
+     if(text.scrollHeight>text.clientHeight) text.style.lineHeight='1.28';
+     if(text.scrollHeight>text.clientHeight) text.style.lineHeight='1.16';
+   }
+   new ResizeObserver(fitNote).observe(text);
+   fitNote();
+   frame.title=name+' preview · '+app.querySelector('.title').value;
+ });
+}
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+const pin=document.querySelector('.home-intro');
+const header=document.querySelector('.site-header');
+const q=s=>document.querySelector(s);
+const stops=[...document.querySelectorAll('.hero-stop')];
+const heroPalettes=['Porcelain','Linen','Dusk','Lagoon'];
+const template=document.querySelector('.hero-deck iframe');
+const blankFrame=template.cloneNode(false);
+const frames=heroPalettes.map((name,index)=>{
+ const frame=index ? blankFrame.cloneNode(false) : template;
+ if(index)template.parentElement.append(frame);
+ const colours=builderPalettes.palette(name);
+ frame.style.setProperty('--depth',index);
+ prepare(frame,index,name,colours);
+ return frame;
 });
+let front=-1;
+function syncHero(){
+ const distance=header.offsetHeight-stops[0].getBoundingClientRect().top;
+ const stride=stops[2].offsetTop-stops[1].offsetTop;
+ const index=Math.max(0,Math.min(frames.length-1,1+Math.round((distance-stops[1].offsetTop)/stride)));
+ if(front===index)return;
+ const last=front;
+ front=index;
+ frames.forEach((frame,i)=>{
+   frame.getAnimations().filter(a=>a.id==='turn').forEach(a=>a.cancel());
+   frame.style.setProperty('--depth',(i-index+frames.length)%frames.length);
+ });
+ if(last>=0&&!reduced.matches){
+   const forward=index>last;
+   const top={transform:'none',zIndex:6,opacity:1};
+   const away={transform:'translateY(17%) scale(.98)',zIndex:6,opacity:0};
+   frames[forward?last:index].animate(forward?[top,away]:[away,top],{id:'turn',duration:420,easing:'cubic-bezier(.25,.65,.3,1)'});
+ }
+ const name=heroPalettes[index];
+ document.querySelector('#palette-name').textContent=name;
+ pin.querySelector('figure').style.setProperty('--accentNote',builderPalettes.palette(name).tone);
+}
+function sizeHero(){
+ pin.parentElement.style.setProperty('--extra',Math.max(0,pin.offsetHeight+header.offsetHeight-innerHeight)+'px');
+ pin.style.setProperty('--pin-top',Math.min(header.offsetHeight,innerHeight-pin.offsetHeight)+'px');
+ syncHero();
+}
+new ResizeObserver(sizeHero).observe(pin);
+window.addEventListener('scroll',syncHero,{passive:true});
+window.addEventListener('resize',sizeHero);
+sizeHero();
+
+new ResizeObserver(()=>{
+ const height=header.offsetHeight+'px';
+ document.documentElement.style.setProperty('--nav-height',height);
+ q('.home-intro').style.setProperty('--header-height',height);
+}).observe(header);
+
+const builder=q('#customise'), sticky=q('.builder-pin');
+const targets=[...builder.querySelectorAll('.tool-stop')];
+const links=[...builder.querySelectorAll('.tools-list a')];
+const panels=[...builder.querySelectorAll('.demo')];
+const descriptions=[...builder.querySelectorAll('.tool-copy p')];
+let active=-1;
+function updateTool(){
+ const y=header.offsetHeight-targets[0].getBoundingClientRect().top;
+ const step=targets[2].offsetTop-targets[1].offsetTop;
+ const next=y<targets[1].offsetTop-step/2?0:y<targets[2].offsetTop-step/2?1:2;
+ if(next===active)return;
+ const previous=active;
+ active=next;
+ panels.forEach((panel,i)=>{
+   panel.inert=i!==next;
+   descriptions[i].hidden=i!==next;
+   if(i===next)links[i].setAttribute('aria-current','step');
+   else links[i].removeAttribute('aria-current');
+ });
+ if(previous>=0&&!reduced.matches){
+   const offset=next>previous?36:-36;
+   panels[next].animate([{opacity:0,transform:'translateY('+offset+'px)'},{opacity:1,transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.7,.25,1)'});
+   descriptions[next].animate([{opacity:0},{opacity:1}],{duration:350});
+ }
+}
+function measureBuilder(){
+ builder.style.setProperty('--extra',Math.max(0,sticky.offsetHeight+header.offsetHeight-innerHeight)+'px');
+ updateTool();
+}
+new ResizeObserver(measureBuilder).observe(sticky);
+window.addEventListener('resize',measureBuilder);
+window.addEventListener('scroll',updateTool,{passive:true});
+measureBuilder();
+})();

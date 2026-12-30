@@ -146,45 +146,23 @@ test("the preview template and every theme keep the Directory footer", () => {
   }
 });
 
-test("Home swatches use only the builder's built-in palettes", () => {
+test("Home stack uses four built-in palettes and separate directory links", () => {
   const home = read("index.html");
-  assert.doesNotMatch(home, /assets\/catalogue|href="preview\//);
-  assert.ok(read("builder/index.html").includes("assets/palettes.js"));
+  const hero = home.slice(home.indexOf('class="hero-track"'), home.indexOf('id="discover"'));
+  assert.doesNotMatch(home, /assets\/catalogue|data-preset=/);
+  assert.doesNotMatch(hero, /href="preview\//);
   assert.ok(home.includes("assets/palettes.js"));
-  const buttons = [...home.matchAll(/data-preset="([^"]+)"/g)].map(([,preset]) => ({
-    dataset:{preset}, style:{setProperty(k,v){this[k]=v;}}, setAttribute(k,v){this[k]=v;}
-  }));
-  assert.equal(new Set(buttons.map(b=>b.dataset.preset)).size,5);
-  const els = { "#sample-frame": {parentElement:{style:{setProperty(){}}}}, "#palette-name":{} };
-  const builderPalettes = runInNewContext(read("assets/palettes.js")+"\nbuilderPalettes");
-  const document = { querySelector:s=>els[s], querySelectorAll:()=>buttons };
-  let sheet;
-  const doc = { body:{}, head:{append(s){sheet=s;}}, createElement:()=>({}),
-    documentElement:{style:{setProperty(k,v){this[k]=v;}}} };
-  const desktop = {matches:true,addEventListener(_,fn){this.adjust=fn;}};
-  const field = {};
-  const snapshot = {querySelectorAll:()=>[field],querySelector:()=>({childNodes:[]})};
-  const app = {ownerDocument:doc, cloneNode:()=>snapshot, replaceWith(node){assert.equal(node,snapshot);}};
-  runInNewContext(read("assets/home.js"), {
-    document, builderPalettes,
-    matchMedia:()=>desktop, mountSample:(frame,ready)=>ready(app)
-  });
-  assert.equal(doc.documentElement.style["--gutter"],"92px");
-  desktop.matches=false;
-  desktop.adjust();
-  assert.equal(doc.documentElement.style["--gutter"],"16px");
-  assert.ok(doc.body.inert && field.readOnly);
-  for (const button of buttons) {
-    button.onclick();
-    const preset = builderPalettes.themes.find(t => t.name === button.dataset.preset);
-    assert.ok(preset);
-    assert.equal(button.style["--one"],preset.bg);
-    assert.equal(button.style["--two"],preset.tone);
-    assert.ok(sheet.textContent.includes("--sn-stylekit-editor-background-color: "+preset.bg+";"));
-    assert.ok(sheet.textContent.includes("--sn-stylekit-info-color: "+preset.tone+";"));
-    assert.equal(els["#palette-name"].textContent,preset.name);
-    assert.equal(buttons.filter(b=>b["aria-pressed"]==="true").length,1);
+  assert.ok(read("builder/index.html").includes("assets/palettes.js"));
+  assert.match(hero, /sandbox="allow-same-origin"/);
+  const palettes = runInNewContext(read("assets/palettes.js")+"\nbuilderPalettes");
+  const stops = [...hero.matchAll(/class="hero-stop" style="--slot:(\d+)"/g)];
+  assert.deepEqual(stops.map(m => Number(m[1])), [0, 1, 2, 3]);
+  for (const name of ["Porcelain", "Linen", "Dusk", "Lagoon"]) {
+    assert.ok(palettes.themes.some(theme => theme.name === name));
   }
+  const cards = [...home.matchAll(/class="theme" href="preview\/([^/]+)\/"/g)];
+  assert.deepEqual(cards.map(m => m[1]), ["nord", "paper", "overcast", "dracula"]);
+  for (const [, id] of cards) assert.ok(read("preview/" + id + "/index.html"));
 });
 
 test("Homepage links to four accessible FAQ disclosures below the intro", () => {

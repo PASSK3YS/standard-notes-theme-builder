@@ -17,9 +17,9 @@
   <script src="assets/palettes.js?v=1"></script>
   <script src="assets/theme.js?v=2"></script>
   <link rel="stylesheet" href="assets/site.css?v=3">
-  <link rel="stylesheet" href="assets/home.css?v=5">
+  <link rel="stylesheet" href="assets/home.css?v=6">
   <script src="assets/sample.js?v=3"></script>
-  <script defer src="assets/home.js?v=3"></script>
+  <script defer src="assets/home.js?v=4"></script>
 </head>
 <body>
   <header class="site-header">
@@ -55,7 +55,11 @@
     </nav>
   </header>
 <main>
-<div class="home-intro">
+<div class="hero-track">
+<div class="hero-stop" style="--slot:0" aria-hidden="true"></div>
+<div class="hero-stop" style="--slot:1" aria-hidden="true"></div>
+<div class="hero-stop" style="--slot:2" aria-hidden="true"></div>
+<div class="hero-stop" style="--slot:3" aria-hidden="true"></div><div class="home-intro">
 <section class="hero">
 <div class="pitch">
 <h1>Make <strong>Standard Notes</strong><br><span>your own.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M2 16Q119 -5 294 11Q302 13 295 16Q144 7 5 21Q0 21 2 16"/></svg></span></h1>
@@ -66,22 +70,74 @@
 </div>
 </div>
 <figure aria-label="Standard Notes theme sample">
-<iframe id="sample-frame" title="Static preview of Weekend in Cork" inert tabindex="-1" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
-<figcaption class="choices">
-  <div class="label"><span>Try a palette</span>
-    <div class="dots" role="group" aria-label="Builder palettes">
-      <button type="button" data-preset="Dusk" aria-label="Dusk" title="Dusk" aria-pressed="true"></button>
-      <button type="button" data-preset="Porcelain" aria-label="Porcelain" title="Porcelain" aria-pressed="false"></button>
-      <button type="button" data-preset="Lagoon" aria-label="Lagoon" title="Lagoon" aria-pressed="false"></button>
-      <button type="button" data-preset="Linen" aria-label="Linen" title="Linen" aria-pressed="false"></button>
-      <button type="button" data-preset="Bramble" aria-label="Bramble" title="Bramble" aria-pressed="false"></button>
-    </div>
-  </div>
-  <span id="palette-name" aria-live="polite">Dusk</span>
-</figcaption>
+<div class="hero-deck"><iframe class="sample-frame" title="Static preview of Weekend in Cork" inert tabindex="-1" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></div>
+<figcaption class="choices"><span id="palette-name">Porcelain</span></figcaption>
 </figure></section>
-<a class="faq-jump" href="#faq">Scroll for FAQ</a>
+<a class="faq-jump" href="#discover">Explore features</a>
 </div>
+</div>
+<section id="discover" class="feature flip" aria-labelledby="discover-title"><div class="wrap">
+<div class="intro-copy"><div class="eyebrow"><i></i>Theme directory</div><h2 id="discover-title">Find a theme<br><span>that feels right.</span></h2><p>Explore community themes in light and dark. Open a preview to see how your notes could look before you install anything.</p><a class="cta" href="directory/">Browse themes <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<div class="demo"><div class="cards">
+<a class="theme" href="preview/nord/"><div class="mini" aria-hidden="true" style="--bg:#2e3440;--fg:#eceff4;--tone:#88c0d0"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><b>Nord<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></b></a>
+<a class="theme" href="preview/paper/"><div class="mini" aria-hidden="true" style="--bg:#f8efde;--fg:#4f3124;--tone:#a35737"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><b>Paper<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></b></a>
+<a class="theme" href="preview/overcast/"><div class="mini" aria-hidden="true" style="--bg:#eee;--fg:#333;--tone:#333"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><b>Overcast<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></b></a>
+<a class="theme" href="preview/dracula/"><div class="mini" aria-hidden="true" style="--bg:#282a36;--fg:#f8f8f2;--tone:#bd93f9"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><b>Dracula<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></b></a></div></div></div><a class="faq-jump" href="#edit-preview">Theme builder</a></section>
+<section id="customise" class="feature" aria-labelledby="customise-title">
+<div class="tool-stop" id="edit-preview"></div>
+<div class="tool-stop" id="edit-image"></div>
+<div class="tool-stop" id="edit-contrast"></div>
+<div class="builder-pin">
+<div class="wrap">
+<div class="intro-copy">
+<div class="eyebrow"><i></i>Theme builder</div>
+<h2 id="customise-title">Make every note<br><span>feel like yours.</span></h2>
+<p>Build and preview a Standard Notes theme right in your browser.</p>
+<nav class="tools-list" aria-label="Theme builder features">
+<a id="tool-0" href="#edit-preview" aria-current="step">Live preview</a>
+<a id="tool-1" href="#edit-image">Image to theme</a>
+<a id="tool-2" href="#edit-contrast">Contrast checker</a>
+</nav>
+<div class="tool-copy">
+<p>The live preview updates sample notes as you adjust colours, fonts and text size in the builder.</p>
+<p hidden>The builder creates a theme palette from the colours in a photo or wallpaper. Your image stays on your device.</p>
+<p hidden>The contrast checker compares text and background colours and shows whether they meet your chosen readability target.</p>
+</div>
+<a class="cta" href="builder/">Open builder <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+</div>
+<div class="tool-demos">
+<div id="typography" class="demo" aria-labelledby="tool-0" ><div class="panel"><div class="toolbar">Live preview <small>Sample note</small></div><div class="note"><small># Travel</small><strong>Weekend in Cork</strong>Take the early train and leave the afternoon free for a walk along the river.<br><br>☐ &nbsp;Visit the <em>English Market</em></div></div></div>
+<div id="photo" class="demo" aria-labelledby="tool-1" inert><div class="panel"><svg class="land" viewBox="0 0 620 268" role="img" aria-label="Illustrated sunset over a mountain lake"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#635d99"/><stop offset=".5" stop-color="#ed90a0"/><stop offset="1" stop-color="#ffce91"/></linearGradient><linearGradient id="lake" x2="0" y2="1"><stop stop-color="#f3a1a3"/><stop offset="1" stop-color="#565789"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0H620V180H0z"/><circle cx="392" cy="117" r="54" fill="#ffe1a5"/>
+<path fill="#b87394" d="M0 101L121 60 166 89 201 80 334 148 411 120 449 127 520 86 620 70V180H0Z"/>
+<path fill="#765f94" d="M0 118L62 89 135 122 186 117 268 148 310 152 428 139 526 109 620 93V180H0Z"/>
+<path fill="url(#lake)" d="M0 165H620V268H0z"/>
+<path fill="#464573" d="M0 66L45 93 85 96 158 136 230 147 319 166H0ZM620 80L577 99 540 108 490 142 430 165H620Z"/>
+<path fill="#ffce91" d="M366 166h52l-15 4 30 3-74 4 40 3-31 5 53 2-36 4 20 2-49 6 28-7-29-2 27-7-38-4 29-6-21-3Z"/>
+<path stroke="#ffb1a4" stroke-width="2" d="M175 183h82m-145 21h108m184 12h44m-137-6h59m98-29h72m-271 53h118"/>
+<path fill="#222748" d="M0 109L100 161 175 177 225 204 293 220 0 245ZM620 120L582 155 551 188 484 204 462 231 337 268H620Z"/>
+<path transform="translate(2 168) scale(1.3)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(27 173) scale(0.8)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(53 175) scale(1.02)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(70 180) scale(0.6)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(94 189) scale(0.73)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(118 194) scale(0.44)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(151 204) scale(0.56)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(175 209) scale(0.32)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(201 214) scale(0.29)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(602 208) scale(1.24)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(572 210) scale(0.76)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(547 223) scale(0.86)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(515 237) scale(0.68)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(491 243) scale(0.42)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(471 252) scale(0.27)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/>
+<path transform="translate(444 258) scale(0.28)" fill="#222748" d="M0-100L-13-60H-7L-21-33H-13L-28 0H28L13-33H21L7-60H13Z"/><path fill="#131a36" d="M0 206Q95 209 186 248L271 268H0ZM620 201Q580 226 478 242L394 268H620Z"/><path fill="none" stroke="#493d67" stroke-width="2" d="M265 57q9-1 13 6 3-8 12-9m-48 21q6-2 10 4 1-6 8-8"/></svg><div class="note" style="--accent:#ffce91;background:#141b37"><small># Photography</small><strong>Last light on the lake</strong>Take the trail to the <em>west shore</em> before sunset.</div></div></div>
+<div id="contrast" class="demo" aria-labelledby="tool-2" inert><div class="panel"><div class="toolbar">Text readability <small>Target 4.5:1</small></div><div class="score"><output id="ratio">7.21:1</output><span id="result">✓ Meets target</span></div><div id="testnote" class="note" style="color:#9ea8b2"><strong>Reading list</strong>Finish the last chapter on the train home. Leave a little space in the margin for notes.</div></div></div>
+
+</div></div>
+<a class="faq-jump" href="#faq">Frequently asked questions</a>
+</div>
+</section>
 <section id="faq" tabindex="-1" class="home-faq" aria-labelledby="faq-heading">
   <h2 id="faq-heading">Frequently asked questions</h2>
   <div>

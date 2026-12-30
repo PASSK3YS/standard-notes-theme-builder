@@ -545,3 +545,53 @@ test('paired directory filters, preview, palette and install links stay in sync'
     await page.close();
   }
 });
+
+test('homepage palettes and builder steps scroll in order on desktop and mobile', {skip:!process.env.CHROME_BIN}, async t => {
+  const {browser, origin} = await serveSite(t);
+  for (const width of [1440, 390, 320]) {
+    const page = await browser.newPage({
+      viewport: {width, height: width === 320 ? 568 : 844},
+      isMobile: width < 500, hasTouch: width < 500,
+      reducedMotion: width === 320 ? 'reduce' : 'no-preference'
+    });
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(origin + '/');
+    await page.waitForFunction(() => document.querySelectorAll('.hero-deck iframe[title*="preview ·"]').length === 4);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    const jump = locator => locator.evaluate(el => el.scrollIntoView({block:'start', behavior:'instant'}));
+    const names = ['Porcelain', 'Linen', 'Dusk', 'Lagoon'];
+    for (const [i,name] of names.entries()) {
+      await jump(page.locator('.hero-stop').nth(i));
+      await page.waitForFunction(n => document.querySelector('#palette-name').textContent === n, name);
+      const frame = page.locator('.hero-deck iframe').nth(i);
+      assert.ok((await frame.getAttribute('title')).startsWith(name + ' preview'));
+      assert.equal(await frame.evaluate(el => el.style.getPropertyValue('--depth')), '0');
+      assert.ok(await frame.evaluate(el => el.inert && el.contentDocument.body.inert));
+      const preview = await frame.evaluate(el => {
+        const doc = el.contentDocument;
+        const text = doc.querySelector('textarea');
+        const root = doc.documentElement;
+        return {
+          bg: getComputedStyle(root).getPropertyValue('--sn-stylekit-editor-background-color').trim(),
+          gutter: root.style.getPropertyValue('--gutter'),
+          readOnly: text.readOnly
+        };
+      });
+      assert.equal(preview.bg, await page.evaluate(n => builderPalettes.palette(n).bg, name));
+      assert.equal(preview.gutter, width > 980 ? '92px' : '16px');
+      assert.ok(preview.readOnly);
+    }
+    await jump(page.locator('#discover'));
+    assert.equal(await page.locator('.cards a:visible').count(), 4);
+    for (const i of [0, 1, 2, 1, 0]) {
+      await jump(page.locator('.tool-stop').nth(i));
+      await page.waitForFunction(index => document.querySelector('.tools-list [aria-current]').id === 'tool-' + index, i);
+      assert.equal(await page.locator('.tool-demos .demo:visible').count(), 1);
+      assert.equal(await page.locator('.tool-demos .demo:visible').getAttribute('aria-labelledby'), 'tool-' + i);
+    }
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+});
