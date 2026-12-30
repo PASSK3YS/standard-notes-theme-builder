@@ -28,19 +28,26 @@ test("Bramble selection and mobile menu on " + profile, async t => {
   try {
     await page.goto("http://127.0.0.1:8080/builder/");
     await page.locator('[data-preset="Bramble"]').click();
-    if (mobile) await page.locator("#expand-preview").click();
+    if (mobile) await page.locator("#expand-preview").tap();
     const frame = page.frameLocator("iframe#snKC");
     const stripe = frame.locator(".content-list-item.selected").first();
     const style = (loc, key) => loc.evaluate((node, prop) => getComputedStyle(node)[prop], key);
-    if (mobile) await frame.locator(".backlist").click();
+    if (mobile) {
+      page.on("console", msg => { if (msg.type() === "log") console.log(msg.text()); });
+      await frame.locator(".app").evaluate(app => {
+        for (const type of ["touchstart","click"]) app.addEventListener(type, event =>
+          console.log(type, event.target.tagName, event.target.closest("button")?.className, app.className));
+      });
+    }
+    if (mobile) await frame.locator(".backlist").tap();
     await stripe.waitFor();
     assert.equal(await style(stripe,"borderLeftColor"), "rgb(255, 155, 199)");
     assert.ok(parseFloat(await style(stripe,"borderLeftWidth")) > 0);
     await stripe.scrollIntoViewIfNeeded();
     await capture("selection");
     if (mobile) {
-      await stripe.click();
-      await frame.locator('[aria-controls="editor-options"]').click();
+      await stripe.tap();
+      await frame.locator('[aria-controls="editor-options"]').tap();
       const menu = frame.locator("#editor-options .overflow-y-auto");
       await menu.waitFor();
       const sheet = await style(menu,"backgroundColor");
@@ -48,7 +55,7 @@ test("Bramble selection and mobile menu on " + profile, async t => {
       assert.equal(await style(menu.locator('[aria-pressed="false"]'),"backgroundColor"),"rgb(41, 27, 41)");
       assert.notEqual(await style(menu.locator('[aria-pressed="true"]'),"backgroundColor"),sheet);
       await capture("menu");
-      await frame.locator(".backlist").click();
+      await frame.locator(".backlist").tap();
     }
     const css = page.locator(".theme-export textarea");
     assert.match(await css.inputValue(), /--sn-stylekit-passive-color-5: #4b3f4b;/);
