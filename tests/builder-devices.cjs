@@ -16,9 +16,10 @@ const mobile = profile !== "desktop";
 test("Bramble selection and mobile menu on " + profile, async t => {
   const browser = await engine.launch();
   t.after(() => browser.close());
-  const page = await browser.newPage({
+  const context = await browser.newContext({
     viewport: {width, height}, isMobile: mobile, hasTouch: mobile,
   });
+  const page = await context.newPage();
   page.setDefaultTimeout(10000);
   mkdirSync("screenshots", {recursive:true});
   const capture = name => page.screenshot({path: "screenshots/" + name + ".png"});
@@ -53,7 +54,7 @@ test("Bramble selection and mobile menu on " + profile, async t => {
     assert.match(await css.inputValue(), /--sn-stylekit-passive-color-5: #4b3f4b;/);
     // Exercise the actual generated CSS outside the builder. Reproduce the
     // app's accessory-tint border and passive-5 sheet without preview styles.
-    const installed = await page.context().newPage();
+    const installed = await context.newPage();
     await installed.setContent(`<meta name="viewport" content="width=device-width">
       <style>
         .border-accessory-tint-2 { border-left: 2px solid blue }
