@@ -263,22 +263,13 @@ function info(item) {
     '</div><div role="status" id="copied"></div></section></div></details>';
 }
 
-// Publish the exact source revision and derive credits from the reviewed catalogue.
-// A listing-only entry has no hosted CSS or licence file.
+// Link the licence and source files to the revision deployed by Pages.
 function licencePage() {
   const repository = 'https://github.com/PASSK3YS/standard-notes-theme-builder';
   const revision = process.env.GITHUB_ACTIONS === 'true'
     ? require('node:child_process').execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim()
     : 'main';
-  const rows = [...themes].sort((a,b) => a.name.localeCompare(b.name, 'en')).map(item => {
-    const notice = 'themes/' + item.id + '.LICENSE.txt';
-    const file = require('node:fs').existsSync(notice) ? notice : 'themes/GPL-3.0.txt';
-    if (file !== notice && item.licence !== 'GPL-3.0') throw Error('Missing licence for ' + item.id);
-    return '<li><a href="' + repository + '/blob/main/' + file + '">' + escape(item.name) +
-      ' ↗</a><span>' + escape(item.creator) + ' · ' + escape(item.licence) + '</span></li>';
-  });
   const page = read('licence/index.html')
-    .replace(/<!-- theme licences -->[\s\S]*?<!-- end theme licences -->/, () => '<ul>' + rows.join('\n') + '</ul>')
     .replaceAll(repository + '/tree/main', repository + '/tree/' + revision)
     .replaceAll(repository + '/blob/main/', repository + '/blob/' + revision + '/');
   writeFileSync('licence/index.html', page);
@@ -288,6 +279,9 @@ async function generate() {
   const urls = [];
   for (const item of themes) {
     if (!validEntry(item)) throw Error('Invalid theme entry');
+    if (item.licence !== 'GPL-3.0' && !require('node:fs').existsSync('themes/' + item.id + '.LICENSE.txt')) {
+      throw Error('Missing licence for ' + item.id);
+    }
   }
   licencePage();
   const logo = await loadImage(Buffer.from(read('assets/favicon.svg').replace('<svg ', '<svg width="112" height="112" ')));

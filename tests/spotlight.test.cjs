@@ -344,7 +344,7 @@ test("paired entries offer one alternate stylesheet and two reviewed palettes", 
   assert.deepEqual(colours.dark, palette(read("themes/layers/flexoki/"+other.id+".css"),item.id).swatches);
 });
 
-test('The licence page separates site code, theme notices and bundled dependencies', () => {
+test('The licence page covers site code and dependencies while previews retain theme notices', () => {
   const page = read('licence/index.html');
   const base = 'https://github.com/PASSK3YS/standard-notes-theme-builder/';
   assert.match(page, /AGPL-3\.0-only/);
@@ -361,7 +361,8 @@ test('The licence page separates site code, theme notices and bundled dependenci
     const file = 'themes/' + theme.id + '.LICENSE.txt';
     const notice = require('node:fs').existsSync(require('node:path').join(__dirname, '..', file))
       ? file : 'themes/GPL-3.0.txt';
-    assert.ok(page.includes('href="' + prefix + notice + '"'), theme.id);
+    assert.ok(!page.includes(prefix + notice), theme.id);
+    assert.ok(read('preview/' + theme.id + '/index.html').includes('href="' + notice + '"'), theme.id);
     assert.equal(read(notice), readFileSync(require.resolve('../' + notice), 'utf8'));
   }
   for (const path of ['', 'builder/', 'directory/', 'help/', 'privacy/', 'changelog/', 'licence/',
