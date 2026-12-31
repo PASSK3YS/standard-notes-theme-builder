@@ -49,6 +49,7 @@ function fitPreview() {
   const width = appWindow.clientWidth
   if (!width) return
   const scale = !phone && matchMedia('(min-width: 981px)').matches ? Math.min(1, width / 960) : 1
+  client.style.width = scale < 1 ? '960px' : '100%'
   client.style.setProperty('--app-scale', String(scale))
 }
 new ResizeObserver(fitPreview).observe(appWindow)

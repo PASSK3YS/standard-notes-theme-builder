@@ -51,7 +51,8 @@ const fs=require('node:fs')
       assert.ok(await page.locator('.trial').evaluate(el=>el.scrollWidth<=el.clientWidth+1), 'Banner overflow at '+width)
       await checkFit()
       if(width>980){
-        assert.ok(await f.locator('html').evaluate(()=>innerWidth>=959))
+        const viewport=await f.locator('html').evaluate(()=>innerWidth)
+        assert.ok(viewport>=959, 'Desktop viewport '+viewport+'px at '+width+'px')
         assert.ok(await row.isVisible())
       }
     }
@@ -100,6 +101,10 @@ const fs=require('node:fs')
     await page.screenshot({path:'evidence/account.png'})
     await page.locator('#expand-preview').tap()
     await page.waitForFunction(()=>document.querySelector('#snKC').offsetHeight<320)
+    await page.setViewportSize({width:390,height:650})
+    await page.locator('[data-panel=custom]').tap()
+    await page.locator('.stage.editing-css').waitFor()
+    await checkFit()
     assert.deepEqual(requests,[])
     assert.deepEqual(errors,[])
   } catch(e) {

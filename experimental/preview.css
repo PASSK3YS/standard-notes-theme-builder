@@ -87,11 +87,11 @@
 }
 #studio .app-window { position: relative; overflow: hidden; height: clamp(430px, 100dvh - 170px, 840px) }
 #studio .stage:fullscreen .app-window { flex: 1; min-height: 0 }
-#studio .stage .app-window #snKC {
+#studio .workspace .stage .app-window iframe#snKC {
   position: absolute;
   inset: 0;
   /* Fill the panel even before the sizing script runs. */
-  width: calc(100% / var(--app-scale, 1));
+  width: 100%;
   height: calc(100% / var(--app-scale, 1));
   transform: scale(var(--app-scale, 1));
   transform-origin: top left;
