@@ -61,3 +61,11 @@ for module, component in [
   if (window.parent !== window) {
     return <p>Accounts and sync are disabled in this sample preview.</p>
   }""",1))
+
+navigation = view.parent.parent/'Tags/Navigation.tsx'
+code = navigation.read_text()
+account = code.index('application.accountMenuController.toggleShow()')
+start = code.rindex('<RoundIconButton',0,account)
+end = code.index('/>',account)+2
+assert 'Go to account menu' in code[start:end]
+navigation.write_text(code[:start]+code[end:])

@@ -2,6 +2,9 @@ name: Test hosted preview
 on:
   push:
     branches: [experiment/hosted-builder]
+concurrency:
+  group: hosted-preview-branch
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

@@ -42,6 +42,7 @@ const fs=require('node:fs')
     assert.equal(await f.locator('.content-list-item').filter({hasText:'Weekend in Cork'}).count(),1)
     await page.screenshot({path:'evidence/narrow.png'})
     const checkAccounts = async () => {
+      assert.equal(await f.getByLabel("Go to account menu").count(),0)
       assert.equal(await f.locator('input[type=email],input[type=password]').count(),0)
       assert.equal(await f.getByText(/^(Sign in|Sign up|Sign up to sync|Create account|Open account menu|Register)$/i).count(),0)
     }
