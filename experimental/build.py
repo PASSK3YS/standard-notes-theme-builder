@@ -33,15 +33,14 @@ html = sub(html,'<div class="workbar"><h1>Theme Builder</h1>', '''<aside class="
   <div class="trial-title"><strong>Experimental preview</strong>
     <span id="preview-state" role="status">Loading…</span>
   </div>
-  <p>Sample notes reset on reload. Your theme drafts are saved separately in this browser.</p>
+  <p>Sample notes reset on reload. Theme drafts stay in this browser.</p>
   <a class="standard" href="builder/">Standard builder <span aria-hidden="true">↗</span></a>
   <details>
-    <summary>Source &amp; licences <span>AGPL-3.0</span></summary>
-    <p>We modified the Standard Notes web app on 31 December 2026 to preview CSS live using sample notes and temporary storage. Accounts and sync are disabled.</p>
+    <summary>Source code &amp; licences <span>Standard Notes modified by SN Themes on 31 December 2026 · AGPL-3.0</span></summary>
     <div class="sources">
-      <a download href="builder-experimental/changes.tar.gz">Modified files &amp; build scripts ↓</a>
-      <a href="https://github.com/standardnotes/app/archive/9cd8ddcf6aca08cca504310ad3b3aa144dc93079.tar.gz">Upstream source ↓</a>
-      <a href="https://github.com/PASSK3YS/standard-notes-theme-builder/tree/REVISION/experimental">Integration &amp; build guide ↗</a>
+      <a download href="builder-experimental/changes.tar.gz">Changes &amp; build scripts</a>
+      <a href="https://github.com/standardnotes/app/archive/9cd8ddcf6aca08cca504310ad3b3aa144dc93079.tar.gz">Original source</a>
+      <a href="https://github.com/PASSK3YS/standard-notes-theme-builder/tree/REVISION/experimental">Build guide</a>
       <a href="builder-experimental/LICENSE.txt">AGPL-3.0 licence</a>
       <a href="builder-experimental/indexeddb-licence.txt">fake-indexeddb licence</a>
     </div>
@@ -57,4 +56,8 @@ for name in ['builder','saved-themes']:
         s=s.replace('sn-builder-v3:', 'sn-experiment-v1:').replace('sn-builder-v2:', 'sn-experiment-old:')
     (out/(name+'.js')).write_text(s)
     html = sub(html,'src="assets/'+name+'.js','src="builder-experimental/'+name+'.js')
+# Keep sizing logic and styles in sync across Pages deployments.
+for asset in ('preview.css', 'host.js'):
+    url = 'builder-experimental/' + asset
+    html = sub(html, url, url + '?v=' + os.environ['GITHUB_SHA'])
 (out/'index.html').write_text(html)

@@ -43,7 +43,7 @@
 #preview-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor }
 #preview-state[data-state=ready] { color: light-dark(#12724b, #71e4af) }
 #preview-state[data-state=error] { color: light-dark(#ac3427, #ffa699) }
-.trial a {
+.trial .standard {
   color: var(--link);
   font-weight: 600;
   text-decoration: none;
@@ -52,13 +52,13 @@
   border-radius: 9px;
   padding: 8px 12px;
 }
-.trial a:hover { border-color: var(--link); background: var(--tint) }
+.trial .standard:hover { border-color: var(--link); background: var(--tint) }
 .trial .standard { grid-area: 1 / 3 / 3; color: var(--ink) }
 .trial .standard span { margin-left: 5px; color: var(--link) }
 .trial details { grid-column: 2 / -1 }
 .trial summary { width: fit-content; cursor: pointer; color: var(--link); font-weight: 600; padding: 7px 0 }
 .trial summary::-webkit-details-marker { display: none }
-.trial summary span { font-size: 12px; color: var(--sub); font-weight: 500 }
+.trial summary span { font-size: 14px; color: var(--sub); font-weight: 500 }
 .trial summary::before {
   content: "";
   width: 6px;
@@ -68,14 +68,15 @@
   transform: rotate(-45deg);
 }
 .trial details[open] summary::before { transform: rotate(45deg) }
-.trial details p { padding: 12px 0; border-top: 1px solid var(--line) }
-.trial .sources { padding-bottom: 10px }
+.trial .sources { gap: 4px 20px; padding-bottom: 6px }
+.trial .sources a { color: var(--link); padding-block: 5px; text-underline-offset: 3px }
+.trial .sources a:hover { text-decoration-thickness: 2px }
 @media (max-width: 760px) {
   .trial { grid-template-columns: 1fr; padding: 12px; gap: 7px }
   .trial .flask { display: none }
   .trial .standard, .trial details { grid-area: auto }
   .trial .standard { justify-self: start }
-  .trial .sources a { flex: 1 1 145px }
+  .trial summary span { flex-basis: 100% }
 }
 
 /* Give the app the remaining desktop width and fit its viewport to the card. */
@@ -86,9 +87,13 @@
 }
 #studio .app-window { position: relative; overflow: hidden; height: clamp(430px, 100dvh - 170px, 840px) }
 #studio .stage:fullscreen .app-window { flex: 1; min-height: 0 }
-#studio .stage .app-window #snKC {
+#studio .workspace .stage .app-window iframe#snKC {
   position: absolute;
   inset: 0;
+  /* Fill the panel even before the sizing script runs. */
+  width: 100%;
+  height: calc(100% / var(--app-scale, 1));
+  transform: scale(var(--app-scale, 1));
   transform-origin: top left;
   visibility: visible !important;
   pointer-events: auto !important;
