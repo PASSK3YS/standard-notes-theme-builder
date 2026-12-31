@@ -1,4 +1,9 @@
 import catalogue from "../compiled/locales/config/locales.json"
+// Never expose real media devices or attach native devicechange listeners
+// in the sample app. Native listeners trigger device discovery in WebKit.
+Object.defineProperty(navigator, 'mediaDevices', {
+  value: Object.assign(new EventTarget(), { enumerateDevices: async () => [] })
+})
 const originalFetch = window.fetch.bind(window)
 window.fetch = (input, init) => {
   const path = new URL(input.url || input, document.baseURI).pathname
