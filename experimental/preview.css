@@ -1,0 +1,103 @@
+.trial {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 4px 14px;
+  align-items: center;
+  margin: 16px 0;
+  padding: 14px 18px 6px;
+  border: 1px solid color-mix(in srgb, var(--link) 14%, var(--line));
+  border-radius: 16px;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--tint) 54%, var(--paper)), var(--paper));
+  font-size: 14px;
+}
+.trial .flask {
+  grid-row: 1 / 3;
+  width: 42px;
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--tint);
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.trial-title, .trial .sources, .trial summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.trial strong { font-size: 17px; letter-spacing: -.35px }
+.trial p { margin: 0; color: var(--sub) }
+#preview-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 12px;
+  padding: 2px 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+  background: color-mix(in srgb, currentColor 9%, var(--paper));
+}
+#preview-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor }
+#preview-state[data-state=ready] { color: light-dark(#12724b, #71e4af) }
+#preview-state[data-state=error] { color: light-dark(#ac3427, #ffa699) }
+.trial a {
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 12px;
+}
+.trial a:hover { border-color: var(--link); background: var(--tint) }
+.trial .standard { grid-area: 1 / 3 / 3; color: var(--ink) }
+.trial .standard span { margin-left: 5px; color: var(--link) }
+.trial details { grid-column: 2 / -1 }
+.trial summary { width: fit-content; cursor: pointer; color: var(--link); font-weight: 600; padding: 7px 0 }
+.trial summary::-webkit-details-marker { display: none }
+.trial summary span { font-size: 12px; color: var(--sub); font-weight: 500 }
+.trial summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.trial details[open] summary::before { transform: rotate(45deg) }
+.trial details p { padding: 12px 0; border-top: 1px solid var(--line) }
+.trial .sources { padding-bottom: 10px }
+@media (max-width: 760px) {
+  .trial { grid-template-columns: 1fr; padding: 12px; gap: 7px }
+  .trial .flask { display: none }
+  .trial .standard, .trial details { grid-area: auto }
+  .trial .standard { justify-self: start }
+  .trial .sources a { flex: 1 1 145px }
+}
+
+/* Give the app the remaining desktop width and fit its viewport to the card. */
+@media (min-width: 981px) {
+  main { max-width: 1840px; padding-inline: clamp(16px, 1.6vw, 30px) }
+  #studio .workspace { grid-template-columns: clamp(336px, 24vw, 368px) minmax(0, 1fr); gap: 16px }
+  #studio .stage { padding-inline: 12px }
+}
+#studio .app-window { position: relative; overflow: hidden; height: clamp(430px, 100dvh - 170px, 840px) }
+#studio .stage:fullscreen .app-window { flex: 1; min-height: 0 }
+#studio .stage .app-window #snKC {
+  position: absolute;
+  inset: 0;
+  transform-origin: top left;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+@media (max-width: 980px) {
+  #studio .stage:not(.expanded) #mini { display: none }
+  #studio .app-window { height: clamp(215px, 30svh, 300px) }
+  #studio .stage.expanded .app-window { height: 68svh }
+}
+@media (max-height: 640px) {
+  #studio .stage:not(:fullscreen) { position: static }
+}
