@@ -7,6 +7,19 @@ const fs=require('node:fs')
   page.setDefaultTimeout(18000)
   const requests=[]
   page.on('request',r=>{if(/^https?:/.test(r.url()) && !r.url().startsWith('http://127.0.0.1:8080/'))requests.push(r.url())})
+  // Compare with an empty sandbox to distinguish WebKit policy diagnostics
+  // emitted at frame creation from errors introduced by the app.
+  const baseline=new Set()
+  if(engine==='webkit'){
+    const control=await browser.newPage()
+    control.on('pageerror',e=>baseline.add(e.message))
+    await control.goto('http://127.0.0.1:8080/builder-experimental/LICENSE.txt')
+    await control.setContent('<iframe sandbox="allow-scripts"></iframe>')
+    await control.evaluate(()=>document.querySelector('iframe').srcdoc='<p>Empty sandbox</p>')
+    await control.waitForTimeout(750)
+    await control.close()
+    console.log('Empty sandbox:',[...baseline])
+  }
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')console.log('Console:',m.text().slice(0,230))})
@@ -83,7 +96,10 @@ const fs=require('node:fs')
     await page.locator('#expand-preview').tap()
     await page.waitForFunction(()=>document.querySelector('#snKC').offsetHeight<320)
     assert.deepEqual(requests,[])
-    assert.deepEqual(errors,[])
+    const policy=["Permission policy 'Camera' check failed for document with origin ''.",
+      "Permission policy 'Microphone' check failed for document with origin ''.",
+      'Not allowed to call enumerateDevices.']
+    assert.deepEqual(errors.filter(message=>!baseline.has(message)||!policy.includes(message)),[])
   } catch(e) {
     for(const frame of page.frames())console.log(frame.url(),(await frame.locator('body').innerText({timeout:1300}).catch(()=>'' )).slice(0,420))
     await page.screenshot({path:'evidence/error.png'})
