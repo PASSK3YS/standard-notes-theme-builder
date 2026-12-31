@@ -41,6 +41,16 @@ const fs=require('node:fs')
     await page.locator('#snKC').waitFor()
     assert.equal(await f.locator('.content-list-item').filter({hasText:'Weekend in Cork'}).count(),1)
     await page.screenshot({path:'evidence/narrow.png'})
+    const checkAccounts = async () => {
+      assert.equal(await f.locator('input[type=email],input[type=password]').count(),0)
+      assert.equal(await f.getByText(/^(Sign in|Sign up|Sign up to sync|Create account|Open account menu|Register)$/i).count(),0)
+    }
+    await checkAccounts()
+    await f.getByLabel('Go to preferences').first().click()
+    const blocked = f.getByText('Accounts and sync are disabled in this sample preview.').first()
+    await blocked.waitFor()
+    await checkAccounts()
+    await page.screenshot({path:'evidence/account.png'})
     assert.deepEqual(requests,[])
   } catch(e) {
     for(const frame of page.frames())console.log(frame.url(),(await frame.locator('body').innerText({timeout:1300}).catch(()=>'' )).slice(0,420))
