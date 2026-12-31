@@ -1,4 +1,9 @@
 import catalogue from "../compiled/locales/config/locales.json"
+// The sample workspace has no recording features. Avoid device discovery
+// in the sandbox, where WebKit rejects the app's startup query.
+if (navigator.mediaDevices) {
+  Object.defineProperty(navigator.mediaDevices, 'enumerateDevices', {value: async () => []})
+}
 const originalFetch = window.fetch.bind(window)
 window.fetch = (input, init) => {
   const path = new URL(input.url || input, document.baseURI).pathname
