@@ -46,7 +46,7 @@ const fs=require('node:fs')
       assert.equal(await f.getByText(/^(Sign in|Sign up|Sign up to sync|Create account|Open account menu|Register)$/i).count(),0)
     }
     await checkAccounts()
-    await f.getByLabel('Go to preferences').first().click()
+    await f.getByLabel('Go to preferences').first().press('Enter')
     const blocked = f.getByText('Accounts and sync are disabled in this sample preview.').first()
     await blocked.waitFor()
     await checkAccounts()

@@ -9,7 +9,7 @@ for file in ['app.css','app.js','LICENSE.txt']:
 # Supply the exact modified files alongside the pinned upstream archive.
 with tarfile.open("compiled/source.tar.gz") as src, tarfile.open(out/"changes.tar.gz","w:gz") as bundle:
     files = src.getmembers()
-    assert len(files) == 8 and all(m.name.startswith('packages/web/') for m in files)
+    assert len(files) == 9 and all(m.name.startswith('packages/web/') for m in files)
     for file in files:
         stream = src.extractfile(file)
         file.name = 'upstream/'+file.name

@@ -51,6 +51,7 @@ for module, component in [
     ('AccountMenu/AccountMenu','AccountMenu'),
     ('AccountMenu/SignIn','SignInPane'),
     ('AccountMenu/CreateAccount','CreateAccount'),
+    ('Footer/UpgradeNow','UpgradeNow'),
 ]:
     path = view.parent.parent/(module+'.tsx')
     code = path.read_text()
