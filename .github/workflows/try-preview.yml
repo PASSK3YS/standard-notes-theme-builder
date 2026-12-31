@@ -1,0 +1,33 @@
+name: Test hosted preview
+on:
+  push:
+    branches: [experiment/hosted-builder]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 53014605216
+          name: client
+          path: compiled
+      - run: |
+          mkdir _site
+          cp -r assets builder _site/
+          bash experimental/check.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hosted-check
+          path: evidence
+          retention-days: 2

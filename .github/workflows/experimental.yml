@@ -2,6 +2,7 @@ name: Compile experimental Standard Notes client
 on:
   workflow_call:
   push:
+    paths: [experimental/patch.py]
     branches: [experiment/hosted-builder]
 permissions:
   contents: read
