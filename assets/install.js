@@ -29,7 +29,7 @@ function installButton(item, isLayer = false) {
     dialog.setAttribute("aria-labelledby", "install-title");
     dialog.innerHTML = `
       <h2 id="install-title"></h2>
-      <p>Copy the install link and open Standard Notes on desktop or mobile app.</p>
+      <p>Copy the install link and open the Standard Notes desktop or mobile app. Custom themes can’t be installed in the web app.</p>
       <input readonly aria-label="Install link">
       <ol>
         <li>Go to <strong>Preferences → Plugins → Install Custom Plugin</strong>.</li>

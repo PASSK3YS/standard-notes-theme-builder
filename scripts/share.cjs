@@ -4,7 +4,7 @@ const { resolve } = require('node:path');
 const root = resolve(__dirname, '..');
 const output = resolve(root, '_site');
 rmSync(output, {recursive:true, force:true});
-for (const path of ['CNAME','LICENSE','index.html','spotlight.html','builder','privacy','changelog',
+for (const path of ['CNAME','LICENSE','index.html','spotlight.html','builder','privacy','changelog','help',
                     'spotlight','directory','themes','preview/index.html','assets']) {
   cpSync(resolve(root, path), resolve(output, path), {
     recursive:true,
