@@ -4,7 +4,7 @@ const { resolve } = require('node:path');
 const root = resolve(__dirname, '..');
 const output = resolve(root, '_site');
 rmSync(output, {recursive:true, force:true});
-for (const path of ['CNAME','LICENSE','index.html','spotlight.html','builder','privacy','changelog','help',
+for (const path of ['CNAME','LICENSE','licence','index.html','spotlight.html','builder','privacy','changelog','help',
                     'spotlight','directory','themes','preview/index.html','assets']) {
   cpSync(resolve(root, path), resolve(output, path), {
     recursive:true,
@@ -263,11 +263,33 @@ function info(item) {
     '</div><div role="status" id="copied"></div></section></div></details>';
 }
 
+// Publish the exact source revision and derive credits from the reviewed catalogue.
+// A listing-only entry has no hosted CSS or licence file.
+function licencePage() {
+  const repository = 'https://github.com/PASSK3YS/standard-notes-theme-builder';
+  const revision = process.env.GITHUB_ACTIONS === 'true'
+    ? require('node:child_process').execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim()
+    : 'main';
+  const rows = [...themes].sort((a,b) => a.name.localeCompare(b.name, 'en')).map(item => {
+    const notice = 'themes/' + item.id + '.LICENSE.txt';
+    const file = require('node:fs').existsSync(notice) ? notice : 'themes/GPL-3.0.txt';
+    if (file !== notice && item.licence !== 'GPL-3.0') throw Error('Missing licence for ' + item.id);
+    return '<li><a href="' + repository + '/blob/main/' + file + '">' + escape(item.name) +
+      ' ↗</a><span>' + escape(item.creator) + ' · ' + escape(item.licence) + '</span></li>';
+  });
+  const page = read('licence/index.html')
+    .replace(/<!-- theme licences -->[\s\S]*?<!-- end theme licences -->/, () => '<ul>' + rows.join('\n') + '</ul>')
+    .replaceAll(repository + '/tree/main', repository + '/tree/' + revision)
+    .replaceAll(repository + '/blob/main/', repository + '/blob/' + revision + '/');
+  writeFileSync('licence/index.html', page);
+}
+
 async function generate() {
   const urls = [];
   for (const item of themes) {
     if (!validEntry(item)) throw Error('Invalid theme entry');
   }
+  licencePage();
   const logo = await loadImage(Buffer.from(read('assets/favicon.svg').replace('<svg ', '<svg width="112" height="112" ')));
   mkdirSync('assets/share',{recursive:true});
   const template = read('preview/index.html');

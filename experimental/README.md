@@ -1,6 +1,6 @@
 # Experimental Standard Notes integration
 
-These integration files and the modified web client are offered under AGPL-3.0. Existing SN Themes code retains its MIT notice. Standard Notes is an independent upstream project. This is not an official release.
+Original SN Themes integration code is licensed under [AGPL-3.0-only](../LICENSE). The modified Standard Notes client retains its [upstream AGPL v3 terms](https://github.com/standardnotes/app/blob/9cd8ddcf6aca08cca504310ad3b3aa144dc93079/LICENSE). Standard Notes is an independent upstream project. This is not an official release.
 
 The experimental page links the complete upstream archive, all modified client source files, integration code, build scripts and licence. Its sample notes and tags live in volatile storage. The regular builder and experimental builder have separate draft and save keys. The experimental frame is intentionally sandboxed without same-origin access. It accepts only CSS on a dedicated message port. The hidden local sample supports palette measurements.
 

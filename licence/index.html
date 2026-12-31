@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../">
+  <title>Licences and source code · SN Themes</title>
+  <meta name="description" content="Read the SN Themes software licence, find the source code and check the terms for individual themes, libraries and fonts.">
+  <link rel="canonical" href="https://snthemes.colfer.net/licence/">
+  <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
+  <script src="assets/theme.js?v=2"></script>
+  <link rel="stylesheet" href="assets/site.css?v=3">
+  <style>
+    body { background:var(--page) }
+    main { width:min(100% - 40px, 820px); margin:auto; padding:clamp(32px,5vw,68px) 0; font-size:17px; overflow-wrap:anywhere }
+    h1,h2,h3 { line-height:1.16; letter-spacing:-.03em; margin:0 }
+    h1 { font-size:clamp(36px,5vw,52px); letter-spacing:-.045em }
+    h2 { font-size:clamp(24px,3vw,29px) }
+    h3 { font-size:20px; margin-top:26px }
+    p { max-width:70ch; margin:12px 0; color:var(--sub) }
+    main a { text-underline-offset:3px }
+    section { border-top:1px solid var(--line); margin-top:32px; padding-top:30px }
+    .actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px 22px; margin:22px 0 16px }
+    .actions a { font-weight:650 }
+    .actions a:first-child { padding:10px 17px; border-radius:9px; background:#086dd6; color:white; text-decoration:none }
+    .actions a:first-child:hover { background:#075ab0 }
+    .notice { font-size:15px }
+    details { border:1px solid var(--line); background:var(--paper); border-radius:10px; margin:18px 0 0 }
+    summary { cursor:pointer; padding:14px 18px; font-weight:650 }
+    summary::marker { color:var(--link) }
+    ul { padding:0; list-style:none; margin:14px 0 0 }
+    details ul { padding:0 18px; margin:0 }
+    li { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 16px; padding:12px 0; border-top:1px solid var(--line) }
+    li span { color:var(--sub); font-size:15px }
+    @media(max-width:480px){ main { font-size:16px } li { flex-direction:column } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="./"><img src="assets/favicon.svg?v=2" width="30" height="30" alt="">SN Themes</a>
+      <div class="site-links"><a href="./">Home</a><a href="directory/">Directory</a><a href="builder/">Builder</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a></div>
+      <a class="mobile-link" href="builder/">Builder</a>
+      <a class="github-star" href="https://github.com/PASSK3YS/standard-notes-theme-builder" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub (opens in a new tab)" title="Star on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.98 6.04 6.67.97-4.83 4.7 1.14 6.65L12 17.72l-5.96 3.14 1.14-6.65-4.83-4.7 6.67-.97Z"/></svg><span>Star on GitHub</span></a>
+      <button type="button" class="menu-toggle" popovertarget="site-menu" aria-label="Site menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div id="site-menu" popover><a href="./">Home</a><a href="directory/">Directory</a><a href="builder/">Builder</a><a href="https://docs.colfer.net/docs/create-a-standard-notes-theme/">Theme guide ↗</a><a class="github-star" href="https://github.com/PASSK3YS/standard-notes-theme-builder" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub (opens in a new tab)" title="Star on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.98 6.04 6.67.97-4.83 4.7 1.14 6.65L12 17.72l-5.96 3.14 1.14-6.65-4.83-4.7 6.67-.97Z"/></svg><span>Star on GitHub</span></a></div>
+        <button type="button" class="mode" aria-label="Switch theme">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          >
+            <g class="sun">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"
+              ></path>
+            </g>
+            <path class="moon" d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"></path>
+          </svg>
+        </button>
+    </nav>
+  </header>
+  <main>
+    <h1>Licences and source code</h1>
+    <p>The SN Themes website, Theme Builder and build tools use the GNU Affero General Public License, version 3 only <strong>(AGPL-3.0-only)</strong>. Themes, fonts and third-party libraries keep their own licences.</p>
+    <div class="actions">
+      <a href="https://github.com/PASSK3YS/standard-notes-theme-builder/blob/main/LICENSE">Read the AGPL v3 licence ↗</a>
+      <a href="https://github.com/PASSK3YS/standard-notes-theme-builder/tree/main">View this version’s source ↗</a>
+    </div>
+    <p class="notice">© 2026 Kieran Colfer. You can use, modify and redistribute SN Themes under the AGPL. The software comes without warranty to the extent permitted by law.</p>
+    <p>If you run a modified version over a network, prominently offer everyone who interacts with it the corresponding source code for that version, free of charge. Include your changes and the scripts needed to build it.</p>
+    <section>
+      <h2>Theme licences</h2>
+      <p>Each theme and its layers keep the licence chosen by their author. Check the licence before adapting or sharing a theme. The <a href="directory/">Theme Directory</a> credits the creators and links to their work.</p>
+      <details>
+        <summary>Find a theme’s licence</summary>
+        <!-- theme licences -->
+        <p><a href="https://github.com/PASSK3YS/standard-notes-theme-builder/tree/main/themes">Browse theme files and notices on GitHub ↗</a></p>
+        <!-- end theme licences -->
+      </details>
+      <h3>Themes you export</h3>
+      <p>Using the builder alone doesn’t put your original theme under the AGPL. If you import a theme or reuse someone else’s CSS, its licence still applies to that material.</p>
+    </section>
+    <section>
+      <h2>Libraries and fonts</h2>
+      <ul>
+        <li><a href="https://github.com/PASSK3YS/standard-notes-theme-builder/blob/main/assets/fflate-LICENSE.txt">fflate ↗</a><span>ZIP files · MIT</span></li>
+        <li><a href="https://github.com/PASSK3YS/standard-notes-theme-builder/blob/main/assets/sass-LICENSE.txt">Sass.js ↗</a><span>SCSS compilation · MIT</span></li>
+        <li><a href="https://github.com/PASSK3YS/standard-notes-theme-builder/blob/main/assets/libsass-LICENSE.txt">LibSass ↗</a><span>Sass compiler · MIT</span></li>
+        <li><a href="https://github.com/PASSK3YS/standard-notes-theme-builder/blob/main/assets/fonts/OFL.txt">Atkinson Hyperlegible Next ↗</a><span>Typeface · SIL Open Font License 1.1</span></li>
+      </ul>
+    </section>
+    <section>
+      <h2>Experimental builder</h2>
+      <p>The experimental preview uses a modified Standard Notes web client and keeps sample data in memory. Its <a href="builder-experimental/">source panel</a> links to the original code, our changes and the build scripts.</p>
+      <ul>
+        <li><a href="https://github.com/standardnotes/app/blob/9cd8ddcf6aca08cca504310ad3b3aa144dc93079/LICENSE">Standard Notes web client ↗</a><span>GNU AGPL v3</span></li>
+        <li><a href="https://github.com/dumbmatter/fakeIndexedDB/blob/v6.2.4/LICENSE">fake-indexeddb ↗</a><span>In-memory storage · Apache 2.0</span></li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <span>© Kieran Colfer<br>This community project is not affiliated with or endorsed by Standard Notes Ltd or Proton AG.</span>
+    <div><a href="https://github.com/PASSK3YS/standard-notes-theme-builder/blob/main/CONTRIBUTING.md">Contribute</a><a href="help/">Help</a><a href="changelog/">Changelog</a><a href="licence/" aria-current="page">Licence</a><a href="privacy/">Privacy policy</a><a href="https://github.com/PASSK3YS/standard-notes-theme-builder">Source code ↗</a></div>
+  </footer>
+</body>
+</html>

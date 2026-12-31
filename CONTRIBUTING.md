@@ -37,6 +37,8 @@ If a particular CSS rule triggers the problem, paste the smallest example that s
 
 ## Contribute to the website
 
+Contributions to the original SN Themes code are under [AGPL-3.0-only](LICENSE). Keep third-party notices intact and identify any code you bring in under a separate licence. Directory submissions keep the licence chosen by their authors.
+
 Fork the repository and make your changes on a new branch. To try the site locally, run this from the repository folder and open [127.0.0.1:8080](http://127.0.0.1:8080/).
 
 ```sh

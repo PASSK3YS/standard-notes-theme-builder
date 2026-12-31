@@ -86,7 +86,7 @@ jobs:
           screen(css);
           stage({id:'spotlight-test',name:'Spotlight Test',creator:'Test',github:'PASSK3YS',appearance:'dark',
             description:'Temporary sample',source:'https://github.com/PASSK3YS/standard-notes-theme-builder',
-            licence:'MIT'},css,require('fs').readFileSync('LICENSE'),0,require('./themes/catalogue.json'));
+            licence:'AGPL-3.0'},css,require('fs').readFileSync('LICENSE'),0,require('./themes/catalogue.json'));
           NODE
           git diff-tree --no-commit-id --name-only -r HEAD > "$RUNNER_TEMP/changed"
           diff -u <(printf '%s\n' themes/catalogue.json themes/spotlight-test.LICENSE.txt themes/spotlight-test.css) "$RUNNER_TEMP/changed"

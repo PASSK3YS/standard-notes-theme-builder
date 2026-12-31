@@ -48,6 +48,14 @@ Rebuild after editing. GitHub Actions creates the preview HTML and images during
 
 This is an independent community project. It isn’t affiliated with Standard Notes or Proton AG.
 
-The builder is [MIT licensed](LICENSE). The themes keep their original licences. See [the catalogue](themes/catalogue.json) for individual credits and source links. The seven original themes use the [GNU GPL v3](themes/GPL-3.0.txt).
+Copyright © 2026 Kieran Colfer. The original SN Themes website, builder and project tooling are licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`). You may redistribute and modify this software under those terms. It comes without warranty to the extent permitted by law.
 
-The site uses [Atkinson Hyperlegible Next](assets/fonts/OFL.txt) and [fflate](assets/fflate-LICENSE.txt).
+If you run a modified version that people interact with over a network, prominently offer those users the corresponding source for your version at no charge. Include the changes and build scripts. Update the source links when hosting a fork.
+
+The change applies to new releases. [Earlier MIT releases](https://github.com/PASSK3YS/standard-notes-theme-builder/blob/c71809f00a03992e0a4446252088e7e1f239d475/LICENSE) retain their existing permissions.
+
+- Themes and layers retain their own licences. See the [catalogue](themes/catalogue.json), [shared GPL v3 text](themes/GPL-3.0.txt) and [theme notices](themes/).
+- The bundled [Atkinson Hyperlegible Next](assets/fonts/OFL.txt), [fflate](assets/fflate-LICENSE.txt), [Sass.js](assets/sass-LICENSE.txt) and [LibSass](assets/libsass-LICENSE.txt) retain their original licences. See also the [experimental client and its dependencies](experimental/README.md).
+- Using the builder does not by itself apply the AGPL to your original theme. Keep the terms of any code or themes you reuse.
+
+[Website licences and source code](https://snthemes.colfer.net/licence/)

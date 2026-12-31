@@ -343,3 +343,33 @@ test("paired entries offer one alternate stylesheet and two reviewed palettes", 
   assert.deepEqual(colours.light, palette(read("themes/flexoki.css"),item.id).swatches);
   assert.deepEqual(colours.dark, palette(read("themes/layers/flexoki/"+other.id+".css"),item.id).swatches);
 });
+
+test('The licence page separates site code, theme notices and bundled dependencies', () => {
+  const page = read('licence/index.html');
+  const base = 'https://github.com/PASSK3YS/standard-notes-theme-builder/';
+  assert.match(page, /AGPL-3\.0-only/);
+  assert.match(read('LICENSE'), /GNU AFFERO GENERAL PUBLIC LICENSE\s+Version 3, 19 November 2007/);
+  assert.equal(read('LICENSE'), readFileSync(require.resolve('../LICENSE'), 'utf8'));
+  const ref = page.match(/\/tree\/(main|[0-9a-f]{40})"/)[1];
+  const prefix = base + 'blob/' + ref + '/';
+  for (const file of ['LICENSE', 'assets/fflate-LICENSE.txt', 'assets/sass-LICENSE.txt',
+    'assets/libsass-LICENSE.txt', 'assets/fonts/OFL.txt']) {
+    assert.ok(page.includes('href="' + prefix + file + '"'));
+    assert.equal(read(file), readFileSync(require.resolve('../' + file), 'utf8'));
+  }
+  for (const theme of catalogue) {
+    const file = 'themes/' + theme.id + '.LICENSE.txt';
+    const notice = require('node:fs').existsSync(require('node:path').join(__dirname, '..', file))
+      ? file : 'themes/GPL-3.0.txt';
+    assert.ok(page.includes('href="' + prefix + notice + '"'), theme.id);
+    assert.equal(read(notice), readFileSync(require.resolve('../' + notice), 'utf8'));
+  }
+  for (const path of ['', 'builder/', 'directory/', 'help/', 'privacy/', 'changelog/', 'licence/',
+    'preview/', ...catalogue.map(t => 'preview/' + t.id + '/')]) {
+    const html = read(path + 'index.html');
+    const root = 'https://snthemes.colfer.net/';
+    const url = new URL(html.match(/<base href="([^"]+)"/)?.[1] || './', root + path);
+    const href = html.match(/<footer>[\s\S]*?<a href="([^"]+)"[^>]*>Licence<\/a>/)[1];
+    assert.equal(new URL(href, url).href, root + 'licence/');
+  }
+});
