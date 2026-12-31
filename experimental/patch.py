@@ -42,3 +42,21 @@ for component, names in [('ApplicationView',['LocalizationLabsSpotlightModal']),
         code, count = re.subn(r'<'+name+r'\b.*?/>',lambda m:'{Boolean(false) && '+m[0]+'}',code,flags=re.S)
         assert count == 1, name
     path.write_text(code)
+
+# The embedded client has no account. Do not mount credential forms, even
+# when opened through preferences, shortcuts or alternate menu paths.
+for module, component in [
+    ('Preferences/Panes/Account/Authentication','Authentication'),
+    ('Preferences/Panes/HomeServer/HomeServer','HomeServer'),
+    ('AccountMenu/AccountMenu','AccountMenu'),
+    ('AccountMenu/SignIn','SignInPane'),
+    ('AccountMenu/CreateAccount','CreateAccount'),
+]:
+    path = view.parent.parent/(module+'.tsx')
+    code = path.read_text()
+    marker = next(line for line in code.splitlines()
+                  if line.startswith('const '+component) and line.endswith('=> {'))
+    path.write_text(code.replace(marker,marker+"""
+  if (window.parent !== window) {
+    return <p>Accounts and sync are disabled in this sample preview.</p>
+  }""",1))

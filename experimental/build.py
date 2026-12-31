@@ -8,9 +8,12 @@ for file in ['app.css','app.js','LICENSE.txt']:
     copy('compiled/'+file,out/file)
 # Supply the exact modified files alongside the pinned upstream archive.
 with tarfile.open("compiled/source.tar.gz") as src, tarfile.open(out/"changes.tar.gz","w:gz") as bundle:
-    for part in ["ApplicationView","Footer","ContentListView"]:
-        path="upstream/packages/web/src/javascripts/Components/"+part+"/"+part+".tsx"
-        bundle.addfile(src.getmember(path),src.extractfile(path))
+    files = src.getmembers()
+    assert len(files) == 8 and all(m.name.startswith('packages/web/') for m in files)
+    for file in files:
+        stream = src.extractfile(file)
+        file.name = 'upstream/'+file.name
+        bundle.addfile(file,stream)
     for path in ["experimental",".github/workflows/experimental.yml",".github/workflows/pages.yml"]:
         bundle.add(path,filter=lambda m: None if "__pycache__" in m.name else m)
 copy('experimental/host.js' ,out/'host.js')

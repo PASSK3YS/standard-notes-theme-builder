@@ -4,9 +4,11 @@ on:
     branches: [experiment/hosted-builder]
 permissions:
   contents: read
-  actions: read
 jobs:
+  compile:
+    uses: ./.github/workflows/experimental.yml
   test:
+    needs: compile
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -17,8 +19,6 @@ jobs:
           node-version: 24
       - uses: actions/download-artifact@v4
         with:
-          github-token: ${{ github.token }}
-          run-id: 53014605216
           name: client
           path: compiled
       - run: |

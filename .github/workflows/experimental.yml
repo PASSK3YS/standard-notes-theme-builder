@@ -1,9 +1,6 @@
 name: Compile experimental Standard Notes client
 on:
   workflow_call:
-  push:
-    paths: [experimental/patch.py]
-    branches: [experiment/hosted-builder]
 permissions:
   contents: read
 jobs:
@@ -39,7 +36,7 @@ jobs:
         run: |
           mkdir compiled
           python3 experimental/patch.py
-          tar --exclude=.git -czf compiled/source.tar.gz upstream
+          git -C upstream diff --name-only -z | tar -C upstream --null -T - -czf compiled/source.tar.gz
           cp upstream/LICENSE compiled/LICENSE.txt
           cd upstream
           corepack enable
