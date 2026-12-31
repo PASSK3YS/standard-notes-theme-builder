@@ -1,9 +1,9 @@
 name: Test hosted preview
 on:
   push:
-    branches: [experiment/hosted-builder]
+    branches: ['experiment/**']
 concurrency:
-  group: hosted-preview-branch
+  group: hosted-preview-branch-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -12,6 +12,12 @@ jobs:
     uses: ./.github/workflows/experimental.yml
   test:
     needs: compile
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      ENGINE: ${{ matrix.engine }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -27,10 +33,11 @@ jobs:
       - run: |
           mkdir _site
           cp -r assets builder _site/
+          if [ "$ENGINE" = webkit ]; then npx --yes playwright-core@1.55.0 install --with-deps webkit; fi
           bash experimental/check.sh
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hosted-check
+          name: hosted-check-${{ matrix.engine }}
           path: evidence
           retention-days: 2

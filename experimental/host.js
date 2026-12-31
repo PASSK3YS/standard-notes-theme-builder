@@ -7,7 +7,7 @@ window.sendTheme = css => {
   lastCSS = css
   port?.postMessage(css)
 }
-const trouble = () => { health.textContent = 'Preview unavailable. Try reloading or use the standard builder.' }
+const trouble = () => { health.dataset.state = 'error'; health.textContent = 'Unavailable. Reload or try the standard builder.' }
 const timer = setTimeout(trouble, 60000)
 window.addEventListener('message', event => {
   if (port || event.source !== client.contentWindow || event.origin !== 'null' ||
@@ -17,6 +17,7 @@ window.addEventListener('message', event => {
     if (data === 'failed') trouble()
     if (data === 'ready') {
       clearTimeout(timer)
+      health.dataset.state = 'ready'
       health.textContent = 'Ready'
     }
   }
@@ -39,3 +40,19 @@ fetch(new URL('app.css',root)).then(r=>{
   <script nonce="${nonce}" src="app.js"></script>
   </head><body></body></html>`
 }).catch(trouble)
+
+// Keep Desktop in the app's multi-pane layout even on narrower laptops.
+// A phone or a stacked mobile workspace uses native sizing for touch.
+const appWindow = client.parentElement
+function fitPreview() {
+  const phone = client.classList.contains('phone')
+  const width = appWindow.clientWidth
+  if (!width) return
+  const scale = !phone && matchMedia('(min-width: 981px)').matches ? Math.min(1, width / 960) : 1
+  client.style.width = Math.round(width / scale) + 'px'
+  client.style.height = Math.floor(appWindow.clientHeight / scale) + 'px'
+  client.style.transform = 'scale(' + scale + ')'
+}
+new ResizeObserver(fitPreview).observe(appWindow)
+new MutationObserver(fitPreview).observe(client, {attributes:true, attributeFilter:['class']})
+fitPreview()

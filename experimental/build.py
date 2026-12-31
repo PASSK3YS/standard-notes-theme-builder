@@ -16,6 +16,7 @@ with tarfile.open("compiled/source.tar.gz") as src, tarfile.open(out/"changes.ta
         bundle.addfile(file,stream)
     for path in ["experimental",".github/workflows/experimental.yml",".github/workflows/pages.yml"]:
         bundle.add(path,filter=lambda m: None if "__pycache__" in m.name else m)
+copy('experimental/preview.css',out/'preview.css')
 copy('experimental/host.js' ,out/'host.js')
 copy('node_modules/fake-indexeddb/LICENSE',out/'indexeddb-licence.txt')
 def sub(text,old,new):
@@ -24,17 +25,28 @@ def sub(text,old,new):
 html = Path('builder/index.html').read_text()
 html = re.sub('<title>.*?</title>','<title>Experimental Theme Builder | SN Themes</title><meta name="robots" content="noindex,nofollow">',html)
 html = sub(html,'<iframe id="snKC" title="Interactive Standard Notes theme preview" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>','''<iframe hidden id="measure" sandbox="allow-same-origin" title="Palette measurement"></iframe>
-      <iframe id="snKC" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Experimental Standard Notes web preview"></iframe>''')
-html = sub(html,'<div class="workbar"><h1>Theme Builder</h1>', '''<aside class="trial">
-  <div><strong>Experimental</strong> · <span id="preview-state" role="status">Loading Standard Notes…</span>
-  <p>Use sample notes only. Notes reset on reload. Theme drafts are saved separately in this browser.</p></div>
-  <a href="builder/">Standard builder ↗</a>
-  <details><summary>Modified Standard Notes · Source &amp; AGPL</summary>
-  <p>Independent web preview modified 31 December 2026. Uses temporary storage, fictional notes and a live CSS connection.
-  <a href="builder-experimental/LICENSE.txt">AGPL-3.0</a> · <a href="builder-experimental/changes.tar.gz" download>Modified files and build scripts</a> · <a href="https://github.com/standardnotes/app/archive/9cd8ddcf6aca08cca504310ad3b3aa144dc93079.tar.gz">Upstream source</a> ·
-  <a href="https://github.com/PASSK3YS/standard-notes-theme-builder/tree/REVISION/experimental">Integration source and build instructions</a> ·
-  <a href="builder-experimental/indexeddb-licence.txt">fake-indexeddb licence</a></p></details></aside>
-  <style>.trial{padding:14px 18px;margin:0 0 14px;border:1px solid #8886;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;font-size:14px}.trial p{margin:5px 0;line-height:1.5}.trial summary{cursor:pointer}.trial details{flex-basis:100%}.trial a{text-decoration:underline;color:inherit}</style>
+      <div class="app-window"><iframe id="snKC" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Experimental Standard Notes web preview"></iframe></div>''')
+html = sub(html,'</head>','<link rel="stylesheet" href="builder-experimental/preview.css">\n</head>')
+html = sub(html,'snthemes.colfer.net%2Fbuilder%2F','snthemes.colfer.net%2Fbuilder-experimental%2F')
+html = sub(html,'<div class="workbar"><h1>Theme Builder</h1>', '''<aside class="trial" aria-label="Experimental preview">
+  <svg class="flask" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8m-6 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15q3-2 5 0t5 0"/></svg>
+  <div class="trial-title"><strong>Experimental preview</strong>
+    <span id="preview-state" role="status">Loading…</span>
+  </div>
+  <p>Sample notes reset on reload. Your theme drafts are saved separately in this browser.</p>
+  <a class="standard" href="builder/">Standard builder <span aria-hidden="true">↗</span></a>
+  <details>
+    <summary>Source &amp; licences <span>AGPL-3.0</span></summary>
+    <p>We modified the Standard Notes web app on 31 December 2026 to preview CSS live using sample notes and temporary storage. Accounts and sync are disabled.</p>
+    <div class="sources">
+      <a download href="builder-experimental/changes.tar.gz">Modified files &amp; build scripts ↓</a>
+      <a href="https://github.com/standardnotes/app/archive/9cd8ddcf6aca08cca504310ad3b3aa144dc93079.tar.gz">Upstream source ↓</a>
+      <a href="https://github.com/PASSK3YS/standard-notes-theme-builder/tree/REVISION/experimental">Integration &amp; build guide ↗</a>
+      <a href="builder-experimental/LICENSE.txt">AGPL-3.0 licence</a>
+      <a href="builder-experimental/indexeddb-licence.txt">fake-indexeddb licence</a>
+    </div>
+  </details>
+</aside>
   <div class="workbar"><h1>Theme Builder</h1>'''.replace('REVISION',os.environ['GITHUB_SHA']))
 html = sub(html,'<script>\nmountSample(document.getElementById("snKC"), initBuilder);\n</script>','<script src="builder-experimental/host.js"></script>')
 for name in ['builder','saved-themes']:
