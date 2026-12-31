@@ -90,6 +90,10 @@
 #studio .stage .app-window #snKC {
   position: absolute;
   inset: 0;
+  /* Fill the panel even before the sizing script runs. */
+  width: calc(100% / var(--app-scale, 1));
+  height: calc(100% / var(--app-scale, 1));
+  transform: scale(var(--app-scale, 1));
   transform-origin: top left;
   visibility: visible !important;
   pointer-events: auto !important;

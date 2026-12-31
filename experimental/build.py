@@ -56,4 +56,8 @@ for name in ['builder','saved-themes']:
         s=s.replace('sn-builder-v3:', 'sn-experiment-v1:').replace('sn-builder-v2:', 'sn-experiment-old:')
     (out/(name+'.js')).write_text(s)
     html = sub(html,'src="assets/'+name+'.js','src="builder-experimental/'+name+'.js')
+# Keep sizing logic and styles in sync across Pages deployments.
+for asset in ('preview.css', 'host.js'):
+    url = 'builder-experimental/' + asset
+    html = sub(html, url, url + '?v=' + os.environ['GITHUB_SHA'])
 (out/'index.html').write_text(html)
