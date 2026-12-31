@@ -1,0 +1,52 @@
+name: Compile experimental Standard Notes client
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  client:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+      - name: Restore pinned client
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: compiled
+          key: web-9cd8ddcf6aca08cca504310ad3b3aa144dc93079-${{ hashFiles('experimental/patch.py', '.github/workflows/experimental.yml') }}
+      - uses: actions/checkout@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          repository: standardnotes/app
+          ref: 9cd8ddcf6aca08cca504310ad3b3aa144dc93079
+          path: upstream
+          persist-credentials: false
+      - name: Compile pinned web client and bundle its source
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          NODE_OPTIONS: --max-old-space-size=4608
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+          CYPRESS_INSTALL_BINARY: '0'
+        run: |
+          mkdir compiled
+          python3 experimental/patch.py
+          git -C upstream diff --name-only -z | tar -C upstream --null -T - -czf compiled/source.tar.gz
+          cp upstream/LICENSE compiled/LICENSE.txt
+          cd upstream
+          corepack enable
+          node .yarn/releases/yarn-3.2.1.cjs install --immutable > /tmp/install.log 2>&1 || { tail -40 /tmp/install.log; exit 1; }
+          node .yarn/releases/yarn-3.2.1.cjs build:web
+          cp packages/web/dist/app.{js,css} ../compiled/
+          cp -r packages/web/dist/locales ../compiled/
+          du -sh ../compiled/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: client
+          path: compiled
+          retention-days: 1

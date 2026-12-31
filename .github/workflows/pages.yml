@@ -53,8 +53,12 @@ jobs:
           path: screenshots/
           retention-days: 7
 
+  experimental:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/experimental.yml
+
   build:
-    needs: browser
+    needs: [browser, experimental]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
@@ -72,6 +76,18 @@ jobs:
           test -x "$(command -v google-chrome)"
           CHROME_BIN=$(command -v google-chrome) node --test tests/layers.test.cjs
           git diff --exit-code
+      - uses: actions/download-artifact@v4
+        with:
+          name: client
+          path: compiled
+      - name: Assemble and verify the separate experimental page
+        run: bash experimental/check.sh
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: experimental-failure
+          path: evidence
+          retention-days: 2
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
