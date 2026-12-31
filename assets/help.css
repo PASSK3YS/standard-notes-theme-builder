@@ -3,21 +3,6 @@ main { width: min(100%, 1040px); margin: auto; padding: clamp(28px, 5vw, 60px) 2
 h1, h2 { line-height: 1.15; letter-spacing: -.035em; text-wrap: balance; }
 h1 { margin: 0 0 24px; font-size: clamp(32px, 4vw, 46px); }
 h2 { font-size: 25px; margin: 0 0 14px; }
-#search { position: relative; }
-#search svg { position: absolute; top: 17px; left: 18px; color: var(--sub); pointer-events: none; }
-input {
-  width: 100%;
-  padding: 0 16px 0 50px;
-  height: 56px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--paper);
-  color: inherit;
-  font: inherit;
-}
-input::placeholder { color: var(--sub); }
-[role=status] { margin: 12px 0; color: var(--sub); }
-[role=status]:empty { display: none; }
 .layout { display: grid; grid-template-columns: 25% 1fr; gap: 4%; margin-top: 36px; }
 main nav { align-self: start; position: sticky; top: 24px; }
 main nav strong { display: block; font-size: 18px; margin-bottom: 10px; }
@@ -26,10 +11,10 @@ main nav a:hover { text-decoration: underline; }
 section { scroll-margin-top: 24px; margin-bottom: 36px; }
 section:target h2 { color: var(--link); }
 details { border: 1px solid var(--line); padding: 0 20px; background: var(--paper); }
-details:not([hidden]) ~ details { border-top: 0; }
-details:nth-child(1 of details:not([hidden])) { border-radius: 14px 14px 0 0; }
-details:nth-last-child(1 of details:not([hidden])) { border-radius: 0 0 14px 14px; }
-details:nth-child(1 of details:not([hidden])):nth-last-child(1 of details:not([hidden])) { border-radius: 14px; }
+details + details { border-top: 0; }
+details:first-of-type { border-radius: 14px 14px 0 0; }
+details:last-of-type { border-radius: 0 0 14px 14px; }
+details:only-of-type { border-radius: 14px; }
 summary {
   display: flex;
   align-items: center;
@@ -54,7 +39,7 @@ summary::after {
 }
 details[open] summary::after { background-size: 100% 2px, 0 0; }
 summary:hover, details[open] summary { color: var(--link); }
-summary:focus-visible, input:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+summary:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 details p, ol { margin: 0 0 20px; max-width: 65ch; color: var(--sub); line-height: 1.65; }
 ol { padding-left: 1.3em; }
 li + li { margin-top: 8px; }
@@ -66,6 +51,4 @@ li + li { margin-top: 8px; }
   main nav a { color: var(--link); font-size: 15px; }
   details { padding-inline: 15px; }
   .help { margin: 0; }
-  input { padding-inline: 42px 6px; }
-  #search svg { left: 12px; }
 }
