@@ -1,3 +1,10 @@
+import catalogue from "../compiled/locales/config/locales.json"
+const originalFetch = window.fetch.bind(window)
+window.fetch = (input, init) => {
+  const path = new URL(input.url || input, document.baseURI).pathname
+  if (path === "/locales/config/locales.json") return Promise.resolve(Response.json(catalogue))
+  return originalFetch(input, init)
+}
 // AGPL-3.0. In-memory storage for the opaque-origin Standard Notes frame.
 import * as db from 'fake-indexeddb'
 for (const key of Object.keys(db)) {

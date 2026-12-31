@@ -1,12 +1,19 @@
 """Generate only /builder-experimental/. Leave the normal builder intact."""
 from pathlib import Path
 from shutil import copy
-import re, os
+import re, os, tarfile
 out = Path('_site/builder-experimental')
 out.mkdir(parents=True,exist_ok=True)
-for file in ['app.css','app.js','LICENSE.txt','source.tar.gz']:
+for file in ['app.css','app.js','LICENSE.txt']:
     copy('compiled/'+file,out/file)
-copy('experimental/host.js',out/'host.js')
+# Supply the exact modified files alongside the pinned upstream archive.
+with tarfile.open("compiled/source.tar.gz") as src, tarfile.open(out/"changes.tar.gz","w:gz") as bundle:
+    for part in ["ApplicationView","Footer","ContentListView"]:
+        path="upstream/packages/web/src/javascripts/Components/"+part+"/"+part+".tsx"
+        bundle.addfile(src.getmember(path),src.extractfile(path))
+    for path in ["experimental",".github/workflows/experimental.yml",".github/workflows/pages.yml"]:
+        bundle.add(path,filter=lambda m: None if "__pycache__" in m.name else m)
+copy('experimental/host.js' ,out/'host.js')
 copy('node_modules/fake-indexeddb/LICENSE',out/'indexeddb-licence.txt')
 def sub(text,old,new):
     assert text.count(old)==1, old
@@ -21,7 +28,7 @@ html = sub(html,'<div class="workbar"><h1>Theme Builder</h1>', '''<aside class="
   <a href="builder/">Standard builder ↗</a>
   <details><summary>Modified Standard Notes · Source &amp; AGPL</summary>
   <p>Independent web preview modified 31 December 2026. Uses temporary storage, fictional notes and a live CSS connection.
-  <a href="builder-experimental/LICENSE.txt">AGPL-3.0</a> · <a href="builder-experimental/source.tar.gz" download>Download modified app source</a> ·
+  <a href="builder-experimental/LICENSE.txt">AGPL-3.0</a> · <a href="builder-experimental/changes.tar.gz" download>Modified files and build scripts</a> · <a href="https://github.com/standardnotes/app/archive/9cd8ddcf6aca08cca504310ad3b3aa144dc93079.tar.gz">Upstream source</a> ·
   <a href="https://github.com/PASSK3YS/standard-notes-theme-builder/tree/REVISION/experimental">Integration source and build instructions</a> ·
   <a href="builder-experimental/indexeddb-licence.txt">fake-indexeddb licence</a></p></details></aside>
   <style>.trial{padding:14px 18px;margin:0 0 14px;border:1px solid #8886;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;font-size:14px}.trial p{margin:5px 0;line-height:1.5}.trial summary{cursor:pointer}.trial details{flex-basis:100%}.trial a{text-decoration:underline;color:inherit}</style>
